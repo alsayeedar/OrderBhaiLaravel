@@ -1,13 +1,31 @@
 @php
     $user = auth()->user();
-    $navItems = [
-        ['label' => __('Dashboard'), 'route' => 'dashboard', 'active' => request()->routeIs('dashboard')],
-    ];
+    $tenant = $user?->tenant;
+    $plan = $tenant?->currentPlan();
+
+    $navItems = [];
+    if ($user?->is_super_admin) {
+        $navItems[] = ['label' => __('Platform'), 'route' => 'admin.dashboard', 'active' => request()->routeIs('admin.*')];
+    } else {
+        if ($user?->hasRole('owner', 'manager')) {
+            $navItems[] = ['label' => __('Dashboard'), 'route' => 'dashboard', 'active' => request()->routeIs('dashboard')];
+        }
+        if ($user?->isOwner()) {
+            $navItems[] = ['label' => __('Team'), 'route' => 'team.index', 'active' => request()->routeIs('team.*')];
+            $navItems[] = ['label' => __('Settings'), 'route' => 'settings.edit', 'active' => request()->routeIs('settings.*')];
+        }
+    }
+
+    $planLine = $plan
+        ? ($plan->order_limit !== null
+            ? __(':plan plan, 0 of :limit orders this month', ['plan' => $plan->name, 'limit' => $plan->order_limit])
+            : __(':plan plan, Unlimited orders', ['plan' => $plan->name]))
+        : __('Free plan');
 @endphp
 
 <!-- Mobile top bar -->
 <header class="lg:hidden sticky top-0 z-30 bg-paper border-b border-line px-4 h-14 flex items-center justify-between">
-    <a href="{{ route('dashboard') }}" class="text-lg font-semibold tracking-[-0.01em] text-ink">
+    <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="text-lg font-semibold tracking-[-0.01em] text-ink">
         {{ config('app.name', 'OrderBhai') }}
     </a>
 
@@ -41,9 +59,16 @@
     </nav>
 
     <div class="pt-4 border-t border-line space-y-3">
-        <p class="text-xs text-muted">{{ __('Free plan') }}</p>
+        @if ($user && ! $user->is_super_admin)
+            <p class="text-xs text-muted">{{ $planLine }}</p>
+        @endif
         @if ($user)
-            <div class="text-sm font-medium text-ink">{{ $user->name }}</div>
+            <div class="text-sm font-medium text-ink">
+                {{ $user->name }}
+                @if ($user->role)
+                    <span class="text-xs font-normal text-muted">({{ $user->role->label() }})</span>
+                @endif
+            </div>
             <div class="flex items-center gap-4">
                 <a href="{{ route('profile.edit') }}" class="btn-tertiary min-h-[44px]">{{ __('Profile') }}</a>
                 <form method="POST" action="{{ route('logout') }}">
@@ -59,9 +84,12 @@
 <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 bg-paper border-r border-line p-4">
     <div>
         <div class="px-3 py-2 mb-4">
-            <a href="{{ route('dashboard') }}" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+            <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="text-xl font-semibold tracking-[-0.01em] text-ink">
                 {{ config('app.name', 'OrderBhai') }}
             </a>
+            @if ($tenant && ! $user?->is_super_admin)
+                <p class="mt-0.5 text-xs text-muted truncate">{{ $tenant->shop_name }}</p>
+            @endif
         </div>
 
         <nav class="space-y-1" aria-label="{{ __('Main navigation') }}">
@@ -77,9 +105,14 @@
     </div>
 
     <div class="pt-4 border-t border-line px-3 space-y-2">
-        <p class="text-xs text-muted">{{ __('Free plan') }}</p>
+        @if ($user && ! $user->is_super_admin)
+            <p class="text-xs text-muted">{{ $planLine }}</p>
+        @endif
         @if ($user)
             <p class="text-sm font-medium text-ink truncate">{{ $user->name }}</p>
+            @if ($user->role)
+                <p class="text-xs text-muted">{{ $user->role->label() }}</p>
+            @endif
             <div class="flex items-center gap-4">
                 <a href="{{ route('profile.edit') }}" class="btn-tertiary">{{ __('Profile') }}</a>
                 <form method="POST" action="{{ route('logout') }}">

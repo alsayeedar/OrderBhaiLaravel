@@ -1,13 +1,26 @@
 <x-guest-layout>
-    <h1 class="text-xl font-semibold text-ink mb-6">{{ __('Create your account') }}</h1>
+    <h1 class="text-xl font-semibold text-ink mb-6">{{ __('Create your shop') }}</h1>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
 
         <div>
-            <x-label for="name" :value="__('Name')" />
-            <x-input id="name" type="text" name="name" :value="old('name')" :error="$errors->has('name')" required autofocus autocomplete="name" />
+            <x-label for="shop_name" :value="__('Shop name')" />
+            <x-input id="shop_name" type="text" name="shop_name" :value="old('shop_name')" :error="$errors->has('shop_name')" required autofocus autocomplete="organization" />
+            <x-field-error :messages="$errors->get('shop_name')" />
+        </div>
+
+        <div>
+            <x-label for="name" :value="__('Your name')" />
+            <x-input id="name" type="text" name="name" :value="old('name')" :error="$errors->has('name')" required autocomplete="name" />
             <x-field-error :messages="$errors->get('name')" />
+        </div>
+
+        <div>
+            <x-label for="phone" :value="__('Phone number')" />
+            <x-input id="phone" type="tel" name="phone" :value="old('phone')" :error="$errors->has('phone')" placeholder="01712345678" required autocomplete="tel" />
+            <p class="mt-1 text-xs text-muted">{{ __('Format: 01XXXXXXXXX') }}</p>
+            <x-field-error :messages="$errors->get('phone')" />
         </div>
 
         <div>
@@ -23,7 +36,7 @@
         </div>
 
         <div>
-            <x-label for="password_confirmation" :value="__('Confirm Password')" />
+            <x-label for="password_confirmation" :value="__('Confirm password')" />
             <x-input id="password_confirmation" type="password" name="password_confirmation" :error="$errors->has('password_confirmation')" required autocomplete="new-password" />
             <x-field-error :messages="$errors->get('password_confirmation')" />
         </div>
@@ -34,7 +47,7 @@
             </a>
 
             <x-button type="submit" :full-mobile="true">
-                {{ __('Register') }}
+                {{ __('Create your shop') }}
             </x-button>
         </div>
     </form>

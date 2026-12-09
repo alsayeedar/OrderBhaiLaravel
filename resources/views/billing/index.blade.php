@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Billing and plans')">
     <x-page-header :title="__('Billing and plans')" :subtitle="__('Current usage and subscription plans.')" />
 
     <div class="mt-6 space-y-8">

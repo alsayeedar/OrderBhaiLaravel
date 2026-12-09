@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Shops')">
     <x-page-header :title="__('Shops')" :subtitle="__('All registered seller workspaces')">
         <x-slot:actions>
             <x-button variant="secondary" :href="route('admin.dashboard')">{{ __('Platform overview') }}</x-button>

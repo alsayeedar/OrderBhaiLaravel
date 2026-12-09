@@ -99,3 +99,24 @@ test('demo login respects DEMO_MODE config', function () {
     $this->post('/demo-login')->assertRedirect('/dashboard');
     $this->assertAuthenticated();
 });
+
+test('all pages render unique titles and include the OrderBhai favicon', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $this->get('/login')
+        ->assertOk()
+        ->assertSee('<title>Log in — OrderBhai</title>', false)
+        ->assertSee('favicon.svg', false);
+
+    $owner = User::query()->where('email', 'owner@orderbhai.test')->firstOrFail();
+
+    $this->actingAs($owner)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('<title>Dashboard — OrderBhai</title>', false)
+        ->assertSee('favicon.svg', false);
+
+    $this->actingAs($owner)->get('/orders')
+        ->assertOk()
+        ->assertSee('<title>Orders — OrderBhai</title>', false)
+        ->assertSee('favicon.svg', false);
+});

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Team')">
     <x-page-header
         :title="__('Team')"
         :subtitle="__(':used of :limit team members on :plan plan', [

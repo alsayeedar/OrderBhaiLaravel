@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Reset password')">
     <h1 class="text-xl font-semibold text-ink mb-4">{{ __('Reset password') }}</h1>
 
     <p class="mb-4 text-sm text-muted">

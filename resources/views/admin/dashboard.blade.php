@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Platform Admin')">
     <x-page-header :title="__('Platform Admin')" :subtitle="__('Platform-wide shops, orders, and subscriptions')">
         <x-slot:actions>
             <x-button :href="route('admin.tenants.index')">{{ __('Manage shops') }}</x-button>

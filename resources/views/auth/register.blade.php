@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Create your shop')">
     <h1 class="text-xl font-semibold text-ink mb-4">{{ __('Create your shop') }}</h1>
 
     @if (isset($selectedPlan) && (float) $selectedPlan->price_bdt > 0)

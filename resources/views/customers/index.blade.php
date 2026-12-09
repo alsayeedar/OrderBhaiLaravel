@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Customers')">
     <x-page-header :title="__('Customers')">
         <x-slot:actions>
             <x-button :href="route('customers.create')" :full-mobile="true">{{ __('New customer') }}</x-button>

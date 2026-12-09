@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Verify email')">
     <h1 class="text-xl font-semibold text-ink mb-4">{{ __('Verify email') }}</h1>
 
     <p class="mb-4 text-sm text-muted">

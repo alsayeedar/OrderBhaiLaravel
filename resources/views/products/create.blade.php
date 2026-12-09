@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('New product')">
     <x-page-header :title="__('New product')">
         <x-slot:actions>
             <x-button variant="secondary" :href="route('products.index')">{{ __('Back to products') }}</x-button>

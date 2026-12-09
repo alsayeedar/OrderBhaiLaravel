@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Products')">
     <x-page-header :title="__('Products')">
         @can('create', \App\Models\Product::class)
             <x-slot:actions>

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="$tenant->shop_name">
     <x-page-header :title="$tenant->shop_name" :subtitle="$tenant->slug">
         <x-slot:actions>
             <x-badge :status="$tenant->status === 'active' ? 'confirmed' : 'returned'" :label="ucfirst($tenant->status)" />

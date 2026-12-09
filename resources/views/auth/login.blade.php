@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Log in')">
     <h1 class="text-xl font-semibold text-ink mb-6">{{ __('Log in') }}</h1>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -51,31 +51,45 @@
             ];
         @endphp
 
-        <section class="mt-6 pt-6 border-t border-line space-y-3" aria-label="{{ __('Demo accounts') }}">
-            <div>
-                <h2 class="text-sm font-semibold text-ink">{{ __('One-click demo login') }}</h2>
-                <p class="text-xs text-muted mt-0.5">{{ __('Password for all accounts: password') }}</p>
-            </div>
+        <div class="mt-6 pt-5 border-t border-line" x-data="">
+            <x-button
+                type="button"
+                variant="secondary"
+                class="w-full"
+                @click="$dispatch('open-modal', 'demo-accounts')"
+            >
+                {{ __('Demo accounts') }}
+            </x-button>
 
-            <div class="divide-y divide-line border-t border-b border-line">
-                @foreach ($demoAccounts as $account)
-                    <form method="POST" action="{{ route('login.demo') }}" class="py-2.5 flex items-center justify-between gap-3">
-                        @csrf
-                        <input type="hidden" name="email" value="{{ $account['email'] }}">
+            <x-modal
+                name="demo-accounts"
+                :title="__('One-click demo login')"
+                :description="__('Password for all accounts: password')"
+            >
+                <div class="divide-y divide-line border-t border-b border-line max-h-[60vh] overflow-y-auto">
+                    @foreach ($demoAccounts as $account)
+                        <form method="POST" action="{{ route('login.demo') }}" class="py-3 flex items-center justify-between gap-3">
+                            @csrf
+                            <input type="hidden" name="email" value="{{ $account['email'] }}">
 
-                        <div class="min-w-0">
-                            <p class="text-xs font-medium text-ink">
-                                {{ $account['role'] }} &middot; <span class="text-muted font-normal">{{ $account['workspace'] }}</span>
-                            </p>
-                            <p class="text-xs text-muted truncate">{{ $account['email'] }}</p>
-                        </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium text-ink">
+                                    {{ $account['role'] }} &middot; <span class="text-muted font-normal">{{ $account['workspace'] }}</span>
+                                </p>
+                                <p class="text-xs text-muted truncate">{{ $account['email'] }}</p>
+                            </div>
 
-                        <x-button type="submit" variant="secondary" class="shrink-0 min-h-[34px] px-3 text-xs">
-                            {{ __('Log in') }}
-                        </x-button>
-                    </form>
-                @endforeach
-            </div>
-        </section>
+                            <x-button type="submit" variant="secondary" class="shrink-0 min-h-[36px] px-3 text-xs">
+                                {{ __('Log in') }}
+                            </x-button>
+                        </form>
+                    @endforeach
+                </div>
+
+                <x-slot:actions>
+                    <x-button type="button" variant="tertiary" @click="$dispatch('close')">{{ __('Close') }}</x-button>
+                </x-slot:actions>
+            </x-modal>
+        </div>
     @endif
 </x-guest-layout>

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Confirm plan change')">
     <x-page-header :title="__('Confirm plan change')">
         <x-slot:actions>
             <x-button variant="secondary" :href="route('billing.index')">{{ __('Back to billing') }}</x-button>

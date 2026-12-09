@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Confirm password')">
     <h1 class="text-xl font-semibold text-ink mb-4">{{ __('Confirm password') }}</h1>
 
     <p class="mb-4 text-sm text-muted">

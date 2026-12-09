@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('COD reconciliation')">
     <x-page-header :title="__('COD reconciliation')" :subtitle="__('Expected vs. received cash from couriers.')" />
 
     <div class="mt-6 space-y-8">

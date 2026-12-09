@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Settings')">
     <x-page-header :title="__('Settings')" :subtitle="__('Shop details and courier configuration.')" />
 
     <div class="mt-6 max-w-lg space-y-10">

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Profile')">
     <x-page-header :title="__('Profile')" />
 
     <div class="mt-6 space-y-8">

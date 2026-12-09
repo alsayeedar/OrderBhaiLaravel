@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Set new password')">
     <h1 class="text-xl font-semibold text-ink mb-6">{{ __('Set new password') }}</h1>
 
     <form method="POST" action="{{ route('password.store') }}" class="space-y-4">

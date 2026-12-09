@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="$order->order_number">
     <x-page-header :title="$order->order_number">
         <x-slot:actions>
             <x-badge :status="$order->status" />

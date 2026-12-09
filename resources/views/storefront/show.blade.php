@@ -198,7 +198,7 @@
                 </section>
 
                 <!-- Cart & COD Checkout column -->
-                <aside class="lg:col-span-4 lg:sticky lg:top-6">
+                <aside id="storefront-order-form" class="lg:col-span-4 lg:sticky lg:top-6 scroll-mt-4">
                     <div class="border border-line rounded-md bg-paper p-6 space-y-5">
                         <div class="flex items-center justify-between border-b border-line pb-3">
                             <h2 class="text-lg font-semibold text-ink">{{ __('Your order') }}</h2>
@@ -475,9 +475,28 @@
                     </div>
                 </div>
             </div>
+            <!-- Mobile floating cart jump button -->
+            <div
+                x-show="totalUnits > 0 && zoomProduct === null && !isOrderFormVisible"
+                x-cloak
+                class="lg:hidden fixed inset-x-4 bottom-4 z-30"
+            >
+                <button
+                    type="button"
+                    @click="scrollToOrderForm()"
+                    class="w-full min-h-[48px] px-4 py-3 bg-ink text-paper border border-ink rounded-md flex items-center justify-between gap-3 text-sm cursor-pointer"
+                >
+                    <span class="tabular-nums truncate">
+                        <span class="font-semibold" x-text="totalUnits + ' {{ __('item(s)') }}'"></span>
+                        <span class="mx-1.5 opacity-70">&middot;</span>
+                        <span class="font-medium" x-text="formatMoney(subtotal)"></span>
+                    </span>
+                    <span class="shrink-0 font-semibold">{{ __('View order') }} &darr;</span>
+                </button>
+            </div>
         </main>
 
-        <footer class="border-t border-line py-5 mt-10">
+        <footer class="border-t border-line py-5 pb-24 lg:pb-5 mt-10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
                 <span>{{ $tenant->shop_name }}</span>
                 <span>{{ __('Powered by :app', ['app' => config('app.name', 'OrderBhai')]) }}</span>
@@ -504,6 +523,28 @@
                     zoomExpanded: false,
                     panX: 50,
                     panY: 50,
+                    isOrderFormVisible: false,
+
+                    init() {
+                        const target = document.getElementById('storefront-order-form');
+                        if (target && 'IntersectionObserver' in window) {
+                            const observer = new IntersectionObserver(
+                                (entries) => {
+                                    this.isOrderFormVisible = entries.some((entry) => entry.isIntersecting);
+                                },
+                                { threshold: 0.08 }
+                            );
+                            observer.observe(target);
+                        }
+                    },
+
+                    scrollToOrderForm() {
+                        const target = document.getElementById('storefront-order-form');
+                        if (!target) {
+                            return;
+                        }
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    },
 
                     openZoom(product) {
                         if (!product || !product.photo_url) {

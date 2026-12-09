@@ -37,4 +37,45 @@
             </x-button>
         </div>
     </form>
+
+    @if (app()->environment(['local', 'testing']) || config('orderbhai.demo_mode'))
+        @php
+            $demoAccounts = [
+                ['role' => 'Super admin', 'workspace' => 'Platform', 'email' => 'admin@orderbhai.test'],
+                ['role' => 'Owner', 'workspace' => 'Demo Boutique', 'email' => 'owner@orderbhai.test'],
+                ['role' => 'Manager', 'workspace' => 'Demo Boutique', 'email' => 'manager@orderbhai.test'],
+                ['role' => 'Staff', 'workspace' => 'Demo Boutique', 'email' => 'staff@orderbhai.test'],
+                ['role' => 'Packer', 'workspace' => 'Demo Boutique', 'email' => 'packer@orderbhai.test'],
+                ['role' => 'Owner', 'workspace' => 'Sadia Crafts', 'email' => 'sadia@orderbhai.test'],
+                ['role' => 'Staff', 'workspace' => 'Sadia Crafts', 'email' => 'sadia-staff@orderbhai.test'],
+            ];
+        @endphp
+
+        <section class="mt-6 pt-6 border-t border-line space-y-3" aria-label="{{ __('Demo accounts') }}">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">{{ __('One-click demo login') }}</h2>
+                <p class="text-xs text-muted mt-0.5">{{ __('Password for all accounts: password') }}</p>
+            </div>
+
+            <div class="divide-y divide-line border-t border-b border-line">
+                @foreach ($demoAccounts as $account)
+                    <form method="POST" action="{{ route('login.demo') }}" class="py-2.5 flex items-center justify-between gap-3">
+                        @csrf
+                        <input type="hidden" name="email" value="{{ $account['email'] }}">
+
+                        <div class="min-w-0">
+                            <p class="text-xs font-medium text-ink">
+                                {{ $account['role'] }} &middot; <span class="text-muted font-normal">{{ $account['workspace'] }}</span>
+                            </p>
+                            <p class="text-xs text-muted truncate">{{ $account['email'] }}</p>
+                        </div>
+
+                        <x-button type="submit" variant="secondary" class="shrink-0 min-h-[34px] px-3 text-xs">
+                            {{ __('Log in') }}
+                        </x-button>
+                    </form>
+                @endforeach
+            </div>
+        </section>
+    @endif
 </x-guest-layout>

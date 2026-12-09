@@ -99,18 +99,18 @@
 </div>
 
 <!-- Desktop fixed left sidebar (240px) -->
-<aside class="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 bg-paper border-r border-line p-4">
-    <div>
-        <div class="px-3 py-2 mb-4">
-            <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+<aside class="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 bg-paper border-r border-line">
+    <div class="flex flex-col flex-1 min-h-0">
+        <div class="h-14 px-7 flex flex-col justify-center border-b border-line shrink-0">
+            <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="text-xl leading-none font-semibold tracking-[-0.01em] text-ink">
                 {{ config('app.name', 'OrderBhai') }}
             </a>
             @if ($tenant && ! $user?->is_super_admin)
-                <p class="mt-0.5 text-xs text-muted truncate">{{ $tenant->shop_name }}</p>
+                <p class="mt-1 text-xs leading-none text-muted truncate">{{ $tenant->shop_name }}</p>
             @endif
         </div>
 
-        <nav class="space-y-1" aria-label="{{ __('Main navigation') }}">
+        <nav class="p-4 space-y-1 overflow-y-auto" aria-label="{{ __('Main navigation') }}">
             @foreach ($navItems as $item)
                 <a
                     href="{{ route($item['route']) }}"
@@ -122,22 +122,24 @@
         </nav>
     </div>
 
-    <div class="pt-4 border-t border-line px-3 space-y-2">
-        @if ($user && ! $user->is_super_admin)
-            <p class="text-xs text-muted">{{ $planLine }}</p>
-        @endif
-        @if ($user)
-            <p class="text-sm font-medium text-ink truncate">{{ $user->name }}</p>
-            @if ($user->role)
-                <p class="text-xs text-muted">{{ $user->role->label() }}</p>
+    <div class="p-4 shrink-0">
+        <div class="pt-4 border-t border-line px-3 space-y-2">
+            @if ($user && ! $user->is_super_admin)
+                <p class="text-xs text-muted">{{ $planLine }}</p>
             @endif
-            <div class="flex items-center gap-4">
-                <a href="{{ route('profile.edit') }}" class="btn-tertiary">{{ __('Profile') }}</a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn-tertiary">{{ __('Log out') }}</button>
-                </form>
-            </div>
-        @endif
+            @if ($user)
+                <p class="text-sm font-medium text-ink truncate">{{ $user->name }}</p>
+                @if ($user->role)
+                    <p class="text-xs text-muted">{{ $user->role->label() }}</p>
+                @endif
+                <div class="flex items-center gap-4">
+                    <a href="{{ route('profile.edit') }}" class="btn-tertiary">{{ __('Profile') }}</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn-tertiary">{{ __('Log out') }}</button>
+                    </form>
+                </div>
+            @endif
+        </div>
     </div>
 </aside>

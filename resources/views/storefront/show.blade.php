@@ -499,7 +499,10 @@
         <footer class="border-t border-line py-5 pb-24 lg:pb-5 mt-10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
                 <span>{{ $tenant->shop_name }}</span>
-                <span>{{ __('Powered by :app', ['app' => config('app.name', 'OrderBhai')]) }}</span>
+                <span>
+                    {{ __('Powered by') }}
+                    <a href="{{ route('landing') }}" class="text-ink font-medium underline underline-offset-[3px] hover:font-semibold">{{ config('app.name', 'OrderBhai') }}</a>
+                </span>
             </div>
         </footer>
 

@@ -3,12 +3,21 @@
 
     $productMap = $products->mapWithKeys(fn ($product) => [
         $product->id => [
-            'id' => $product->id,
+            'id' => (string) $product->id,
             'name' => $product->name,
+            'sku' => $product->sku ?? '',
             'price' => (float) $product->price,
             'stock_qty' => (int) $product->stock_qty,
         ],
     ]);
+
+    $productList = $products->map(fn ($product) => [
+        'id' => (string) $product->id,
+        'name' => $product->name,
+        'sku' => $product->sku ?? '',
+        'price' => (float) $product->price,
+        'stock_qty' => (int) $product->stock_qty,
+    ])->values();
 
     $initialItems = old('items');
     if (! is_array($initialItems) || $initialItems === []) {
@@ -34,6 +43,7 @@
 <div
     x-data="orderForm({
         products: @js($productMap),
+        productList: @js($productList),
         items: @js($initialItems),
         phone: @js($initialCustomerPhone),
         customerName: @js($initialCustomerName),
@@ -124,26 +134,121 @@
             </div>
 
             <x-field-error :messages="$errors->get('items')" />
+            @foreach ($errors->get('items.*.product_id') as $itemErrors)
+                <x-field-error :messages="$itemErrors" />
+            @endforeach
 
             <div class="space-y-3">
                 <template x-for="(item, index) in items" :key="index">
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start pb-3 border-b border-line">
-                        <div class="sm:col-span-6">
+                        <div
+                            class="sm:col-span-6 relative"
+                            x-data="{ open: false, search: '', highlighted: 0 }"
+                            @click.outside="open = false"
+                            @keydown.escape.window="if (open) open = false"
+                        >
                             <label :for="'item-product-' + index" class="block text-xs font-medium text-muted mb-1">{{ __('Product') }}</label>
-                            <select
-                                :id="'item-product-' + index"
+                            <input
+                                type="hidden"
                                 :name="'items[' + index + '][product_id]'"
-                                x-model="item.product_id"
-                                class="field-control"
-                                required
+                                :value="item.product_id"
                             >
-                                <option value="">{{ __('Select a product') }}</option>
-                                @foreach ($products as $product)
-                                    <option value="{{ $product->id }}">
-                                        {{ $product->name }} ({{ config('orderbhai.currency_symbol', '৳') }} {{ number_format((float) $product->price, 0) }} · {{ __('Stock') }}: {{ $product->stock_qty }})
-                                    </option>
-                                @endforeach
-                            </select>
+
+                            <button
+                                type="button"
+                                :id="'item-product-' + index"
+                                @click="
+                                    open = !open;
+                                    if (open) {
+                                        search = '';
+                                        highlighted = 0;
+                                        $nextTick(() => $refs.searchInput?.focus());
+                                    }
+                                "
+                                :aria-expanded="open.toString()"
+                                aria-haspopup="listbox"
+                                class="field-control flex items-center justify-between gap-2 text-left cursor-pointer"
+                            >
+                                <span
+                                    class="truncate"
+                                    :class="item.product_id ? 'text-ink' : 'text-muted'"
+                                    x-text="productLabel(item.product_id) || '{{ __('Select a product') }}'"
+                                ></span>
+                                <span class="shrink-0 text-xs text-muted" x-text="open ? '▴' : '▾'"></span>
+                            </button>
+
+                            <p x-show="submitAttempted && !item.product_id" x-cloak class="mt-1 text-xs font-medium text-ink">
+                                {{ __('Please select a product.') }}
+                            </p>
+
+                            <div
+                                x-show="open"
+                                x-cloak
+                                class="absolute left-0 right-0 mt-1 z-20 bg-paper border border-ink rounded-md overflow-hidden"
+                            >
+                                <div class="p-2 border-b border-line bg-surface">
+                                    <input
+                                        type="text"
+                                        x-ref="searchInput"
+                                        x-model="search"
+                                        @input="highlighted = 0"
+                                        @keydown.arrow-down.prevent="highlighted = Math.min(highlighted + 1, Math.max(0, filteredProducts(search).length - 1))"
+                                        @keydown.arrow-up.prevent="highlighted = Math.max(0, highlighted - 1)"
+                                        @keydown.enter.prevent="
+                                            const matches = filteredProducts(search);
+                                            if (matches[highlighted]) {
+                                                item.product_id = matches[highlighted].id;
+                                                open = false;
+                                                search = '';
+                                            }
+                                        "
+                                        placeholder="{{ __('Search by product name or SKU...') }}"
+                                        class="field-control h-9 text-sm bg-paper"
+                                        :aria-label="'{{ __('Search products for item') }} ' + (index + 1)"
+                                    >
+                                </div>
+
+                                <ul class="max-h-60 overflow-y-auto divide-y divide-line" role="listbox">
+                                    <template x-for="(product, pIndex) in filteredProducts(search)" :key="product.id">
+                                        <li>
+                                            <button
+                                                type="button"
+                                                role="option"
+                                                :aria-selected="String(item.product_id) === String(product.id)"
+                                                @mouseenter="highlighted = pIndex"
+                                                @click="
+                                                    item.product_id = product.id;
+                                                    open = false;
+                                                    search = '';
+                                                "
+                                                class="w-full px-3 py-2 text-left flex items-center justify-between gap-3 text-sm transition-colors duration-120 cursor-pointer"
+                                                :class="String(item.product_id) === String(product.id)
+                                                    ? 'bg-ink text-paper font-medium'
+                                                    : (highlighted === pIndex ? 'bg-surface text-ink' : 'bg-paper text-ink hover:bg-surface')"
+                                            >
+                                                <span class="min-w-0 truncate">
+                                                    <span class="block truncate" x-text="product.name"></span>
+                                                    <span
+                                                        x-show="product.sku"
+                                                        class="block text-xs truncate"
+                                                        :class="String(item.product_id) === String(product.id) ? 'text-paper' : 'text-muted'"
+                                                        x-text="'SKU: ' + product.sku"
+                                                    ></span>
+                                                </span>
+                                                <span
+                                                    class="shrink-0 text-xs tabular-nums"
+                                                    :class="String(item.product_id) === String(product.id) ? 'text-paper' : 'text-muted'"
+                                                    x-text="formatMoney(product.price) + ' · {{ __('Stock') }}: ' + product.stock_qty"
+                                                ></span>
+                                            </button>
+                                        </li>
+                                    </template>
+
+                                    <li x-show="filteredProducts(search).length === 0" class="px-3 py-3 text-sm text-muted">
+                                        {{ __('No matching products found.') }}
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
 
                         <div class="sm:col-span-2">
@@ -287,7 +392,9 @@
     function orderForm(config) {
         return {
             products: config.products || {},
+            productList: config.productList || [],
             items: config.items || [{ product_id: '', quantity: 1 }],
+            submitAttempted: false,
             phone: config.phone || '',
             customerName: config.customerName || '',
             customerAddress: config.customerAddress || '',
@@ -299,6 +406,41 @@
             lookupUrl: config.lookupUrl,
             currencySymbol: config.currencySymbol || '৳',
             lastLookedUpPhone: '',
+
+            init() {
+                const form = this.$el.closest('form');
+                if (form) {
+                    form.addEventListener('submit', (event) => {
+                        this.submitAttempted = true;
+                        const invalidIndex = this.items.findIndex((item) => !String(item.product_id || '').trim());
+                        if (invalidIndex !== -1) {
+                            event.preventDefault();
+                            const trigger = document.getElementById('item-product-' + invalidIndex);
+                            trigger?.focus();
+                        }
+                    });
+                }
+            },
+
+            filteredProducts(query) {
+                const needle = String(query || '').trim().toLowerCase();
+                if (!needle) {
+                    return this.productList;
+                }
+                return this.productList.filter((product) => {
+                    const nameMatch = String(product.name || '').toLowerCase().includes(needle);
+                    const skuMatch = String(product.sku || '').toLowerCase().includes(needle);
+                    return nameMatch || skuMatch;
+                });
+            },
+
+            productLabel(productId) {
+                const p = this.products[String(productId)];
+                if (!p) {
+                    return '';
+                }
+                return `${p.name} (${this.formatMoney(p.price)} · {{ __('Stock') }}: ${p.stock_qty})`;
+            },
 
             safeNumber(val) {
                 const n = Number(val);

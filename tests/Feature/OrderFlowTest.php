@@ -221,3 +221,30 @@ test('pending orders can be edited and confirmed orders cannot be edited', funct
         'advance_paid' => 0,
     ])->assertForbidden();
 });
+
+test('order create page renders searchable product picker with active shop products', function () {
+    [$tenant, $owner] = createShopOwner();
+
+    Product::factory()->create([
+        'tenant_id' => $tenant->id,
+        'name' => 'Muslin Panjabi White',
+        'sku' => 'MP-101',
+        'price' => 1650,
+        'stock_qty' => 8,
+        'is_active' => true,
+    ]);
+
+    Product::factory()->create([
+        'tenant_id' => $tenant->id,
+        'name' => 'Archived Item',
+        'sku' => 'ARC-999',
+        'is_active' => false,
+    ]);
+
+    $this->actingAs($owner)->get('/orders/create')
+        ->assertOk()
+        ->assertSee('Search by product name or SKU...')
+        ->assertSee('Muslin Panjabi White')
+        ->assertSee('MP-101')
+        ->assertDontSee('Archived Item');
+});

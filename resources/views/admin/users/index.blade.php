@@ -1,0 +1,91 @@
+<x-app-layout :title="__('Platform users')">
+    <x-page-header :title="__('Platform users')" :subtitle="__('Read-only directory of shop owners and staff across all workspaces')" />
+
+    <div class="mt-6 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 border border-line divide-y sm:divide-y-0 sm:divide-x divide-line">
+            <div class="p-5">
+                <x-stat :label="__('Total shop users')" :value="$totalUsers" />
+            </div>
+            <div class="p-5">
+                <x-stat :label="__('Shop owners')" :value="$ownersCount" />
+            </div>
+            <div class="p-5">
+                <x-stat :label="__('Managers, staff & packers')" :value="$teamStaffCount" />
+            </div>
+        </div>
+
+        <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
+            <div class="flex-1 max-w-sm">
+                <x-label for="user-search" :value="__('Search')" />
+                <x-input id="user-search" name="search" type="search" :value="$search" placeholder="{{ __('Name, email, or shop') }}" />
+            </div>
+            <div>
+                <x-label for="user-role" :value="__('Role')" />
+                <x-select id="user-role" name="role" class="w-40">
+                    <option value="all" @selected($activeRole === 'all')>{{ __('All roles') }}</option>
+                    @foreach ($roles as $roleOption)
+                        <option value="{{ $roleOption->value }}" @selected($activeRole === $roleOption->value)>
+                            {{ $roleOption->label() }}
+                        </option>
+                    @endforeach
+                </x-select>
+            </div>
+            <div class="flex gap-2">
+                <x-button type="submit" variant="secondary">{{ __('Filter') }}</x-button>
+                @if ($search !== '' || $activeRole !== 'all')
+                    <x-button variant="tertiary" :href="route('admin.users.index')">{{ __('Clear') }}</x-button>
+                @endif
+            </div>
+        </form>
+
+        @if ($users->isEmpty())
+            <x-empty-state :message="__('No users match this filter.')" />
+        @else
+            <div class="hidden sm:block">
+                <x-table :headers="[__('User'), __('Email'), __('Role'), __('Shop'), __('Shop status'), __('Joined')]">
+                    @foreach ($users as $user)
+                        <tr class="h-[52px] hover:bg-surface">
+                            <td class="py-3 px-2 font-medium text-ink">{{ $user->name }}</td>
+                            <td class="py-3 px-2 text-muted">{{ $user->email }}</td>
+                            <td class="py-3 px-2">{{ $user->role?->label() ?? '—' }}</td>
+                            <td class="py-3 px-2">
+                                @if ($user->tenant)
+                                    <a href="{{ route('admin.tenants.show', $user->tenant) }}" class="underline underline-offset-[3px]">
+                                        {{ $user->tenant->shop_name }}
+                                    </a>
+                                @else
+                                    —
+                                @endif
+                            </td>
+                            <td class="py-3 px-2">
+                                @if ($user->tenant)
+                                    <x-badge :status="$user->tenant->status === 'active' ? 'confirmed' : 'returned'" :label="ucfirst($user->tenant->status)" />
+                                @endif
+                            </td>
+                            <td class="py-3 px-2 text-muted whitespace-nowrap">{{ $user->created_at->format('d M Y') }}</td>
+                        </tr>
+                    @endforeach
+                </x-table>
+            </div>
+
+            <div class="sm:hidden divide-y divide-line border-t border-b border-line">
+                @foreach ($users as $user)
+                    <div class="py-4 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-ink">{{ $user->name }}</span>
+                            <span class="text-xs text-muted">{{ $user->role?->label() }}</span>
+                        </div>
+                        <p class="text-xs text-muted">{{ $user->email }}</p>
+                        @if ($user->tenant)
+                            <p class="text-xs text-ink">{{ $user->tenant->shop_name }} ({{ ucfirst($user->tenant->status) }})</p>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+
+            <div>
+                {{ $users->links() }}
+            </div>
+        @endif
+    </div>
+</x-app-layout>

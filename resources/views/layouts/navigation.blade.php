@@ -8,6 +8,10 @@
     if ($user?->is_super_admin) {
         $navItems[] = ['label' => __('Overview'), 'route' => 'admin.dashboard', 'active' => request()->routeIs('admin.dashboard')];
         $navItems[] = ['label' => __('Shops'), 'route' => 'admin.tenants.index', 'active' => request()->routeIs('admin.tenants.*')];
+        $navItems[] = ['label' => __('Plans'), 'route' => 'admin.plans.index', 'active' => request()->routeIs('admin.plans.*')];
+        $navItems[] = ['label' => __('Subscriptions'), 'route' => 'admin.subscriptions.index', 'active' => request()->routeIs('admin.subscriptions.*')];
+        $navItems[] = ['label' => __('Users'), 'route' => 'admin.users.index', 'active' => request()->routeIs('admin.users.*')];
+        $navItems[] = ['label' => __('System'), 'route' => 'admin.system.index', 'active' => request()->routeIs('admin.system.*')];
     } else {
         if ($user?->hasRole('owner', 'manager')) {
             $navItems[] = ['label' => __('Dashboard'), 'route' => 'dashboard', 'active' => request()->routeIs('dashboard')];

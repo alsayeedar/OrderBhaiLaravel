@@ -25,26 +25,47 @@
             </div>
             <div class="p-5 border-l border-line xl:border-l-0">
                 <x-stat
-                    :label="__('Active shops')"
-                    :value="$activeTenants"
-                    :helper="__(':paid on paid plans', ['paid' => $paidTenantsCount])"
-                />
-            </div>
-            <div class="p-5">
-                <x-stat
                     :label="__('Orders this month')"
                     :value="$ordersThisMonth"
                     :helper="__(':today created today', ['today' => $ordersToday])"
                 />
             </div>
-            <div class="p-5 border-l border-line xl:border-l-0">
+            <div class="p-5">
                 <x-stat
                     :label="__('Est. monthly revenue')"
-                    :helper="__('Sum of active paid subscriptions')"
+                    :helper="__(':paid active paid subscriptions', ['paid' => $paidTenantsCount])"
                 >
                     <x-slot:value><x-money :amount="$estimatedMonthlyRevenue" /></x-slot:value>
                 </x-stat>
             </div>
+            <div class="p-5 border-l border-line xl:border-l-0">
+                <x-stat
+                    :label="__('Platform GMV (month)')"
+                    :helper="__('Pending COD across shops: :cod', ['cod' => '৳ ' . number_format($platformPendingCod, 0)])"
+                >
+                    <x-slot:value><x-money :amount="$platformGmvThisMonth" /></x-slot:value>
+                </x-stat>
+            </div>
+        </div>
+
+        <!-- Quick admin modules strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <a href="{{ route('admin.plans.index') }}" class="border border-line p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
+                <p class="text-sm font-semibold text-ink">{{ __('Manage plans') }}</p>
+                <p class="text-xs text-muted mt-1">{{ __('Pricing, order limits & features') }}</p>
+            </a>
+            <a href="{{ route('admin.subscriptions.index') }}" class="border border-line p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
+                <p class="text-sm font-semibold text-ink">{{ __('Subscriptions ledger') }}</p>
+                <p class="text-xs text-muted mt-1">{{ __('Renewals, refs & expiry checks') }}</p>
+            </a>
+            <a href="{{ route('admin.users.index') }}" class="border border-line p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
+                <p class="text-sm font-semibold text-ink">{{ __('Platform users') }}</p>
+                <p class="text-xs text-muted mt-1">{{ __('Search owners & team staff') }}</p>
+            </a>
+            <a href="{{ route('admin.system.index') }}" class="border border-line p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
+                <p class="text-sm font-semibold text-ink">{{ __('System & sync') }}</p>
+                <p class="text-xs text-muted mt-1">{{ __('Shipment sync & queue health') }}</p>
+            </a>
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">

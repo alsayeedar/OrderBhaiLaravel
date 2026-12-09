@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\SettlementStatus;
 use App\Http\Controllers\Controller;
+use App\Models\CodSettlement;
 use App\Models\Order;
 use App\Models\Plan;
 use App\Models\Subscription;
@@ -26,6 +28,16 @@ class AdminDashboardController extends Controller
         $ordersThisMonth = Order::withoutGlobalScopes()
             ->whereBetween('created_at', [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()])
             ->count();
+
+        $platformGmvThisMonth = (float) Order::withoutGlobalScopes()
+            ->whereNotNull('delivered_at')
+            ->whereBetween('delivered_at', [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()])
+            ->sum('total_amount');
+
+        $platformPendingCod = (float) CodSettlement::withoutGlobalScopes()
+            ->where('status', SettlementStatus::Pending->value)
+            ->get(['expected_amount', 'courier_fee'])
+            ->sum(fn ($s) => (float) $s->expected_amount - (float) $s->courier_fee);
 
         $planBreakdown = Plan::query()
             ->orderBy('price_bdt')
@@ -65,6 +77,8 @@ class AdminDashboardController extends Controller
             'suspendedTenants' => $suspendedTenants,
             'ordersToday' => $ordersToday,
             'ordersThisMonth' => $ordersThisMonth,
+            'platformGmvThisMonth' => $platformGmvThisMonth,
+            'platformPendingCod' => $platformPendingCod,
             'planBreakdown' => $planBreakdown,
             'totalActiveSubscriptions' => $totalActiveSubscriptions,
             'estimatedMonthlyRevenue' => $estimatedMonthlyRevenue,

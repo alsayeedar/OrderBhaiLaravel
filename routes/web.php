@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminPlanController;
+use App\Http\Controllers\Admin\AdminSubscriptionController;
+use App\Http\Controllers\Admin\AdminSystemController;
 use App\Http\Controllers\Admin\AdminTenantController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LocaleController;
@@ -112,11 +116,27 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
 Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
     Route::get('/tenants', [AdminTenantController::class, 'index'])->name('tenants.index');
     Route::get('/tenants/{tenant}', [AdminTenantController::class, 'show'])->name('tenants.show');
     Route::post('/tenants/{tenant}/plan', [AdminTenantController::class, 'changePlan'])->name('tenants.plan');
     Route::post('/tenants/{tenant}/suspend', [AdminTenantController::class, 'suspend'])->name('tenants.suspend');
     Route::post('/tenants/{tenant}/reactivate', [AdminTenantController::class, 'reactivate'])->name('tenants.reactivate');
+
+    Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
+    Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');
+    Route::get('/plans/{plan}/edit', [AdminPlanController::class, 'edit'])->name('plans.edit');
+    Route::put('/plans/{plan}', [AdminPlanController::class, 'update'])->name('plans.update');
+    Route::patch('/plans/{plan}/toggle', [AdminPlanController::class, 'toggle'])->name('plans.toggle');
+
+    Route::get('/subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
+    Route::post('/subscriptions/expire', [AdminSubscriptionController::class, 'expire'])->name('subscriptions.expire');
+
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+
+    Route::get('/system', [AdminSystemController::class, 'index'])->name('system.index');
+    Route::post('/system/sync-shipments', [AdminSystemController::class, 'syncShipments'])->name('system.sync-shipments');
+    Route::post('/system/retry-failed', [AdminSystemController::class, 'retryFailed'])->name('system.retry-failed');
 });
 
 Route::middleware('auth')->group(function () {

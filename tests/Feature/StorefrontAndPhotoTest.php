@@ -289,7 +289,7 @@ test('products page shows order link builder for staff and owners only when stor
 
     // Turning storefront off hides link tools
     $liveTenant->update(['storefront_enabled' => false]);
-    $this->actingAs($liveOwner)->get('/products')
+    $this->actingAs($liveOwner->fresh())->get('/products')
         ->assertOk()
         ->assertDontSee('Create order link')
         ->assertDontSee('Copy link');

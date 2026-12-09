@@ -65,11 +65,11 @@
     x-cloak
     class="lg:hidden fixed inset-x-0 top-14 bottom-0 z-20 bg-paper border-t border-line flex flex-col justify-between p-4 overflow-y-auto"
 >
-    <nav class="space-y-1.5" aria-label="{{ __('Main navigation') }}">
+    <nav class="space-y-1" aria-label="{{ __('Main navigation') }}">
         @foreach ($navItems as $item)
             <a
                 href="{{ route($item['route']) }}"
-                class="flex items-center h-11 px-3 rounded-md border text-base transition-colors duration-120 {{ $item['active'] ? 'border-ink bg-ink text-paper font-medium' : 'border-line bg-paper text-ink hover:border-ink hover:bg-ink hover:text-paper' }}"
+                class="flex items-center h-11 px-3 rounded-md text-base transition-colors duration-120 {{ $item['active'] ? 'bg-ink text-paper font-medium' : 'text-ink hover:bg-surface' }}"
             >
                 {{ $item['label'] }}
             </a>
@@ -107,11 +107,11 @@
             </a>
         </div>
 
-        <nav class="p-4 space-y-1.5 overflow-y-auto" aria-label="{{ __('Main navigation') }}">
+        <nav class="p-4 space-y-1 overflow-y-auto" aria-label="{{ __('Main navigation') }}">
             @foreach ($navItems as $item)
                 <a
                     href="{{ route($item['route']) }}"
-                    class="flex items-center h-10 px-3 rounded-md border text-base transition-colors duration-120 {{ $item['active'] ? 'border-ink bg-ink text-paper font-medium' : 'border-line bg-paper text-ink hover:border-ink hover:bg-ink hover:text-paper' }}"
+                    class="flex items-center h-10 px-3 rounded-md text-base transition-colors duration-120 {{ $item['active'] ? 'bg-ink text-paper font-medium' : 'text-ink hover:bg-surface' }}"
                 >
                     {{ $item['label'] }}
                 </a>

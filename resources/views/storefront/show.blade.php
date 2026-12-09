@@ -113,12 +113,22 @@
                                 <article class="border border-line rounded-md bg-paper overflow-hidden flex flex-col justify-between">
                                     <div>
                                         <div class="aspect-[4/3] bg-surface border-b border-line relative overflow-hidden flex items-center justify-center">
-                                            <img
+                                            <button
+                                                type="button"
                                                 x-show="product.photo_url"
-                                                :src="product.photo_url"
-                                                :alt="product.name"
-                                                class="w-full h-full object-cover"
+                                                @click="openZoom(product)"
+                                                class="w-full h-full block cursor-zoom-in group focus:outline-none"
+                                                :aria-label="'{{ __('Zoom photo for') }} ' + product.name"
                                             >
+                                                <img
+                                                    :src="product.photo_url"
+                                                    :alt="product.name"
+                                                    class="w-full h-full object-cover transition-transform duration-150 group-hover:scale-[1.03]"
+                                                >
+                                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-paper text-ink border border-line absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity duration-120">
+                                                    {{ __('Zoom') }}
+                                                </span>
+                                            </button>
                                             <span
                                                 x-show="!product.photo_url"
                                                 class="text-2xl font-semibold text-muted tracking-wider"
@@ -378,6 +388,89 @@
                     </div>
                 </aside>
             </div>
+
+            <!-- Product photo zoom modal -->
+            <div
+                x-show="zoomProduct !== null"
+                x-cloak
+                @keydown.escape.window="closeZoom()"
+                @click.self="closeZoom()"
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/75"
+                role="dialog"
+                aria-modal="true"
+                :aria-label="zoomProduct ? zoomProduct.name : '{{ __('Product image') }}'"
+            >
+                <div class="bg-paper border border-ink rounded-md max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+                    <div class="px-4 py-3 border-b border-line flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <h3 class="text-base font-semibold text-ink truncate" x-text="zoomProduct?.name"></h3>
+                            <p x-show="zoomProduct?.sku" class="text-xs text-muted" x-text="'SKU: ' + zoomProduct?.sku"></p>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                @click="zoomExpanded = !zoomExpanded"
+                                class="btn-secondary min-h-[34px] px-3 text-xs"
+                                x-text="zoomExpanded ? '1×' : '1.5×'"
+                            ></button>
+                            <button
+                                type="button"
+                                @click="closeZoom()"
+                                class="btn-secondary min-h-[34px] px-3 text-xs"
+                                aria-label="{{ __('Close zoom view') }}"
+                            >
+                                {{ __('Close') }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface flex-1 overflow-auto flex items-center justify-center p-4 min-h-[260px]">
+                        <img
+                            x-show="zoomProduct?.photo_url"
+                            :src="zoomProduct?.photo_url"
+                            :alt="zoomProduct?.name"
+                            @click="zoomExpanded = !zoomExpanded"
+                            class="max-h-[65vh] object-contain transition-transform duration-150 cursor-pointer"
+                            :class="zoomExpanded ? 'scale-150 cursor-zoom-out' : 'max-w-full cursor-zoom-in'"
+                        >
+                    </div>
+
+                    <div class="px-4 py-3 border-t border-line flex flex-wrap items-center justify-between gap-3 bg-paper">
+                        <div>
+                            <span class="text-lg font-semibold text-ink tabular-nums" x-text="zoomProduct ? formatMoney(zoomProduct.price) : ''"></span>
+                            <span
+                                x-show="zoomProduct && zoomProduct.stock_qty <= 0"
+                                class="badge badge-danger ml-2"
+                            >
+                                {{ __('Out of stock') }}
+                            </span>
+                        </div>
+
+                        <template x-if="zoomProduct">
+                            <div>
+                                <template x-if="qtyInCart(zoomProduct.id) === 0">
+                                    <button
+                                        type="button"
+                                        @click="increment(zoomProduct)"
+                                        :disabled="zoomProduct.stock_qty <= 0 || !canAcceptOrders"
+                                        class="btn-primary min-h-[38px] px-4 text-sm"
+                                    >
+                                        {{ __('Add to order') }}
+                                    </button>
+                                </template>
+                                <template x-if="qtyInCart(zoomProduct.id) > 0">
+                                    <div class="flex items-center justify-between border border-ink rounded-md h-9 px-2 gap-3">
+                                        <button type="button" @click="decrement(zoomProduct.id)" class="w-7 h-7 flex items-center justify-center text-base font-semibold hover:bg-surface rounded cursor-pointer">&minus;</button>
+                                        <span class="text-sm font-semibold tabular-nums" x-text="qtyInCart(zoomProduct.id)"></span>
+                                        <button type="button" @click="increment(zoomProduct)" :disabled="qtyInCart(zoomProduct.id) >= zoomProduct.stock_qty" class="w-7 h-7 flex items-center justify-center text-base font-semibold hover:bg-surface rounded cursor-pointer disabled:text-disabled disabled:cursor-not-allowed">+</button>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
         </main>
 
         <footer class="border-t border-line py-5 mt-10">
@@ -403,6 +496,21 @@
                     csrfToken: config.csrfToken,
                     refreshingCaptcha: false,
                     canAcceptOrders: @js($canAcceptOrders),
+                    zoomProduct: null,
+                    zoomExpanded: false,
+
+                    openZoom(product) {
+                        if (!product || !product.photo_url) {
+                            return;
+                        }
+                        this.zoomProduct = product;
+                        this.zoomExpanded = false;
+                    },
+
+                    closeZoom() {
+                        this.zoomProduct = null;
+                        this.zoomExpanded = false;
+                    },
 
                     filteredProducts() {
                         const needle = String(this.search || '').trim().toLowerCase();

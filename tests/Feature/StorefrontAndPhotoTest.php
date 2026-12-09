@@ -159,6 +159,8 @@ test('public storefront returns 404 when plan lacks feature, toggle is disabled,
         ->assertSee($liveTenant->shop_name)
         ->assertSee('Live Cotton Kurti')
         ->assertSee('Verify you are human:')
+        ->assertSee('openZoom(product)')
+        ->assertSee('Close zoom view')
         ->assertDontSee('Hidden Inactive Kurti')
         ->assertDontSee('Foreign Shop Bag');
 });

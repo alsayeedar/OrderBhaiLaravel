@@ -206,6 +206,30 @@ class OrderController extends Controller
             ->with('toast', __("Order {$order->order_number} marked as packed."));
     }
 
+    public function invoice(Request $request, Order $order): View
+    {
+        $this->authorize('view', $order);
+
+        $order->load(['customer', 'items', 'shipment']);
+
+        return view('print.invoice', [
+            'tenant' => $request->user()->tenant,
+            'order' => $order,
+        ]);
+    }
+
+    public function packingSlip(Request $request, Order $order): View
+    {
+        $this->authorize('view', $order);
+
+        $order->load(['customer', 'items', 'shipment']);
+
+        return view('print.packing-slip', [
+            'tenant' => $request->user()->tenant,
+            'order' => $order,
+        ]);
+    }
+
     public function dispatchCourier(Request $request, Order $order): RedirectResponse
     {
         $this->authorize('dispatch', $order);

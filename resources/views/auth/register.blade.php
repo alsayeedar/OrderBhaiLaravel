@@ -1,8 +1,17 @@
 <x-guest-layout>
-    <h1 class="text-xl font-semibold text-ink mb-6">{{ __('Create your shop') }}</h1>
+    <h1 class="text-xl font-semibold text-ink mb-4">{{ __('Create your shop') }}</h1>
+
+    @if (isset($selectedPlan) && (float) $selectedPlan->price_bdt > 0)
+        <div class="mb-4">
+            <x-notice>
+                {{ __('Selected plan: :plan. You will confirm it on the next screen.', ['plan' => $selectedPlan->name]) }}
+            </x-notice>
+        </div>
+    @endif
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
+        <input type="hidden" name="plan" value="{{ old('plan', $selectedPlan?->slug ?? 'free') }}">
 
         <div>
             <x-label for="shop_name" :value="__('Shop name')" />

@@ -34,6 +34,17 @@
     [x-cloak] {
         display: none !important;
     }
+
+    :lang(bn) h1,
+    :lang(bn) h2,
+    :lang(bn) h3 {
+        line-height: 1.5;
+    }
+
+    :lang(bn) body,
+    :lang(bn) p {
+        line-height: 1.7;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

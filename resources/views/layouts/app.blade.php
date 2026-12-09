@@ -23,6 +23,14 @@
                     $appTenant = $appUser?->tenant;
                     $appLimiter = app(\App\Services\PlanLimiter::class);
                 @endphp
+                @if (config('orderbhai.demo_mode'))
+                    <div class="mb-6">
+                        <x-notice>
+                            {{ __('You are using the demo shop. Changes are reset every night.') }}
+                        </x-notice>
+                    </div>
+                @endif
+
                 @if ($appUser && ! $appUser->is_super_admin && $appTenant && $appLimiter->isNearOrderLimit($appTenant))
                     <div class="mb-6">
                         <x-notice>

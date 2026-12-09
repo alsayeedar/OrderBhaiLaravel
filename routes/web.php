@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminTenantController;
+use App\Http\Controllers\Auth\DemoLoginController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Shop\BillingController;
 use App\Http\Controllers\Shop\CodController;
@@ -15,9 +18,9 @@ use App\Services\PlanLimiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+Route::post('/demo-login', DemoLoginController::class)->name('demo.login');
 
 Route::get('/styleguide', function () {
     abort_unless(app()->environment(['local', 'testing']), 404);
@@ -85,6 +88,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('/orders/{order}/mark-packed', [OrderController::class, 'markPacked'])->name('orders.mark-packed');
+        Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+        Route::get('/orders/{order}/packing-slip', [OrderController::class, 'packingSlip'])->name('orders.packing-slip');
     });
 
     // Owner-only shop administration

@@ -32,6 +32,7 @@ class RegisterShopRequest extends FormRequest
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['required', 'string', 'max:20', new BangladeshiPhone()],
             'password' => ['required', 'confirmed', Password::defaults()],
+            'plan' => ['nullable', 'string', 'max:50'],
         ];
     }
 }

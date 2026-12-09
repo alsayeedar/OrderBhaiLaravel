@@ -93,5 +93,21 @@
                 </div>
             </form>
         </section>
+
+        <section>
+            <h2 class="text-xl font-semibold text-ink border-b border-line pb-2 mb-4">{{ __('Language') }}</h2>
+
+            <form method="POST" action="{{ route('locale.update') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
+                @csrf
+                <div class="flex-1">
+                    <x-label for="locale" :value="__('Interface language')" />
+                    <x-select id="locale" name="locale">
+                        <option value="en" @selected(app()->getLocale() === 'en')>{{ __('English') }}</option>
+                        <option value="bn" @selected(app()->getLocale() === 'bn')>{{ __('Bangla') }}</option>
+                    </x-select>
+                </div>
+                <x-button type="submit" variant="secondary" :full-mobile="true">{{ __('Save language') }}</x-button>
+            </form>
+        </section>
     </div>
 </x-app-layout>

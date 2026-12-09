@@ -34,7 +34,7 @@ class CodController extends Controller
         // Summary figures (for the whole tenant)
         $allPending = CodSettlement::query()
             ->where('status', SettlementStatus::Pending->value)
-            ->get(['expected_amount', 'courier_fee', 'created_at']);
+            ->get(['status', 'expected_amount', 'courier_fee', 'created_at']);
 
         $totalPending = $allPending->sum(fn ($s) => (float) $s->expected_amount - (float) $s->courier_fee);
 

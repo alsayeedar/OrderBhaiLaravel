@@ -11,6 +11,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -18,9 +19,17 @@ use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('auth.register');
+        $slug = (string) $request->query('plan', 'free');
+        $selectedPlan = Plan::query()
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->first();
+
+        return view('auth.register', [
+            'selectedPlan' => $selectedPlan,
+        ]);
     }
 
     public function store(RegisterShopRequest $request): RedirectResponse
@@ -64,6 +73,18 @@ class RegisteredUserController extends Controller
 
         if ($request->hasSession()) {
             $request->session()->regenerate();
+        }
+
+        $planSlug = (string) ($validated['plan'] ?? 'free');
+        if ($planSlug !== '' && $planSlug !== 'free') {
+            $chosenPlan = Plan::query()
+                ->where('slug', $planSlug)
+                ->where('is_active', true)
+                ->first();
+
+            if ($chosenPlan && (float) $chosenPlan->price_bdt > 0) {
+                return redirect()->route('billing.checkout', $chosenPlan);
+            }
         }
 
         return redirect(route('dashboard', absolute: false));

@@ -23,6 +23,9 @@
                 @endif
             @endcan
 
+            <x-button variant="secondary" :href="route('orders.invoice', $order)">{{ __('Invoice') }}</x-button>
+            <x-button variant="secondary" :href="route('orders.packing-slip', $order)">{{ __('Packing slip') }}</x-button>
+
             @can('cancel', $order)
                 <x-button
                     type="button"

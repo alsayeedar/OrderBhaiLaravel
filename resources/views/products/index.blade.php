@@ -88,8 +88,9 @@
                                         @endphp
                                         <button
                                             type="button"
+                                            data-copy-url="{{ $quickUrl }}"
                                             x-data="{ copied: false }"
-                                            @click="navigator.clipboard?.writeText(@js($quickUrl)); copied = true; setTimeout(() => copied = false, 2000)"
+                                            @click="navigator.clipboard?.writeText($el.dataset.copyUrl); copied = true; setTimeout(() => copied = false, 2000)"
                                             class="btn-tertiary"
                                         >
                                             <span x-show="!copied">{{ __('Copy link') }}</span>

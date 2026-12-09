@@ -1,10 +1,23 @@
 <x-app-layout :title="__('Products')">
     <x-page-header :title="__('Products')">
-        @can('create', \App\Models\Product::class)
+        @if (($canGenerateStorefrontLink && $shareableProducts->isNotEmpty()) || auth()->user()->can('create', \App\Models\Product::class))
             <x-slot:actions>
-                <x-button :href="route('products.create')" :full-mobile="true">{{ __('New product') }}</x-button>
+                @if ($canGenerateStorefrontLink && $shareableProducts->isNotEmpty())
+                    <x-button
+                        type="button"
+                        variant="secondary"
+                        x-data
+                        @click="$dispatch('open-modal', 'order-link-builder')"
+                        :full-mobile="true"
+                    >
+                        {{ __('Create order link') }}
+                    </x-button>
+                @endif
+                @can('create', \App\Models\Product::class)
+                    <x-button :href="route('products.create')" :full-mobile="true">{{ __('New product') }}</x-button>
+                @endcan
             </x-slot:actions>
-        @endcan
+        @endif
     </x-page-header>
 
     <div class="mt-6 space-y-6">
@@ -68,8 +81,23 @@
                                 </span>
                             </td>
                             <td class="py-3 px-2">
-                                @can('update', $product)
-                                    <div class="flex items-center gap-3">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    @if ($canGenerateStorefrontLink && $product->is_active && $product->stock_qty > 0)
+                                        @php
+                                            $quickUrl = $storefrontBaseUrl . '?items=' . $product->id . ':1';
+                                        @endphp
+                                        <button
+                                            type="button"
+                                            x-data="{ copied: false }"
+                                            @click="navigator.clipboard?.writeText(@js($quickUrl)); copied = true; setTimeout(() => copied = false, 2000)"
+                                            class="btn-tertiary"
+                                        >
+                                            <span x-show="!copied">{{ __('Copy link') }}</span>
+                                            <span x-show="copied" x-cloak>{{ __('Copied') }}</span>
+                                        </button>
+                                    @endif
+
+                                    @can('update', $product)
                                         <a href="{{ route('products.edit', $product) }}" class="btn-tertiary">{{ __('Edit') }}</a>
                                         <form method="POST" action="{{ route('products.toggle', $product) }}">
                                             @csrf
@@ -78,10 +106,10 @@
                                                 {{ $product->is_active ? __('Deactivate') : __('Activate') }}
                                             </button>
                                         </form>
-                                    </div>
-                                @else
-                                    <span class="text-xs text-muted">{{ __('View only') }}</span>
-                                @endcan
+                                    @elseif (! ($canGenerateStorefrontLink && $product->is_active && $product->stock_qty > 0))
+                                        <span class="text-xs text-muted">{{ __('View only') }}</span>
+                                    @endcan
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -119,18 +147,34 @@
                             </span>
                             <span class="text-muted">{{ $product->is_active ? __('Active') : __('Inactive') }}</span>
                         </div>
-                        @can('update', $product)
-                            <div class="flex items-center gap-4 pt-1">
-                                <a href="{{ route('products.edit', $product) }}" class="btn-tertiary">{{ __('Edit') }}</a>
-                                <form method="POST" action="{{ route('products.toggle', $product) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="btn-tertiary">
-                                        {{ $product->is_active ? __('Deactivate') : __('Activate') }}
+                        @if (auth()->user()->can('update', $product) || ($canGenerateStorefrontLink && $product->is_active && $product->stock_qty > 0))
+                            <div class="flex flex-wrap items-center gap-4 pt-1">
+                                @if ($canGenerateStorefrontLink && $product->is_active && $product->stock_qty > 0)
+                                    @php
+                                        $quickUrl = $storefrontBaseUrl . '?items=' . $product->id . ':1';
+                                    @endphp
+                                    <button
+                                        type="button"
+                                        x-data="{ copied: false }"
+                                        @click="navigator.clipboard?.writeText(@js($quickUrl)); copied = true; setTimeout(() => copied = false, 2000)"
+                                        class="btn-tertiary"
+                                    >
+                                        <span x-show="!copied">{{ __('Copy link') }}</span>
+                                        <span x-show="copied" x-cloak>{{ __('Copied') }}</span>
                                     </button>
-                                </form>
+                                @endif
+                                @can('update', $product)
+                                    <a href="{{ route('products.edit', $product) }}" class="btn-tertiary">{{ __('Edit') }}</a>
+                                    <form method="POST" action="{{ route('products.toggle', $product) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn-tertiary">
+                                            {{ $product->is_active ? __('Deactivate') : __('Activate') }}
+                                        </button>
+                                    </form>
+                                @endcan
                             </div>
-                        @endcan
+                        @endif
                     </div>
                 @endforeach
             </div>
@@ -140,4 +184,178 @@
             </div>
         @endif
     </div>
+
+    @if ($canGenerateStorefrontLink && $shareableProducts->isNotEmpty())
+        <x-modal
+            name="order-link-builder"
+            :title="__('Create direct order link')"
+            :description="__('Select products and quantities. Customers opening this link on mobile jump straight to checkout with items pre-filled.')"
+        >
+            <div
+                x-data="productOrderLinkBuilder({
+                    products: @js($shareableProducts),
+                    baseUrl: @js($storefrontBaseUrl),
+                    currencySymbol: @js(config('orderbhai.currency_symbol', '৳')),
+                })"
+                class="mt-4 space-y-4"
+            >
+                <div>
+                    <label for="link-builder-search" class="sr-only">{{ __('Search products') }}</label>
+                    <input
+                        id="link-builder-search"
+                        type="search"
+                        x-model="query"
+                        placeholder="{{ __('Search by product name or SKU...') }}"
+                        class="field-control"
+                    >
+                </div>
+
+                <div class="max-h-60 overflow-y-auto divide-y divide-line border border-line rounded-md">
+                    <template x-for="item in filtered()" :key="item.id">
+                        <div class="p-3 flex items-center justify-between gap-3">
+                            <label class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    class="ob-checkbox shrink-0"
+                                    :checked="qty(item.id) > 0"
+                                    @change="toggle(item)"
+                                >
+                                <span class="w-9 h-9 rounded-md border border-line bg-surface overflow-hidden flex items-center justify-center shrink-0">
+                                    <img x-show="item.photo_url" :src="item.photo_url" :alt="item.name" class="w-full h-full object-cover">
+                                    <span x-show="!item.photo_url" class="text-[11px] font-medium text-muted" x-text="(item.name || '').slice(0, 2).toUpperCase()"></span>
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="block text-sm font-medium text-ink truncate" x-text="item.name"></span>
+                                    <span class="block text-xs text-muted tabular-nums" x-text="formatMoney(item.price) + ' · {{ __('Stock') }}: ' + item.stock_qty"></span>
+                                </span>
+                            </label>
+
+                            <div x-show="qty(item.id) > 0" class="flex items-center border border-ink rounded-md h-8 px-1 shrink-0">
+                                <button type="button" @click="dec(item.id)" class="w-6 h-6 flex items-center justify-center text-sm font-semibold hover:bg-surface rounded cursor-pointer">&minus;</button>
+                                <span class="w-7 text-center text-xs font-semibold tabular-nums" x-text="qty(item.id)"></span>
+                                <button type="button" @click="inc(item)" :disabled="qty(item.id) >= item.stock_qty" class="w-6 h-6 flex items-center justify-center text-sm font-semibold hover:bg-surface rounded cursor-pointer disabled:text-disabled">+</button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <p x-show="filtered().length === 0" class="p-4 text-sm text-muted text-center">
+                        {{ __('No matching in-stock products found.') }}
+                    </p>
+                </div>
+
+                <div class="border border-line rounded-md bg-surface p-3 space-y-2">
+                    <div class="flex items-center justify-between text-xs text-muted">
+                        <span>{{ __('Generated link') }}</span>
+                        <span x-show="selectedCount() > 0" class="tabular-nums font-medium text-ink" x-text="selectedCount() + ' {{ __('selected') }}'"></span>
+                    </div>
+                    <code class="block w-full text-xs text-ink bg-paper border border-line rounded-md px-3 py-2 break-all" x-text="generatedUrl()"></code>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button type="button" @click="resetSelection()" x-show="selectedCount() > 0" class="btn-tertiary">
+                        {{ __('Clear selection') }}
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <a
+                            :href="generatedUrl()"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn-secondary min-h-[38px] px-3 text-sm"
+                        >
+                            {{ __('Open') }}
+                        </a>
+                        <x-button
+                            type="button"
+                            @click="copyLink()"
+                            class="min-h-[38px] px-4 text-sm"
+                            x-bind:disabled="selectedCount() === 0"
+                        >
+                            <span x-show="!copied">{{ __('Copy link') }}</span>
+                            <span x-show="copied" x-cloak>{{ __('Copied') }}</span>
+                        </x-button>
+                    </div>
+                </div>
+            </div>
+        </x-modal>
+
+        <script>
+            function productOrderLinkBuilder(config) {
+                return {
+                    products: config.products || [],
+                    baseUrl: config.baseUrl || '',
+                    currencySymbol: config.currencySymbol || '৳',
+                    query: '',
+                    selected: {},
+                    copied: false,
+
+                    filtered() {
+                        const needle = String(this.query || '').trim().toLowerCase();
+                        if (!needle) return this.products;
+                        return this.products.filter((p) =>
+                            String(p.name || '').toLowerCase().includes(needle)
+                            || String(p.sku || '').toLowerCase().includes(needle)
+                        );
+                    },
+
+                    qty(id) {
+                        return Number(this.selected[String(id)] || 0);
+                    },
+
+                    toggle(item) {
+                        const id = String(item.id);
+                        if (this.qty(id) > 0) {
+                            delete this.selected[id];
+                        } else {
+                            this.selected[id] = 1;
+                        }
+                    },
+
+                    inc(item) {
+                        const id = String(item.id);
+                        const current = this.qty(id);
+                        if (current < Number(item.stock_qty)) {
+                            this.selected[id] = current + 1;
+                        }
+                    },
+
+                    dec(id) {
+                        const key = String(id);
+                        const current = this.qty(key);
+                        if (current <= 1) {
+                            delete this.selected[key];
+                        } else {
+                            this.selected[key] = current - 1;
+                        }
+                    },
+
+                    selectedCount() {
+                        return Object.keys(this.selected).length;
+                    },
+
+                    resetSelection() {
+                        this.selected = {};
+                        this.copied = false;
+                    },
+
+                    generatedUrl() {
+                        const pairs = Object.entries(this.selected)
+                            .filter(([, q]) => Number(q) > 0)
+                            .map(([id, q]) => `${id}:${q}`);
+                        return pairs.length > 0 ? `${this.baseUrl}?items=${pairs.join(',')}` : this.baseUrl;
+                    },
+
+                    copyLink() {
+                        if (this.selectedCount() === 0) return;
+                        navigator.clipboard?.writeText(this.generatedUrl());
+                        this.copied = true;
+                        setTimeout(() => { this.copied = false; }, 2000);
+                    },
+
+                    formatMoney(amount) {
+                        return this.currencySymbol + ' ' + Math.round(Number(amount || 0)).toLocaleString('en-US');
+                    },
+                };
+            }
+        </script>
+    @endif
 </x-app-layout>

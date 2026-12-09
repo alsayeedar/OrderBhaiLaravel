@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Shop;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\StoreProductRequest;
 use App\Http\Requests\Shop\UpdateProductRequest;
 use App\Models\Product;
+use App\Services\PlanLimiter;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,11 +18,15 @@ class ProductController extends Controller
 {
     use AuthorizesRequests;
 
+    public function __construct(private readonly PlanLimiter $planLimiter) {}
+
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Product::class);
 
         $search = trim((string) $request->query('search', ''));
+        $user = $request->user();
+        $tenant = $user->tenant;
 
         $products = Product::query()
             ->when($search !== '', function ($query) use ($search) {
@@ -33,9 +39,33 @@ class ProductController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        $canGenerateStorefrontLink = $tenant !== null
+            && $tenant->canServeStorefront($this->planLimiter)
+            && $user->hasRole(UserRole::Owner, UserRole::Manager, UserRole::Staff);
+
+        $shareableProducts = $canGenerateStorefrontLink
+            ? Product::query()
+                ->where('is_active', true)
+                ->where('stock_qty', '>', 0)
+                ->orderBy('name')
+                ->get(['id', 'name', 'sku', 'photo_path', 'price', 'stock_qty'])
+                ->map(fn (Product $item) => [
+                    'id' => (string) $item->id,
+                    'name' => $item->name,
+                    'sku' => $item->sku ?? '',
+                    'photo_url' => $item->photoUrl(),
+                    'price' => (float) $item->price,
+                    'stock_qty' => (int) $item->stock_qty,
+                ])
+                ->values()
+            : collect();
+
         return view('products.index', [
             'products' => $products,
             'search' => $search,
+            'canGenerateStorefrontLink' => $canGenerateStorefrontLink,
+            'storefrontBaseUrl' => $canGenerateStorefrontLink ? route('storefront.show', $tenant) : null,
+            'shareableProducts' => $shareableProducts,
         ]);
     }
 

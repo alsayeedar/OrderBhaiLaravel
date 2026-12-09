@@ -255,3 +255,60 @@ test('storefront checkout enforces mathematical captcha, tenant scoping, and cre
     $this->get("/shop/{$tenant->slug}/orders/{$order->order_number}/confirmation")
         ->assertForbidden();
 });
+
+test('products page shows order link builder for staff and owners only when storefront is enabled', function () {
+    [$freeTenant, $freeOwner] = makeShopWithPlan('free', false);
+    Product::factory()->create(['tenant_id' => $freeTenant->id, 'is_active' => true, 'stock_qty' => 5]);
+
+    $this->actingAs($freeOwner)->get('/products')
+        ->assertOk()
+        ->assertDontSee('Create order link')
+        ->assertDontSee('Copy link');
+
+    [$liveTenant, $liveOwner] = makeShopWithPlan('basic', true);
+    $staff = User::factory()->forTenant($liveTenant, UserRole::Staff)->create();
+    $packer = User::factory()->forTenant($liveTenant, UserRole::Packer)->create();
+    $inStock = Product::factory()->create(['tenant_id' => $liveTenant->id, 'name' => 'Ready Tote', 'is_active' => true, 'stock_qty' => 4]);
+
+    $expectedQuickUrl = route('storefront.show', $liveTenant).'?items='.$inStock->id.':1';
+
+    $this->actingAs($liveOwner)->get('/products')
+        ->assertOk()
+        ->assertSee('Create order link')
+        ->assertSee($expectedQuickUrl);
+
+    $this->actingAs($staff)->get('/products')
+        ->assertOk()
+        ->assertSee('Create order link')
+        ->assertSee($expectedQuickUrl);
+
+    $this->actingAs($packer)->get('/products')
+        ->assertOk()
+        ->assertDontSee('Create order link')
+        ->assertDontSee('Copy link');
+
+    // Turning storefront off hides link tools
+    $liveTenant->update(['storefront_enabled' => false]);
+    $this->actingAs($liveOwner)->get('/products')
+        ->assertOk()
+        ->assertDontSee('Create order link')
+        ->assertDontSee('Copy link');
+});
+
+test('storefront preselects valid items from url query, clamps stock, and ignores foreign ids', function () {
+    [$tenant] = makeShopWithPlan('basic', true);
+    [$otherTenant] = makeShopWithPlan('basic', true);
+
+    $inStock = Product::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Katan Sharee', 'is_active' => true, 'stock_qty' => 3]);
+    $outOfStock = Product::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Sold Out Shawl', 'is_active' => true, 'stock_qty' => 0]);
+    $foreign = Product::factory()->create(['tenant_id' => $otherTenant->id, 'name' => 'Secret Item', 'is_active' => true, 'stock_qty' => 9]);
+
+    $response = $this->get("/shop/{$tenant->slug}?items={$inStock->id}:10,{$outOfStock->id}:1,{$foreign->id}:2");
+
+    $response->assertOk()
+        ->assertViewHas('preselectedCart', [(string) $inStock->id => 3])
+        ->assertViewHas('autoScrollToOrderForm', true)
+        ->assertSee('Some pre-selected items are out of stock')
+        ->assertSee('Sold Out Shawl')
+        ->assertDontSee('Secret Item');
+});

@@ -36,10 +36,17 @@ class StorefrontController extends Controller
                 ->get(['id', 'name', 'sku', 'photo_path', 'price', 'stock_qty']);
 
             $challenge = $this->ensureCaptchaChallenge($request, $tenant);
+            [$preselectedCart, $skippedOutOfStock] = $this->parsePreselectedItems(
+                (string) $request->query('items', ''),
+                $products,
+            );
 
             return view('storefront.show', [
                 'tenant' => $tenant,
                 'products' => $products,
+                'preselectedCart' => $preselectedCart,
+                'skippedOutOfStock' => $skippedOutOfStock,
+                'autoScrollToOrderForm' => $preselectedCart !== [],
                 'canAcceptOrders' => $this->planLimiter->canCreateOrder($tenant),
                 'captchaQuestion' => "{$challenge['a']} + {$challenge['b']}",
             ]);
@@ -157,5 +164,55 @@ class StorefrontController extends Controller
         $request->session()->put("storefront_captcha.{$tenant->id}", $challenge);
 
         return $challenge;
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Product>  $products
+     * @return array{0: array<string, int>, 1: list<string>}
+     */
+    private function parsePreselectedItems(string $rawItems, $products): array
+    {
+        $rawItems = trim($rawItems);
+        if ($rawItems === '') {
+            return [[], []];
+        }
+
+        $productsById = $products->keyBy('id');
+        $cart = [];
+        $skippedOutOfStock = [];
+
+        foreach (explode(',', $rawItems) as $segment) {
+            $segment = trim($segment);
+            if ($segment === '') {
+                continue;
+            }
+
+            $parts = explode(':', $segment, 2);
+            $productId = (int) trim($parts[0]);
+            $requestedQty = isset($parts[1]) ? (int) trim($parts[1]) : 1;
+
+            if ($productId <= 0 || $requestedQty <= 0) {
+                continue;
+            }
+
+            $product = $productsById->get($productId);
+            if (! $product) {
+                continue;
+            }
+
+            if ($product->stock_qty <= 0) {
+                if (! in_array($product->name, $skippedOutOfStock, true)) {
+                    $skippedOutOfStock[] = $product->name;
+                }
+                continue;
+            }
+
+            $qty = min(99, $requestedQty, (int) $product->stock_qty);
+            if ($qty > 0) {
+                $cart[(string) $product->id] = $qty;
+            }
+        }
+
+        return [$cart, $skippedOutOfStock];
     }
 }

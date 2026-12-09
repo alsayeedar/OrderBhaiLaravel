@@ -18,6 +18,8 @@
             }
         }
     }
+    $initialCart = $oldCart !== [] ? $oldCart : ($preselectedCart ?? []);
+    $shouldAutoScrollMobile = $oldCart === [] && ($autoScrollToOrderForm ?? false);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -57,7 +59,8 @@
         <main
             x-data="storefrontCheckout({
                 products: @js($catalog),
-                initialCart: @js($oldCart),
+                initialCart: @js($initialCart),
+                autoScrollMobile: @js($shouldAutoScrollMobile),
                 deliveryZone: @js(old('delivery_zone', 'inside_dhaka')),
                 insideFee: @js((float) $tenant->storefront_delivery_inside_dhaka),
                 outsideFee: @js((float) $tenant->storefront_delivery_outside_dhaka),
@@ -83,6 +86,14 @@
                     </x-notice>
                 </div>
             @enderror
+
+            @if (! empty($skippedOutOfStock) && $oldCart === [])
+                <div class="mb-6">
+                    <x-notice variant="important" :title="__('Some pre-selected items are out of stock')">
+                        {{ __('Skipped out-of-stock item(s): :names', ['names' => implode(', ', $skippedOutOfStock)]) }}
+                    </x-notice>
+                </div>
+            @endif
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <!-- Catalog column -->
@@ -528,6 +539,7 @@
                     panX: 50,
                     panY: 50,
                     isOrderFormVisible: false,
+                    autoScrollMobile: Boolean(config.autoScrollMobile),
 
                     init() {
                         this.$watch('zoomProduct', (value) => {
@@ -547,6 +559,12 @@
                                 { threshold: 0.08 }
                             );
                             observer.observe(target);
+                        }
+
+                        if (this.autoScrollMobile && window.innerWidth < 1024 && this.totalUnits > 0) {
+                            this.$nextTick(() => {
+                                setTimeout(() => this.scrollToOrderForm(), 120);
+                            });
                         }
                     },
 

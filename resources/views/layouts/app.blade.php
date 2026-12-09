@@ -17,13 +17,62 @@
     <body class="bg-paper text-ink antialiased min-h-screen" x-data="{ mobileMenuOpen: false }">
         @include('layouts.navigation')
 
-        <div class="lg:pl-60 min-h-screen">
-            <main class="max-w-[1200px] p-4 lg:p-8">
-                @php
-                    $appUser = auth()->user();
-                    $appTenant = $appUser?->tenant;
-                    $appLimiter = app(\App\Services\PlanLimiter::class);
-                @endphp
+        <div class="lg:pl-60 min-h-screen flex flex-col">
+            @php
+                $appUser = auth()->user();
+                $appTenant = $appUser?->tenant;
+                $appPlan = $appTenant?->currentPlan();
+                $appLimiter = app(\App\Services\PlanLimiter::class);
+            @endphp
+
+            <!-- Desktop workspace utility bar -->
+            <div class="hidden lg:flex items-center justify-between h-14 px-8 border-b border-line bg-paper shrink-0">
+                <div class="flex items-center gap-3 text-sm min-w-0">
+                    @if ($appUser?->is_super_admin)
+                        <span class="font-medium text-ink">{{ __('Platform administration') }}</span>
+                        <span class="text-line-strong">/</span>
+                        <span class="text-muted">{{ __('Super admin') }}</span>
+                    @elseif ($appTenant)
+                        <span class="font-medium text-ink truncate">{{ $appTenant->shop_name }}</span>
+                        @if ($appPlan)
+                            <span class="badge badge-confirmed">{{ $appPlan->name }}</span>
+                        @endif
+                        @if ($appUser?->role)
+                            <span class="text-muted text-xs">{{ $appUser->role->label() }}</span>
+                        @endif
+                    @endif
+                </div>
+
+                <div class="flex items-center gap-5 text-sm shrink-0">
+                    <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-2 text-xs">
+                        @csrf
+                        <button
+                            type="submit"
+                            name="locale"
+                            value="en"
+                            class="px-1 py-0.5 {{ app()->getLocale() === 'en' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink' }}"
+                        >
+                            EN
+                        </button>
+                        <button
+                            type="submit"
+                            name="locale"
+                            value="bn"
+                            class="px-1 py-0.5 {{ app()->getLocale() === 'bn' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink' }}"
+                        >
+                            বাংলা
+                        </button>
+                    </form>
+
+                    @if ($appUser && ! $appUser->is_super_admin && $appUser->hasRole('owner', 'manager', 'staff'))
+                        <x-button :href="route('orders.create')" class="min-h-[34px] px-3 text-xs">
+                            + {{ __('New order') }}
+                        </x-button>
+                    @endif
+                </div>
+            </div>
+
+            <main class="w-full flex-1 p-4 sm:p-6 lg:p-8">
                 @if (config('orderbhai.demo_mode'))
                     <div class="mb-6">
                         <x-notice>
@@ -38,7 +87,7 @@
                             {{ __('You have used :used of :limit monthly orders on your :plan plan.', [
                                 'used' => $appLimiter->ordersUsedThisMonth($appTenant),
                                 'limit' => $appLimiter->orderLimit($appTenant),
-                                'plan' => $appTenant->currentPlan()?->name ?? 'Current',
+                                'plan' => $appPlan?->name ?? 'Current',
                             ]) }}
                             @if ($appUser->isOwner())
                                 <a href="{{ route('billing.index') }}" class="underline underline-offset-[3px] font-medium ml-1">

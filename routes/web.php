@@ -43,6 +43,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
             'tenant' => $tenant,
             'plan' => $tenant?->currentPlan(),
             'metrics' => $canViewDashboard ? $dashboardService->metrics($tenant) : null,
+            'staffQueue' => ! $canViewDashboard ? $dashboardService->staffWorkspace($tenant) : null,
             'canViewReports' => $canViewDashboard && $planLimiter->hasFeature($tenant, 'reports'),
         ]);
     })->name('dashboard');

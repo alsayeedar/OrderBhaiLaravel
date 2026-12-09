@@ -1,39 +1,124 @@
 <x-app-layout :title="__('Platform Admin')">
-    <x-page-header :title="__('Platform Admin')" :subtitle="__('Platform-wide shops, orders, and subscriptions')">
+    <x-page-header :title="__('Platform Admin')" :subtitle="__('Platform-wide shops, orders, and subscription revenue')">
         <x-slot:actions>
-            <x-button :href="route('admin.tenants.index')">{{ __('Manage shops') }}</x-button>
+            <x-button :href="route('admin.tenants.index')" :full-mobile="true">{{ __('Manage shops') }}</x-button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mt-6 space-y-8">
-        <div class="grid grid-cols-2 lg:grid-cols-4 border-b border-line divide-y lg:divide-y-0 lg:divide-x divide-line">
-            <div class="pr-4 py-2">
-                <x-stat :label="__('Total shops')" :value="$totalTenants" />
+        @if ($suspendedTenants > 0)
+            <x-notice variant="important" :title="__(':count suspended shop(s) on the platform.', ['count' => $suspendedTenants])">
+                <a href="{{ route('admin.tenants.index', ['status' => 'suspended']) }}" class="underline underline-offset-[3px] font-medium">
+                    {{ __('Review suspended shops') }}
+                </a>
+            </x-notice>
+        @endif
+
+        <!-- Headline KPI strip -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line divide-y xl:divide-y-0 xl:divide-x divide-line">
+            <div class="p-5">
+                <x-stat
+                    :label="__('Total shops')"
+                    :value="$totalTenants"
+                    :helper="__(':active active · :suspended suspended', ['active' => $activeTenants, 'suspended' => $suspendedTenants])"
+                />
             </div>
-            <div class="pl-4 lg:px-4 py-2">
-                <x-stat :label="__('Active shops')" :value="$activeTenants" />
+            <div class="p-5 border-l border-line xl:border-l-0">
+                <x-stat
+                    :label="__('Active shops')"
+                    :value="$activeTenants"
+                    :helper="__(':paid on paid plans', ['paid' => $paidTenantsCount])"
+                />
             </div>
-            <div class="pr-4 lg:px-4 py-2">
-                <x-stat :label="__('Orders this month')" :value="$ordersThisMonth" />
+            <div class="p-5">
+                <x-stat
+                    :label="__('Orders this month')"
+                    :value="$ordersThisMonth"
+                    :helper="__(':today created today', ['today' => $ordersToday])"
+                />
             </div>
-            <div class="pl-4 lg:pl-4 py-2">
-                <x-stat :label="__('Est. monthly revenue')">
+            <div class="p-5 border-l border-line xl:border-l-0">
+                <x-stat
+                    :label="__('Est. monthly revenue')"
+                    :helper="__('Sum of active paid subscriptions')"
+                >
                     <x-slot:value><x-money :amount="$estimatedMonthlyRevenue" /></x-slot:value>
                 </x-stat>
             </div>
         </div>
 
-        <section class="space-y-4">
-            <h2 class="text-xl font-semibold text-ink">{{ __('Active subscriptions by plan') }}</h2>
-            <x-table :headers="[__('Plan'), ['label' => __('Price'), 'align' => 'right'], ['label' => __('Active shops'), 'align' => 'right']]">
-                @foreach ($planBreakdown as $plan)
-                    <tr class="h-[52px]">
-                        <td class="py-3 px-2 font-medium text-ink">{{ $plan->name }}</td>
-                        <td class="py-3 px-2 text-right"><x-money :amount="$plan->price_bdt" /></td>
-                        <td class="py-3 px-2 text-right tabular-nums">{{ $plan->active_count }}</td>
-                    </tr>
-                @endforeach
-            </x-table>
-        </section>
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <!-- Plan breakdown -->
+            <section class="xl:col-span-5 border border-line p-6 space-y-4">
+                <h2 class="text-lg font-semibold text-ink">{{ __('Active subscriptions by plan') }}</h2>
+
+                <div class="divide-y divide-line border-t border-b border-line">
+                    @foreach ($planBreakdown as $plan)
+                        @php
+                            $share = $totalActiveSubscriptions > 0
+                                ? round(($plan->active_count / $totalActiveSubscriptions) * 100)
+                                : 0;
+                            $planRevenue = (float) $plan->price_bdt * $plan->active_count;
+                        @endphp
+                        <div class="py-4 space-y-2">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="font-semibold text-ink">
+                                    {{ $plan->name }}
+                                    <span class="text-xs font-normal text-muted ml-1">
+                                        (<x-money :amount="$plan->price_bdt" />/mo)
+                                    </span>
+                                </span>
+                                <span class="tabular-nums font-medium text-ink">
+                                    {{ __(':count shops', ['count' => $plan->active_count]) }}
+                                </span>
+                            </div>
+
+                            <div class="w-full h-2 bg-surface border border-line overflow-hidden">
+                                <div class="h-full bg-ink" style="width: {{ $share }}%"></div>
+                            </div>
+
+                            <div class="flex items-center justify-between text-xs text-muted">
+                                <span>{{ __(':pct% of active shops', ['pct' => $share]) }}</span>
+                                <span>{{ __('Revenue:') }} <x-money :amount="$planRevenue" /></span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+
+            <!-- Recent shops -->
+            <section class="xl:col-span-7 border border-line p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-ink">{{ __('Recently registered shops') }}</h2>
+                    <a href="{{ route('admin.tenants.index') }}" class="btn-tertiary min-h-0">{{ __('All shops') }}</a>
+                </div>
+
+                @if ($recentTenants->isEmpty())
+                    <x-empty-state :message="__('No shops registered yet.')" />
+                @else
+                    <x-table :headers="[__('Shop'), __('Plan'), ['label' => __('Users'), 'align' => 'right'], ['label' => __('Orders'), 'align' => 'right'], __('Status'), __('Action')]">
+                        @foreach ($recentTenants as $tenant)
+                            <tr class="h-[52px] hover:bg-surface">
+                                <td class="py-3 px-2 font-medium text-ink">
+                                    <a href="{{ route('admin.tenants.show', $tenant) }}" class="underline underline-offset-[3px]">
+                                        {{ $tenant->shop_name }}
+                                    </a>
+                                    <div class="text-xs text-muted">{{ $tenant->slug }}</div>
+                                </td>
+                                <td class="py-3 px-2">{{ $tenant->currentPlan()?->name ?? __('None') }}</td>
+                                <td class="py-3 px-2 text-right tabular-nums">{{ $tenant->users_count }}</td>
+                                <td class="py-3 px-2 text-right tabular-nums">{{ $tenant->orders_count }}</td>
+                                <td class="py-3 px-2">
+                                    <x-badge :status="$tenant->status === 'active' ? 'confirmed' : 'returned'" :label="ucfirst($tenant->status)" />
+                                </td>
+                                <td class="py-3 px-2">
+                                    <a href="{{ route('admin.tenants.show', $tenant) }}" class="btn-tertiary min-h-0">{{ __('Manage') }}</a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </x-table>
+                @endif
+            </section>
+        </div>
     </div>
 </x-app-layout>

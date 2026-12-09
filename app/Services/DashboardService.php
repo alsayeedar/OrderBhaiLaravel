@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\OrderStatus;
 use App\Enums\SettlementStatus;
 use App\Models\CodSettlement;
 use App\Models\Order;
@@ -37,17 +38,30 @@ class DashboardService
             ->whereBetween('delivered_at', [$monthStart, $monthEnd])
             ->sum('total_amount');
 
-        $pendingCod = (float) CodSettlement::withoutGlobalScopes()
+        $allPendingSettlements = CodSettlement::withoutGlobalScopes()
+            ->with('shipment.order.customer')
             ->where('tenant_id', $tenant->id)
             ->where('status', SettlementStatus::Pending->value)
-            ->get(['expected_amount', 'courier_fee'])
+            ->orderBy('created_at')
+            ->get();
+
+        $pendingCod = (float) $allPendingSettlements
             ->sum(fn ($s) => (float) $s->expected_amount - (float) $s->courier_fee);
 
-        $lowStockCount = Product::withoutGlobalScopes()
+        $agedCodCount = $allPendingSettlements
+            ->filter(fn (CodSettlement $s) => $s->isAged())
+            ->count();
+
+        $lowStockQuery = Product::withoutGlobalScopes()
             ->where('tenant_id', $tenant->id)
             ->where('is_active', true)
-            ->whereColumn('stock_qty', '<=', 'low_stock_threshold')
-            ->count();
+            ->whereColumn('stock_qty', '<=', 'low_stock_threshold');
+
+        $lowStockCount = (clone $lowStockQuery)->count();
+        $lowStockProducts = (clone $lowStockQuery)
+            ->orderBy('stock_qty')
+            ->limit(5)
+            ->get();
 
         $delivered30 = Order::withoutGlobalScopes()
             ->where('tenant_id', $tenant->id)
@@ -65,10 +79,22 @@ class DashboardService
         $deliverySuccessRate = $rateDenominator > 0 ? round(($delivered30 / $rateDenominator) * 100, 1) : null;
         $returnRate = $rateDenominator > 0 ? round(($returned30 / $rateDenominator) * 100, 1) : null;
 
+        $rawStatusCounts = Order::withoutGlobalScopes()
+            ->where('tenant_id', $tenant->id)
+            ->select('status', DB::raw('COUNT(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $statusCounts = [];
+        foreach (OrderStatus::cases() as $statusCase) {
+            $statusCounts[$statusCase->value] = (int) ($rawStatusCounts[$statusCase->value] ?? 0);
+        }
+
         $ordersPerDay = $this->buildOrdersPerDay($tenant, $fourteenDaysStart, $todayEnd);
         $topProducts = $this->topProducts30Days($tenant, $thirtyDaysStart, $todayEnd);
         $recentOrders = Order::withoutGlobalScopes()
             ->with('customer')
+            ->withSum('items', 'quantity')
             ->where('tenant_id', $tenant->id)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
@@ -79,12 +105,46 @@ class DashboardService
             'ordersToday' => $ordersToday,
             'salesThisMonth' => $salesThisMonth,
             'pendingCod' => $pendingCod,
+            'agedCodCount' => $agedCodCount,
             'lowStockCount' => $lowStockCount,
+            'lowStockProducts' => $lowStockProducts,
+            'pendingSettlements' => $allPendingSettlements->take(5),
             'deliverySuccessRate' => $deliverySuccessRate,
             'returnRate' => $returnRate,
+            'delivered30' => $delivered30,
+            'returned30' => $returned30,
+            'statusCounts' => $statusCounts,
+            'totalOrders' => array_sum($statusCounts),
             'ordersPerDay' => $ordersPerDay,
             'topProducts' => $topProducts,
             'recentOrders' => $recentOrders,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function staffWorkspace(Tenant $tenant): array
+    {
+        $pendingCount = Order::withoutGlobalScopes()
+            ->where('tenant_id', $tenant->id)
+            ->where('status', OrderStatus::Pending->value)
+            ->count();
+
+        $confirmedUnpacked = Order::withoutGlobalScopes()
+            ->with('customer')
+            ->withSum('items', 'quantity')
+            ->where('tenant_id', $tenant->id)
+            ->where('status', OrderStatus::Confirmed->value)
+            ->whereNull('packed_at')
+            ->orderBy('confirmed_at')
+            ->limit(8)
+            ->get();
+
+        return [
+            'pendingCount' => $pendingCount,
+            'confirmedUnpackedCount' => $confirmedUnpacked->count(),
+            'unpackedOrders' => $confirmedUnpacked,
         ];
     }
 

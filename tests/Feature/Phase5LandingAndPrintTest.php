@@ -19,6 +19,7 @@ test('landing page loads active plans from the database and reflects plan update
         ->assertOk()
         ->assertSee('OrderBhai')
         ->assertSee('Know where every order is and what every courier owes you.')
+        ->assertSee('Public storefront link')
         ->assertSee('৳499')
         ->assertSee('৳999');
 

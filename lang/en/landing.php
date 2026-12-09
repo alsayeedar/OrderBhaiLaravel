@@ -105,6 +105,7 @@ return [
         'users_row' => 'Team members',
         'courier_row' => 'Courier dispatch',
         'reports_row' => 'Dashboard charts and top products',
+        'storefront_row' => 'Public storefront link',
         'included' => 'Included',
         'not_included' => 'Not included',
         'unlimited' => 'Unlimited',

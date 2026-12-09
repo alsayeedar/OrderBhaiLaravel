@@ -33,16 +33,52 @@
                             <dt class="text-muted">{{ __('landing.plans.users_row') }}</dt>
                             <dd class="font-medium text-ink tabular-nums">{{ $plan->user_limit }}</dd>
                         </div>
-                        <div class="py-3 flex justify-between gap-2">
+                        <div class="py-3 flex items-center justify-between gap-2">
                             <dt class="text-muted">{{ __('landing.plans.courier_row') }}</dt>
-                            <dd class="font-medium text-ink">
-                                {{ $plan->hasFeature('courier') ? __('landing.plans.included') : __('landing.plans.not_included') }}
+                            <dd class="flex items-center justify-end">
+                                @if ($plan->hasFeature('courier'))
+                                    <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span class="sr-only">{{ __('landing.plans.included') }}</span>
+                                @else
+                                    <svg class="w-4 h-4 text-disabled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M18 6L6 18M6 6l12 12" />
+                                    </svg>
+                                    <span class="sr-only">{{ __('landing.plans.not_included') }}</span>
+                                @endif
                             </dd>
                         </div>
-                        <div class="py-3 flex justify-between gap-2">
+                        <div class="py-3 flex items-center justify-between gap-2">
+                            <dt class="text-muted">{{ __('landing.plans.storefront_row') }}</dt>
+                            <dd class="flex items-center justify-end">
+                                @if ($plan->hasFeature('storefront'))
+                                    <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span class="sr-only">{{ __('landing.plans.included') }}</span>
+                                @else
+                                    <svg class="w-4 h-4 text-disabled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M18 6L6 18M6 6l12 12" />
+                                    </svg>
+                                    <span class="sr-only">{{ __('landing.plans.not_included') }}</span>
+                                @endif
+                            </dd>
+                        </div>
+                        <div class="py-3 flex items-center justify-between gap-2">
                             <dt class="text-muted">{{ __('landing.plans.reports_row') }}</dt>
-                            <dd class="font-medium text-ink">
-                                {{ $plan->hasFeature('reports') ? __('landing.plans.included') : __('landing.plans.not_included') }}
+                            <dd class="flex items-center justify-end">
+                                @if ($plan->hasFeature('reports'))
+                                    <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span class="sr-only">{{ __('landing.plans.included') }}</span>
+                                @else
+                                    <svg class="w-4 h-4 text-disabled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M18 6L6 18M6 6l12 12" />
+                                    </svg>
+                                    <span class="sr-only">{{ __('landing.plans.not_included') }}</span>
+                                @endif
                             </dd>
                         </div>
                     </dl>

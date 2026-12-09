@@ -56,7 +56,7 @@
 
 @layer components {
     .btn-primary {
-        @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 bg-ink text-paper border border-ink rounded text-sm font-medium transition-colors duration-120 cursor-pointer;
+        @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 bg-ink text-paper border border-ink rounded-md text-sm font-medium transition-colors duration-120 cursor-pointer;
     }
     .btn-primary:hover:not(:disabled) {
         @apply bg-paper text-ink;
@@ -66,7 +66,7 @@
     }
 
     .btn-secondary {
-        @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 bg-paper text-ink border border-ink rounded text-sm font-medium transition-colors duration-120 cursor-pointer;
+        @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 bg-paper text-ink border border-ink rounded-md text-sm font-medium transition-colors duration-120 cursor-pointer;
     }
     .btn-secondary:hover:not(:disabled) {
         @apply bg-ink text-paper;
@@ -86,7 +86,7 @@
     }
 
     .btn-destructive {
-        @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 bg-paper text-ink border-2 border-ink rounded text-sm font-medium transition-colors duration-120 cursor-pointer;
+        @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 bg-paper text-ink border-2 border-ink rounded-md text-sm font-medium transition-colors duration-120 cursor-pointer;
     }
     .btn-destructive:hover:not(:disabled) {
         @apply bg-ink text-paper;
@@ -123,7 +123,7 @@
     }
 
     .field-control {
-        @apply block w-full h-10 px-3 bg-paper text-ink border border-line-strong rounded text-sm placeholder:text-muted focus:border-2 focus:border-ink focus:px-[11px] focus:ring-0 focus:outline-none;
+        @apply block w-full h-10 px-3 bg-paper text-ink border border-line-strong rounded-md text-sm placeholder:text-muted focus:border-2 focus:border-ink focus:px-[11px] focus:ring-0 focus:outline-none;
     }
     .field-control-error {
         @apply border-2 border-ink px-[11px];

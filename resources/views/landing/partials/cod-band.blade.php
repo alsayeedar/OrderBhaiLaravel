@@ -10,7 +10,7 @@
             <div>
                 <a
                     href="{{ route('register') }}"
-                    class="inline-flex items-center justify-center min-h-[40px] px-4 bg-paper text-ink border border-paper rounded text-sm font-medium hover:bg-ink hover:text-paper transition-colors duration-120"
+                    class="inline-flex items-center justify-center min-h-[40px] px-4 bg-paper text-ink border border-paper rounded-md text-sm font-medium hover:bg-ink hover:text-paper transition-colors duration-120"
                 >
                     {{ __('landing.hero.cta_primary') }}
                 </a>

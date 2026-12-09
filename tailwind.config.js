@@ -35,6 +35,7 @@ export default {
         borderRadius: {
             none: '0px',
             DEFAULT: '4px',
+            md: '8px',
         },
         fontFamily: {
             sans: ['Geist', 'Noto Sans Bengali', ...defaultTheme.fontFamily.sans],

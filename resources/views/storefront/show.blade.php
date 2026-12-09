@@ -410,7 +410,7 @@
                         <div class="flex items-center gap-2 shrink-0">
                             <button
                                 type="button"
-                                @click="zoomExpanded = !zoomExpanded"
+                                @click="toggleZoom()"
                                 class="btn-secondary min-h-[34px] px-3 text-xs"
                                 x-text="zoomExpanded ? '1×' : '1.5×'"
                             ></button>
@@ -425,15 +425,30 @@
                         </div>
                     </div>
 
-                    <div class="bg-surface flex-1 overflow-auto flex items-center justify-center p-4 min-h-[260px]">
+                    <div
+                        class="bg-surface h-[52vh] sm:h-[60vh] overflow-hidden select-none relative flex items-center justify-center p-4"
+                        :class="zoomExpanded ? 'touch-none' : ''"
+                        @mousemove="panZoom($event)"
+                        @touchmove="panTouchZoom($event)"
+                    >
                         <img
                             x-show="zoomProduct?.photo_url"
                             :src="zoomProduct?.photo_url"
                             :alt="zoomProduct?.name"
-                            @click="zoomExpanded = !zoomExpanded"
-                            class="max-h-[65vh] object-contain transition-transform duration-150 cursor-pointer"
-                            :class="zoomExpanded ? 'scale-150 cursor-zoom-out' : 'max-w-full cursor-zoom-in'"
+                            draggable="false"
+                            @click="toggleZoom($event)"
+                            class="max-w-full max-h-full object-contain will-change-transform"
+                            :class="zoomExpanded ? 'cursor-zoom-out' : 'cursor-zoom-in'"
+                            :style="`transform-origin: ${panX}% ${panY}%; transform: scale(${zoomExpanded ? 1.5 : 1}); transition: transform 150ms ease-out;`"
                         >
+
+                        <span
+                            x-show="zoomExpanded"
+                            x-cloak
+                            class="pointer-events-none px-2.5 py-1 rounded text-[11px] font-medium bg-paper text-muted border border-line absolute bottom-3 left-3"
+                        >
+                            {{ __('Move cursor to pan') }}
+                        </span>
                     </div>
 
                     <div class="px-4 py-3 border-t border-line flex flex-wrap items-center justify-between gap-3 bg-paper">
@@ -498,6 +513,8 @@
                     canAcceptOrders: @js($canAcceptOrders),
                     zoomProduct: null,
                     zoomExpanded: false,
+                    panX: 50,
+                    panY: 50,
 
                     openZoom(product) {
                         if (!product || !product.photo_url) {
@@ -505,11 +522,51 @@
                         }
                         this.zoomProduct = product;
                         this.zoomExpanded = false;
+                        this.panX = 50;
+                        this.panY = 50;
                     },
 
                     closeZoom() {
                         this.zoomProduct = null;
                         this.zoomExpanded = false;
+                        this.panX = 50;
+                        this.panY = 50;
+                    },
+
+                    toggleZoom(event = null) {
+                        this.zoomExpanded = !this.zoomExpanded;
+                        if (this.zoomExpanded && event && event.currentTarget) {
+                            this.setPanFromPoint(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect());
+                        } else {
+                            this.panX = 50;
+                            this.panY = 50;
+                        }
+                    },
+
+                    panZoom(event) {
+                        if (!this.zoomExpanded) {
+                            return;
+                        }
+                        this.setPanFromPoint(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect());
+                    },
+
+                    panTouchZoom(event) {
+                        if (!this.zoomExpanded || !event.touches || !event.touches[0]) {
+                            return;
+                        }
+                        event.preventDefault();
+                        const touch = event.touches[0];
+                        this.setPanFromPoint(touch.clientX, touch.clientY, event.currentTarget.getBoundingClientRect());
+                    },
+
+                    setPanFromPoint(clientX, clientY, rect) {
+                        if (!rect || rect.width <= 0 || rect.height <= 0) {
+                            return;
+                        }
+                        const x = ((clientX - rect.left) / rect.width) * 100;
+                        const y = ((clientY - rect.top) / rect.height) * 100;
+                        this.panX = Math.max(0, Math.min(100, Math.round(x * 10) / 10));
+                        this.panY = Math.max(0, Math.min(100, Math.round(y * 10) / 10));
                     },
 
                     filteredProducts() {

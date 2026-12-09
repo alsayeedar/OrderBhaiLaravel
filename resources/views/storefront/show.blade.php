@@ -125,9 +125,6 @@
                                                     :alt="product.name"
                                                     class="w-full h-full object-cover transition-transform duration-150 group-hover:scale-[1.03]"
                                                 >
-                                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-paper text-ink border border-line absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity duration-120">
-                                                    {{ __('Zoom') }}
-                                                </span>
                                             </button>
                                             <span
                                                 x-show="!product.photo_url"
@@ -441,14 +438,6 @@
                             :class="zoomExpanded ? 'cursor-zoom-out' : 'cursor-zoom-in'"
                             :style="`transform-origin: ${panX}% ${panY}%; transform: scale(${zoomExpanded ? 1.5 : 1}); transition: transform 150ms ease-out;`"
                         >
-
-                        <span
-                            x-show="zoomExpanded"
-                            x-cloak
-                            class="pointer-events-none px-2.5 py-1 rounded text-[11px] font-medium bg-paper text-muted border border-line absolute bottom-3 left-3"
-                        >
-                            {{ __('Move cursor to pan') }}
-                        </span>
                     </div>
 
                     <div class="px-4 py-3 border-t border-line flex flex-wrap items-center justify-between gap-3 bg-paper">

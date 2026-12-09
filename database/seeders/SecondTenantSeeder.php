@@ -92,7 +92,8 @@ class SecondTenantSeeder extends Seeder
                     'discount' => 0,
                     'advance_paid' => 0,
                 ]);
-                $orderService->transition($order, OrderStatus::Confirmed, $owner, 'Order confirmed');
+                $order = $orderService->transition($order, OrderStatus::Confirmed, $owner, 'Order confirmed');
+                $orderService->dispatch($order, $owner, 'mock');
             }
         } finally {
             $context->clear();

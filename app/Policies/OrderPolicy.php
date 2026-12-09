@@ -51,4 +51,25 @@ class OrderPolicy
             && $order->tenant_id === $user->tenant_id
             && $order->status === OrderStatus::Confirmed;
     }
+
+    public function dispatch(User $user, Order $order): bool
+    {
+        return $user->hasRole(UserRole::Owner, UserRole::Manager)
+            && $order->tenant_id === $user->tenant_id
+            && $order->status === OrderStatus::Confirmed;
+    }
+
+    public function markDelivered(User $user, Order $order): bool
+    {
+        return $user->hasRole(UserRole::Owner, UserRole::Manager)
+            && $order->tenant_id === $user->tenant_id
+            && $order->status === OrderStatus::Shipped;
+    }
+
+    public function markReturned(User $user, Order $order): bool
+    {
+        return $user->hasRole(UserRole::Owner, UserRole::Manager)
+            && $order->tenant_id === $user->tenant_id
+            && $order->status === OrderStatus::Shipped;
+    }
 }

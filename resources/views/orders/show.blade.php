@@ -18,7 +18,7 @@
                 @if ($order->packed_at === null)
                     <form method="POST" action="{{ route('orders.mark-packed', $order) }}">
                         @csrf
-                        <x-button type="submit">{{ __('Mark packed') }}</x-button>
+                        <x-button type="submit" variant="secondary">{{ __('Mark packed') }}</x-button>
                     </form>
                 @endif
             @endcan
@@ -38,6 +38,12 @@
     <div class="mt-6 space-y-8">
         @error('stock')
             <x-notice variant="critical" :title="__('Cannot confirm order.')">
+                {{ $message }}
+            </x-notice>
+        @enderror
+
+        @error('courier')
+            <x-notice variant="critical" :title="__('Courier dispatch failed.')">
                 {{ $message }}
             </x-notice>
         @enderror
@@ -117,6 +123,89 @@
                     </dl>
                 </section>
 
+                <!-- Courier dispatch / Shipment -->
+                @can('dispatch', $order)
+                    <section class="pb-6 border-b border-line space-y-4">
+                        <h2 class="text-xl font-semibold text-ink">{{ __('Courier dispatch') }}</h2>
+
+                        @if ($canUseCourier)
+                            <form method="POST" action="{{ route('orders.dispatch', $order) }}" class="flex flex-col sm:flex-row sm:items-end gap-3 max-w-md">
+                                @csrf
+                                <div class="flex-1">
+                                    <x-label for="dispatch-courier" :value="__('Courier')" />
+                                    <x-select id="dispatch-courier" name="courier">
+                                        @foreach ($availableDrivers as $key => $label)
+                                            <option value="{{ $key }}" @selected($defaultCourier === $key)>{{ $label }}</option>
+                                        @endforeach
+                                    </x-select>
+                                </div>
+                                <x-button type="submit" :full-mobile="true">{{ __('Send to courier') }}</x-button>
+                            </form>
+                        @else
+                            <x-notice variant="important" :title="__('Courier dispatch is locked on the Free plan.')">
+                                {{ __('Upgrade to Basic or Pro to send parcels to a courier.') }}
+                                <a href="{{ Route::has('billing.index') ? route('billing.index') : route('settings.edit') }}" class="underline underline-offset-[3px] font-medium ml-1">
+                                    {{ __('Upgrade your plan') }}
+                                </a>
+                            </x-notice>
+                        @endif
+                    </section>
+                @endcan
+
+                @if ($order->shipment)
+                    <section class="pb-6 border-b border-line space-y-4">
+                        <div class="flex items-center justify-between gap-4">
+                            <h2 class="text-xl font-semibold text-ink">{{ __('Shipment') }}</h2>
+                            <x-badge :status="$order->shipment->delivery_status" :label="$order->shipment->delivery_status->label()" />
+                        </div>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <dt class="text-muted">{{ __('Courier') }}</dt>
+                                <dd class="font-medium text-ink capitalize">{{ $order->shipment->courier_name }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-muted">{{ __('Tracking code') }}</dt>
+                                <dd class="font-medium text-ink tabular-nums">{{ $order->shipment->tracking_code }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-muted">{{ __('Dispatched') }}</dt>
+                                <dd class="text-ink">{{ $order->shipment->dispatched_at->format('d M Y, g:i A') }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-muted">{{ __('Last synced') }}</dt>
+                                <dd class="text-ink">{{ $order->shipment->last_synced_at?->format('d M Y, g:i A') ?? __('Not synced yet') }}</dd>
+                            </div>
+                        </dl>
+
+                        @if ($order->status === \App\Enums\OrderStatus::Shipped && auth()->user()->can('markDelivered', $order))
+                            <div class="pt-2 flex flex-wrap items-center gap-3">
+                                @if ($order->shipment->courier_name === 'mock')
+                                    <form method="POST" action="{{ route('orders.simulate', $order) }}">
+                                        @csrf
+                                        <input type="hidden" name="outcome" value="delivered">
+                                        <x-button type="submit" variant="secondary">{{ __('Simulate delivered') }}</x-button>
+                                    </form>
+                                    <form method="POST" action="{{ route('orders.simulate', $order) }}">
+                                        @csrf
+                                        <input type="hidden" name="outcome" value="returned">
+                                        <x-button type="submit" variant="secondary">{{ __('Simulate returned') }}</x-button>
+                                    </form>
+                                @endif
+
+                                <form method="POST" action="{{ route('orders.mark-delivered', $order) }}">
+                                    @csrf
+                                    <x-button type="submit">{{ __('Mark delivered') }}</x-button>
+                                </form>
+
+                                <x-button type="button" variant="destructive" @click="$dispatch('open-modal', 'mark-returned')">
+                                    {{ __('Mark returned') }}
+                                </x-button>
+                            </div>
+                        @endif
+                    </section>
+                @endif
+
                 <!-- Packing status -->
                 @if ($order->packed_at)
                     <section class="pb-6 border-b border-line">
@@ -167,6 +256,27 @@
                 <div class="mt-4 flex items-center justify-end gap-3">
                     <x-button type="button" variant="secondary" @click="$dispatch('close')">{{ __('Keep order') }}</x-button>
                     <x-button type="submit" variant="destructive">{{ __('Cancel order') }}</x-button>
+                </div>
+            </form>
+        </x-modal>
+    @endcan
+
+    @can('markReturned', $order)
+        <x-modal
+            name="mark-returned"
+            :title="__('Mark order :number as returned?', ['number' => $order->order_number])"
+            :description="__('This increases the customer return count.')"
+        >
+            <form method="POST" action="{{ route('orders.mark-returned', $order) }}" class="space-y-4">
+                @csrf
+                <label for="restock-on-return" class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="restock-on-return" name="restock" type="checkbox" value="1" class="ob-checkbox" checked>
+                    <span class="text-sm text-ink">{{ __('Add items back to stock') }}</span>
+                </label>
+
+                <div class="flex items-center justify-end gap-3">
+                    <x-button type="button" variant="secondary" @click="$dispatch('close')">{{ __('Cancel') }}</x-button>
+                    <x-button type="submit" variant="destructive">{{ __('Mark returned') }}</x-button>
                 </div>
             </form>
         </x-modal>

@@ -60,6 +60,12 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::post('/orders/{order}/confirm', [OrderController::class, 'confirm'])->name('orders.confirm');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     });
+    Route::middleware('role:owner,manager')->group(function () {
+        Route::post('/orders/{order}/dispatch', [OrderController::class, 'dispatchCourier'])->name('orders.dispatch');
+        Route::post('/orders/{order}/mark-delivered', [OrderController::class, 'markDelivered'])->name('orders.mark-delivered');
+        Route::post('/orders/{order}/mark-returned', [OrderController::class, 'markReturned'])->name('orders.mark-returned');
+        Route::post('/orders/{order}/simulate', [OrderController::class, 'simulateCourier'])->name('orders.simulate');
+    });
     Route::middleware('role:owner,manager,staff,packer')->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
@@ -75,6 +81,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::put('/settings/couriers', [SettingsController::class, 'updateCouriers'])->name('settings.couriers.update');
     });
 });
 

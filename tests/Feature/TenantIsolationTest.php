@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Jobs\SyncShipmentStatus;
+use App\Models\CourierSetting;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Shipment;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
@@ -132,4 +135,37 @@ test('shop A cannot list, view, edit, update, or delete shop B products, custome
     $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/confirm")->assertNotFound();
     $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/cancel")->assertNotFound();
     $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/mark-packed")->assertNotFound();
+    $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/dispatch")->assertNotFound();
+    $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/mark-delivered")->assertNotFound();
+    $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/mark-returned")->assertNotFound();
+    $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/simulate", ['outcome' => 'delivered'])->assertNotFound();
+});
+
+test('shipments and courier settings are isolated by tenant and sync job enforces tenant context', function () {
+    $shopA = Tenant::query()->where('slug', 'demo-boutique')->firstOrFail();
+    $shopB = Tenant::query()->where('slug', 'sadia-crafts')->firstOrFail();
+
+    CourierSetting::withoutGlobalScopes()->create([
+        'tenant_id' => $shopB->id,
+        'courier' => 'steadfast',
+        'api_key' => 'shop-b-secret-key',
+        'secret_key' => 'shop-b-secret-val',
+        'is_active' => false,
+    ]);
+
+    $ctx = app(TenantContext::class);
+    $ctx->set($shopA->id);
+
+    expect(CourierSetting::query()->where('tenant_id', $shopB->id)->exists())->toBeFalse()
+        ->and(Shipment::query()->where('tenant_id', $shopB->id)->exists())->toBeFalse();
+
+    // Running SyncShipmentStatus with shop A's tenantId on shop B's shipmentId must not touch shop B's shipment
+    $shopBShipment = Shipment::withoutGlobalScopes()->where('tenant_id', $shopB->id)->firstOrFail();
+    $shopBShipment->update(['courier_response' => ['simulated' => 'delivered']]);
+
+    $ctx->clear();
+
+    SyncShipmentStatus::dispatchSync($shopBShipment->id, $shopA->id);
+
+    expect($shopBShipment->fresh()->order->status->value)->toBe('shipped');
 });

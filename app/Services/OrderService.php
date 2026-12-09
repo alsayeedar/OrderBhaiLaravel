@@ -2,23 +2,28 @@
 
 namespace App\Services;
 
+use App\Enums\CourierStatus;
 use App\Enums\OrderStatus;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
+use App\Models\Shipment;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Courier\CourierManager;
 use App\Support\Phone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class OrderService
 {
     public function __construct(
         private readonly StockService $stockService,
         private readonly PlanLimiter $planLimiter,
+        private readonly CourierManager $courierManager,
     ) {}
 
     public function create(Tenant $tenant, User $actor, array $data): Order
@@ -109,6 +114,71 @@ class OrderService
         });
     }
 
+    public function dispatch(Order $order, User $actor, ?string $courierName = null): Order
+    {
+        $tenant = Tenant::query()->findOrFail($order->tenant_id);
+
+        if (! $this->planLimiter->hasFeature($tenant, 'courier')) {
+            throw ValidationException::withMessages([
+                'courier' => 'Courier dispatch is available on Basic and Pro plans. Upgrade your plan to dispatch orders.',
+            ]);
+        }
+
+        if ($order->status !== OrderStatus::Confirmed) {
+            throw ValidationException::withMessages([
+                'courier' => 'Only confirmed orders can be sent to a courier.',
+            ]);
+        }
+
+        if ($order->shipment()->exists()) {
+            throw ValidationException::withMessages([
+                'courier' => 'A shipment already exists for this order.',
+            ]);
+        }
+
+        $chosenCourier = $courierName ?: $this->courierManager->defaultCourierFor($tenant);
+
+        try {
+            $driver = $this->courierManager->driver($tenant, $chosenCourier);
+            $result = $driver->createShipment($order->loadMissing(['customer', 'items']));
+        } catch (Throwable $e) {
+            throw ValidationException::withMessages([
+                'courier' => 'Courier dispatch failed: '.$e->getMessage(),
+            ]);
+        }
+
+        return DB::transaction(function () use ($order, $actor, $driver, $result) {
+            $lockedOrder = Order::withoutGlobalScopes()
+                ->where('tenant_id', $order->tenant_id)
+                ->whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedOrder->status !== OrderStatus::Confirmed || $lockedOrder->shipment()->exists()) {
+                throw ValidationException::withMessages([
+                    'courier' => 'Order can no longer be dispatched.',
+                ]);
+            }
+
+            Shipment::query()->create([
+                'tenant_id' => $lockedOrder->tenant_id,
+                'order_id' => $lockedOrder->id,
+                'courier_name' => $driver->name(),
+                'tracking_code' => $result->trackingCode,
+                'delivery_status' => CourierStatus::InTransit,
+                'courier_response' => $result->raw,
+                'dispatched_at' => now(),
+            ]);
+
+            return $this->transition(
+                $lockedOrder,
+                OrderStatus::Shipped,
+                $actor,
+                "Dispatched via {$driver->name()} ({$result->trackingCode})",
+            );
+        });
+    }
+
     public function transition(
         Order $order,
         OrderStatus $to,
@@ -135,11 +205,29 @@ class OrderService
                 $this->stockService->checkAndDeduct($lockedOrder);
             } elseif ($from === OrderStatus::Confirmed && $to === OrderStatus::Cancelled) {
                 $this->stockService->restore($lockedOrder);
+            } elseif ($from === OrderStatus::Shipped && $to === OrderStatus::Delivered) {
+                $shipment = $lockedOrder->shipment()->first();
+                if ($shipment) {
+                    $shipment->update([
+                        'delivery_status' => CourierStatus::Delivered,
+                        'delivered_at' => $shipment->delivered_at ?? now(),
+                        'last_synced_at' => now(),
+                    ]);
+                }
             } elseif ($from === OrderStatus::Shipped && $to === OrderStatus::Returned) {
                 $lockedOrder->customer()->increment('returned_count');
 
                 if ($restockOnReturn) {
                     $this->stockService->restore($lockedOrder);
+                }
+
+                $shipment = $lockedOrder->shipment()->first();
+                if ($shipment) {
+                    $shipment->update([
+                        'delivery_status' => CourierStatus::Returned,
+                        'returned_at' => $shipment->returned_at ?? now(),
+                        'last_synced_at' => now(),
+                    ]);
                 }
             }
 
@@ -169,7 +257,7 @@ class OrderService
                 'created_at' => now(),
             ]);
 
-            return $lockedOrder->fresh(['customer', 'items', 'statusHistories']);
+            return $lockedOrder->fresh(['customer', 'items', 'statusHistories', 'shipment']);
         });
     }
 

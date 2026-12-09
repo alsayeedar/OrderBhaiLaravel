@@ -6,8 +6,10 @@ use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\StoreOrderRequest;
 use App\Http\Requests\Shop\UpdateOrderRequest;
+use App\Jobs\SyncShipmentStatus;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\Courier\CourierManager;
 use App\Services\OrderService;
 use App\Services\PlanLimiter;
 use App\Support\Phone;
@@ -24,6 +26,7 @@ class OrderController extends Controller
     public function __construct(
         private readonly OrderService $orderService,
         private readonly PlanLimiter $planLimiter,
+        private readonly CourierManager $courierManager,
     ) {}
 
     public function index(Request $request): View
@@ -111,14 +114,18 @@ class OrderController extends Controller
             ->with('toast', __("Order {$order->order_number} created."));
     }
 
-    public function show(Order $order): View
+    public function show(Request $request, Order $order): View
     {
         $this->authorize('view', $order);
 
-        $order->load(['customer', 'items', 'statusHistories.changedBy', 'creator']);
+        $order->load(['customer', 'items', 'statusHistories.changedBy', 'creator', 'shipment']);
+        $tenant = $request->user()->tenant;
 
         return view('orders.show', [
             'order' => $order,
+            'canUseCourier' => $this->planLimiter->hasFeature($tenant, 'courier'),
+            'availableDrivers' => $this->courierManager->availableDrivers(),
+            'defaultCourier' => $this->courierManager->defaultCourierFor($tenant),
         ]);
     }
 
@@ -197,5 +204,83 @@ class OrderController extends Controller
         return redirect()
             ->route('orders.show', $order)
             ->with('toast', __("Order {$order->order_number} marked as packed."));
+    }
+
+    public function dispatchCourier(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorize('dispatch', $order);
+
+        $validated = $request->validate([
+            'courier' => ['nullable', 'string', 'in:mock'],
+        ]);
+
+        $order = $this->orderService->dispatch(
+            $order,
+            $request->user(),
+            $validated['courier'] ?? null,
+        );
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('toast', __("Order {$order->order_number} sent to courier."));
+    }
+
+    public function markDelivered(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorize('markDelivered', $order);
+
+        $order = $this->orderService->transition(
+            $order,
+            OrderStatus::Delivered,
+            $request->user(),
+            'Marked delivered manually',
+        );
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('toast', __("Order {$order->order_number} marked delivered."));
+    }
+
+    public function markReturned(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorize('markReturned', $order);
+
+        $restock = $request->boolean('restock', true);
+
+        $order = $this->orderService->transition(
+            $order,
+            OrderStatus::Returned,
+            $request->user(),
+            $restock ? 'Marked returned (items restocked)' : 'Marked returned',
+            $restock,
+        );
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('toast', __("Order {$order->order_number} marked returned."));
+    }
+
+    public function simulateCourier(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorize('markDelivered', $order);
+
+        $validated = $request->validate([
+            'outcome' => ['required', 'string', 'in:delivered,returned'],
+        ]);
+
+        $shipment = $order->shipment;
+        abort_unless($shipment !== null && $shipment->courier_name === 'mock', 404);
+
+        $shipment->update([
+            'courier_response' => array_merge($shipment->courier_response ?? [], [
+                'simulated' => $validated['outcome'],
+            ]),
+        ]);
+
+        SyncShipmentStatus::dispatchSync($shipment->id, $shipment->tenant_id);
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('toast', __("Simulated {$validated['outcome']} for {$order->order_number}."));
     }
 }

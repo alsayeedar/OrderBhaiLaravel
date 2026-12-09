@@ -176,6 +176,11 @@ class DemoTenantSeeder extends Seeder
             ['customer' => $customers[7], 'items' => [[14, 1]], 'delivery' => 80, 'discount' => 0, 'advance' => 1180, 'status' => OrderStatus::Confirmed],
             ['customer' => $customers[8], 'items' => [[0, 1], [8, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Cancelled, 'confirm_first' => true],
             ['customer' => $customers[9], 'items' => [[12, 3]], 'delivery' => 120, 'discount' => 50, 'advance' => 0, 'status' => OrderStatus::Cancelled, 'confirm_first' => false],
+            ['customer' => $customers[10], 'items' => [[0, 1], [10, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Shipped],
+            ['customer' => $customers[11], 'items' => [[4, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 500, 'status' => OrderStatus::Shipped],
+            ['customer' => $customers[12], 'items' => [[6, 1]], 'delivery' => 120, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Delivered],
+            ['customer' => $customers[13], 'items' => [[8, 2]], 'delivery' => 80, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Delivered],
+            ['customer' => $customers[14], 'items' => [[12, 2]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Returned],
         ];
 
         foreach ($specs as $spec) {
@@ -200,6 +205,15 @@ class DemoTenantSeeder extends Seeder
                     $order = $orderService->transition($order, OrderStatus::Confirmed, $actor, 'Order confirmed');
                 }
                 $orderService->transition($order, OrderStatus::Cancelled, $actor, 'Customer requested cancellation');
+            } elseif (in_array($spec['status'], [OrderStatus::Shipped, OrderStatus::Delivered, OrderStatus::Returned], true)) {
+                $order = $orderService->transition($order, OrderStatus::Confirmed, $actor, 'Order confirmed');
+                $order = $orderService->dispatch($order, $actor, 'mock');
+
+                if ($spec['status'] === OrderStatus::Delivered) {
+                    $orderService->transition($order, OrderStatus::Delivered, null, 'Delivered via mock');
+                } elseif ($spec['status'] === OrderStatus::Returned) {
+                    $orderService->transition($order, OrderStatus::Returned, null, 'Returned via mock', true);
+                }
             }
         }
     }

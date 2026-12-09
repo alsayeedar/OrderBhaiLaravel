@@ -42,10 +42,10 @@
         @php
             $demoAccounts = [
                 ['role' => 'Super admin', 'workspace' => 'Platform', 'email' => 'admin@orderbhai.test'],
-                ['role' => 'Owner', 'workspace' => 'Demo Boutique', 'email' => 'owner@orderbhai.test'],
-                ['role' => 'Manager', 'workspace' => 'Demo Boutique', 'email' => 'manager@orderbhai.test'],
-                ['role' => 'Staff', 'workspace' => 'Demo Boutique', 'email' => 'staff@orderbhai.test'],
-                ['role' => 'Packer', 'workspace' => 'Demo Boutique', 'email' => 'packer@orderbhai.test'],
+                ['role' => 'Owner', 'workspace' => 'House of Ahmed', 'email' => 'owner@orderbhai.test'],
+                ['role' => 'Manager', 'workspace' => 'House of Ahmed', 'email' => 'manager@orderbhai.test'],
+                ['role' => 'Staff', 'workspace' => 'House of Ahmed', 'email' => 'staff@orderbhai.test'],
+                ['role' => 'Packer', 'workspace' => 'House of Ahmed', 'email' => 'packer@orderbhai.test'],
                 ['role' => 'Owner', 'workspace' => 'Sadia Crafts', 'email' => 'sadia@orderbhai.test'],
                 ['role' => 'Staff', 'workspace' => 'Sadia Crafts', 'email' => 'sadia-staff@orderbhai.test'],
             ];

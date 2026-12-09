@@ -1,0 +1,41 @@
+<x-guest-layout>
+    <h1 class="text-xl font-semibold text-ink mb-6">{{ __('Create your account') }}</h1>
+
+    <form method="POST" action="{{ route('register') }}" class="space-y-4">
+        @csrf
+
+        <div>
+            <x-label for="name" :value="__('Name')" />
+            <x-input id="name" type="text" name="name" :value="old('name')" :error="$errors->has('name')" required autofocus autocomplete="name" />
+            <x-field-error :messages="$errors->get('name')" />
+        </div>
+
+        <div>
+            <x-label for="email" :value="__('Email')" />
+            <x-input id="email" type="email" name="email" :value="old('email')" :error="$errors->has('email')" required autocomplete="username" />
+            <x-field-error :messages="$errors->get('email')" />
+        </div>
+
+        <div>
+            <x-label for="password" :value="__('Password')" />
+            <x-input id="password" type="password" name="password" :error="$errors->has('password')" required autocomplete="new-password" />
+            <x-field-error :messages="$errors->get('password')" />
+        </div>
+
+        <div>
+            <x-label for="password_confirmation" :value="__('Confirm Password')" />
+            <x-input id="password_confirmation" type="password" name="password_confirmation" :error="$errors->has('password_confirmation')" required autocomplete="new-password" />
+            <x-field-error :messages="$errors->get('password_confirmation')" />
+        </div>
+
+        <div class="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+            <a class="btn-tertiary" href="{{ route('login') }}">
+                {{ __('Already registered?') }}
+            </a>
+
+            <x-button type="submit" :full-mobile="true">
+                {{ __('Register') }}
+            </x-button>
+        </div>
+    </form>
+</x-guest-layout>

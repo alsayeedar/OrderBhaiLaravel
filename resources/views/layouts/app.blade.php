@@ -60,7 +60,7 @@
                             value="bn"
                             class="px-1 py-0.5 {{ app()->getLocale() === 'bn' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink' }}"
                         >
-                            বাংলা
+                            BN
                         </button>
                     </form>
 

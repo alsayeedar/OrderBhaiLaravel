@@ -101,13 +101,10 @@
 <!-- Desktop fixed left sidebar (240px) -->
 <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 bg-paper border-r border-line">
     <div class="flex flex-col flex-1 min-h-0">
-        <div class="h-14 px-7 flex flex-col justify-center border-b border-line shrink-0">
+        <div class="h-14 px-7 flex items-center border-b border-line shrink-0">
             <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="text-xl leading-none font-semibold tracking-[-0.01em] text-ink">
                 {{ config('app.name', 'OrderBhai') }}
             </a>
-            @if ($tenant && ! $user?->is_super_admin)
-                <p class="mt-1 text-xs leading-none text-muted truncate">{{ $tenant->shop_name }}</p>
-            @endif
         </div>
 
         <nav class="p-4 space-y-1 overflow-y-auto" aria-label="{{ __('Main navigation') }}">

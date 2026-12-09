@@ -18,6 +18,23 @@
 
         <div class="lg:pl-60 min-h-screen">
             <main class="max-w-[1200px] p-4 lg:p-8">
+                @php
+                    $appUser = auth()->user();
+                    $appTenant = $appUser?->tenant;
+                    $appLimiter = app(\App\Services\PlanLimiter::class);
+                @endphp
+                @if ($appUser && ! $appUser->is_super_admin && $appTenant && $appLimiter->isNearOrderLimit($appTenant))
+                    <div class="mb-6">
+                        <x-notice>
+                            {{ __('You have used :used of :limit monthly orders on your :plan plan.', [
+                                'used' => $appLimiter->ordersUsedThisMonth($appTenant),
+                                'limit' => $appLimiter->orderLimit($appTenant),
+                                'plan' => $appTenant->currentPlan()?->name ?? 'Current',
+                            ]) }}
+                        </x-notice>
+                    </div>
+                @endif
+
                 @isset($header)
                     <div class="mb-6">
                         {{ $header }}

@@ -1,6 +1,9 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\Product;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
@@ -45,7 +48,6 @@ test('forged tenant_id on team creation is ignored and scoped to the authenticat
     $shopA = Tenant::query()->where('slug', 'demo-boutique')->firstOrFail();
     $shopB = Tenant::query()->where('slug', 'sadia-crafts')->firstOrFail();
 
-    // Free up a slot inside Basic limit (3) by keeping Demo Boutique under limit or testing on Pro
     $shopAOwner->tenant->users()->where('email', 'packer@orderbhai.test')->delete();
     $shopAOwner->tenant->users()->where('email', 'staff@orderbhai.test')->delete();
 
@@ -78,4 +80,56 @@ test('subscription queries are scoped by TenantContext', function () {
     expect($fromShopB)->toBeNull();
 
     $ctx->clear();
+});
+
+test('shop A cannot list, view, edit, update, or delete shop B products, customers, or orders', function () {
+    $shopAOwner = User::query()->where('email', 'owner@orderbhai.test')->firstOrFail();
+    $shopB = Tenant::query()->where('slug', 'sadia-crafts')->firstOrFail();
+
+    $shopBProduct = Product::withoutGlobalScopes()->where('tenant_id', $shopB->id)->firstOrFail();
+    $shopBCustomer = Customer::withoutGlobalScopes()->where('tenant_id', $shopB->id)->firstOrFail();
+    $shopBOrder = Order::withoutGlobalScopes()->where('tenant_id', $shopB->id)->firstOrFail();
+
+    // Lists exclude shop B data
+    $this->actingAs($shopAOwner)->get('/products')
+        ->assertOk()
+        ->assertDontSee($shopBProduct->name);
+
+    $this->actingAs($shopAOwner)->get('/customers')
+        ->assertOk()
+        ->assertDontSee($shopBCustomer->phone);
+
+    $this->actingAs($shopAOwner)->get('/orders')
+        ->assertOk()
+        ->assertDontSee($shopBCustomer->name);
+
+    // Lookup excludes shop B customer
+    $this->actingAs($shopAOwner)
+        ->getJson('/customers/lookup?phone='.$shopBCustomer->phone)
+        ->assertOk()
+        ->assertJson(['found' => false]);
+
+    // Route model binding returns 404 for shop B IDs
+    $this->actingAs($shopAOwner)->get("/products/{$shopBProduct->id}/edit")->assertNotFound();
+    $this->actingAs($shopAOwner)->put("/products/{$shopBProduct->id}", [
+        'name' => 'Hacked',
+        'sku' => 'HACK-1',
+        'price' => 10,
+        'stock_qty' => 1,
+        'low_stock_threshold' => 1,
+    ])->assertNotFound();
+    $this->actingAs($shopAOwner)->delete("/products/{$shopBProduct->id}")->assertNotFound();
+
+    $this->actingAs($shopAOwner)->get("/customers/{$shopBCustomer->id}/edit")->assertNotFound();
+    $this->actingAs($shopAOwner)->put("/customers/{$shopBCustomer->id}", [
+        'name' => 'Hacked',
+        'phone' => '01799999999',
+        'address' => 'Hacked address 12345',
+    ])->assertNotFound();
+
+    $this->actingAs($shopAOwner)->get("/orders/{$shopBOrder->id}")->assertNotFound();
+    $this->actingAs($shopAOwner)->get("/orders/{$shopBOrder->id}/edit")->assertNotFound();
+    $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/confirm")->assertNotFound();
+    $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/cancel")->assertNotFound();
+    $this->actingAs($shopAOwner)->post("/orders/{$shopBOrder->id}/mark-packed")->assertNotFound();
 });

@@ -1,0 +1,86 @@
+<x-app-layout>
+    <x-page-header :title="__('Customers')">
+        <x-slot:actions>
+            <x-button :href="route('customers.create')" :full-mobile="true">{{ __('New customer') }}</x-button>
+        </x-slot:actions>
+    </x-page-header>
+
+    <div class="mt-6 space-y-6">
+        <form method="GET" action="{{ route('customers.index') }}" class="flex flex-col sm:flex-row gap-3 max-w-md">
+            <label for="customer-search" class="sr-only">{{ __('Search customers') }}</label>
+            <x-input id="customer-search" name="search" type="search" :value="$search" placeholder="{{ __('Search by name or phone') }}" />
+            <div class="flex gap-2">
+                <x-button type="submit" variant="secondary">{{ __('Search') }}</x-button>
+                @if ($search !== '')
+                    <x-button variant="tertiary" :href="route('customers.index')">{{ __('Clear') }}</x-button>
+                @endif
+            </div>
+        </form>
+
+        @if ($customers->isEmpty())
+            <x-empty-state :message="$search !== '' ? __('No customers match your search.') : __('No customers yet. Customers are saved automatically when you create an order.')">
+                @if ($search === '')
+                    <x-slot:actions>
+                        <x-button :href="route('customers.create')">{{ __('New customer') }}</x-button>
+                    </x-slot:actions>
+                @endif
+            </x-empty-state>
+        @else
+            <!-- Desktop table -->
+            <div class="hidden sm:block">
+                <x-table :headers="[
+                    __('Name'),
+                    __('Phone'),
+                    __('Address'),
+                    ['label' => __('Orders'), 'align' => 'right'],
+                    ['label' => __('Returns'), 'align' => 'right'],
+                    __('Actions'),
+                ]">
+                    @foreach ($customers as $customer)
+                        <tr class="h-[52px] hover:bg-surface">
+                            <td class="py-3 px-2 font-medium text-ink">
+                                {{ $customer->name }}
+                                @if ($customer->isHighRisk())
+                                    <span class="ml-2 text-xs font-semibold text-ink">{{ __('Risk') }}</span>
+                                @endif
+                            </td>
+                            <td class="py-3 px-2 tabular-nums">{{ $customer->phone }}</td>
+                            <td class="py-3 px-2 text-muted max-w-xs truncate">{{ $customer->address }}</td>
+                            <td class="py-3 px-2 text-right tabular-nums">{{ $customer->orders_count }}</td>
+                            <td class="py-3 px-2 text-right tabular-nums">{{ $customer->returned_count }}</td>
+                            <td class="py-3 px-2">
+                                <a href="{{ route('customers.edit', $customer) }}" class="btn-tertiary">{{ __('Edit') }}</a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-table>
+            </div>
+
+            <!-- Mobile stacked blocks -->
+            <div class="sm:hidden divide-y divide-line border-t border-b border-line">
+                @foreach ($customers as $customer)
+                    <div class="py-4 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-medium text-ink">
+                                {{ $customer->name }}
+                                @if ($customer->isHighRisk())
+                                    <strong class="ml-1 text-xs font-semibold text-ink">{{ __('Risk') }}</strong>
+                                @endif
+                            </span>
+                            <span class="text-sm tabular-nums">{{ $customer->phone }}</span>
+                        </div>
+                        <p class="text-sm text-muted">{{ $customer->address }}</p>
+                        <div class="flex items-center justify-between text-xs text-muted">
+                            <span>{{ __('Orders: :orders · Returns: :returns', ['orders' => $customer->orders_count, 'returns' => $customer->returned_count]) }}</span>
+                            <a href="{{ route('customers.edit', $customer) }}" class="btn-tertiary">{{ __('Edit') }}</a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div>
+                {{ $customers->links() }}
+            </div>
+        @endif
+    </div>
+</x-app-layout>

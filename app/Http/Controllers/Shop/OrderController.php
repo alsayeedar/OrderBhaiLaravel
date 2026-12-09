@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Http\Controllers\Shop;
+
+use App\Enums\OrderStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Shop\StoreOrderRequest;
+use App\Http\Requests\Shop\UpdateOrderRequest;
+use App\Models\Order;
+use App\Models\Product;
+use App\Services\OrderService;
+use App\Services\PlanLimiter;
+use App\Support\Phone;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class OrderController extends Controller
+{
+    use AuthorizesRequests;
+
+    public function __construct(
+        private readonly OrderService $orderService,
+        private readonly PlanLimiter $planLimiter,
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $this->authorize('viewAny', Order::class);
+
+        $status = (string) $request->query('status', 'all');
+        $search = trim((string) $request->query('search', ''));
+
+        $validStatuses = array_map(fn (OrderStatus $s) => $s->value, OrderStatus::cases());
+        if ($status !== 'all' && ! in_array($status, $validStatuses, true)) {
+            $status = 'all';
+        }
+
+        $countsByStatus = Order::query()
+            ->select('status', DB::raw('COUNT(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $totalCount = (int) $countsByStatus->sum();
+
+        $orders = Order::query()
+            ->with('customer')
+            ->withSum('items', 'quantity')
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->when($search !== '', function ($query) use ($search) {
+                $normalizedPhone = Phone::normalize($search);
+                $query->where(function ($sub) use ($search, $normalizedPhone) {
+                    $sub->where('order_number', 'like', "%{$search}%")
+                        ->orWhereHas('customer', function ($cust) use ($search, $normalizedPhone) {
+                            $cust->where('name', 'like', "%{$search}%")
+                                ->orWhere('phone', 'like', "%{$search}%");
+                            if ($normalizedPhone !== '') {
+                                $cust->orWhere('phone', 'like', "%{$normalizedPhone}%");
+                            }
+                        });
+                });
+            })
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('orders.index', [
+            'orders' => $orders,
+            'activeStatus' => $status,
+            'search' => $search,
+            'countsByStatus' => $countsByStatus,
+            'totalCount' => $totalCount,
+            'statuses' => OrderStatus::cases(),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $this->authorize('create', Order::class);
+
+        $tenant = $request->user()->tenant;
+        $products = Product::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'sku', 'price', 'stock_qty']);
+
+        return view('orders.create', [
+            'products' => $products,
+            'canCreateOrder' => $this->planLimiter->canCreateOrder($tenant),
+            'ordersUsed' => $this->planLimiter->ordersUsedThisMonth($tenant),
+            'orderLimit' => $this->planLimiter->orderLimit($tenant),
+            'plan' => $tenant->currentPlan(),
+        ]);
+    }
+
+    public function store(StoreOrderRequest $request): RedirectResponse
+    {
+        $this->authorize('create', Order::class);
+
+        $order = $this->orderService->create(
+            $request->user()->tenant,
+            $request->user(),
+            $request->validated(),
+        );
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('toast', __("Order {$order->order_number} created."));
+    }
+
+    public function show(Order $order): View
+    {
+        $this->authorize('view', $order);
+
+        $order->load(['customer', 'items', 'statusHistories.changedBy', 'creator']);
+
+        return view('orders.show', [
+            'order' => $order,
+        ]);
+    }
+
+    public function edit(Order $order): View
+    {
+        $this->authorize('update', $order);
+
+        $order->load(['customer', 'items']);
+        $existingProductIds = $order->items->pluck('product_id')->all();
+
+        $products = Product::query()
+            ->where(function ($query) use ($existingProductIds) {
+                $query->where('is_active', true);
+                if ($existingProductIds !== []) {
+                    $query->orWhereIn('id', $existingProductIds);
+                }
+            })
+            ->orderBy('name')
+            ->get(['id', 'name', 'sku', 'price', 'stock_qty']);
+
+        return view('orders.edit', [
+            'order' => $order,
+            'products' => $products,
+        ]);
+    }
+
+    public function update(UpdateOrderRequest $request, Order $order): RedirectResponse
+    {
+        $this->authorize('update', $order);
+
+        $order = $this->orderService->updatePending($order, $request->validated());
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('toast', __("Order {$order->order_number} updated."));
+    }
+
+    public function confirm(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorize('confirm', $order);
+
+        $order = $this->orderService->transition(
+            $order,
+            OrderStatus::Confirmed,
+            $request->user(),
+            'Order confirmed',
+        );
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('toast', __("Order {$order->order_number} confirmed."));
+    }
+
+    public function cancel(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorize('cancel', $order);
+
+        $order = $this->orderService->transition(
+            $order,
+            OrderStatus::Cancelled,
+            $request->user(),
+            'Order cancelled',
+        );
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('toast', __("Order {$order->order_number} cancelled."));
+    }
+
+    public function markPacked(Order $order): RedirectResponse
+    {
+        $this->authorize('markPacked', $order);
+
+        $order = $this->orderService->markPacked($order);
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('toast', __("Order {$order->order_number} marked as packed."));
+    }
+}

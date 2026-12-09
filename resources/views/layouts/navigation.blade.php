@@ -2,6 +2,7 @@
     $user = auth()->user();
     $tenant = $user?->tenant;
     $plan = $tenant?->currentPlan();
+    $limiter = app(\App\Services\PlanLimiter::class);
 
     $navItems = [];
     if ($user?->is_super_admin) {
@@ -10,16 +11,24 @@
         if ($user?->hasRole('owner', 'manager')) {
             $navItems[] = ['label' => __('Dashboard'), 'route' => 'dashboard', 'active' => request()->routeIs('dashboard')];
         }
+        if ($user?->hasRole('owner', 'manager', 'staff', 'packer')) {
+            $navItems[] = ['label' => __('Orders'), 'route' => 'orders.index', 'active' => request()->routeIs('orders.*')];
+            $navItems[] = ['label' => __('Products'), 'route' => 'products.index', 'active' => request()->routeIs('products.*')];
+        }
+        if ($user?->hasRole('owner', 'manager', 'staff')) {
+            $navItems[] = ['label' => __('Customers'), 'route' => 'customers.index', 'active' => request()->routeIs('customers.*')];
+        }
         if ($user?->isOwner()) {
             $navItems[] = ['label' => __('Team'), 'route' => 'team.index', 'active' => request()->routeIs('team.*')];
             $navItems[] = ['label' => __('Settings'), 'route' => 'settings.edit', 'active' => request()->routeIs('settings.*')];
         }
     }
 
+    $usedOrders = ($tenant && ! $user?->is_super_admin) ? $limiter->ordersUsedThisMonth($tenant) : 0;
     $planLine = $plan
         ? ($plan->order_limit !== null
-            ? __(':plan plan, 0 of :limit orders this month', ['plan' => $plan->name, 'limit' => $plan->order_limit])
-            : __(':plan plan, Unlimited orders', ['plan' => $plan->name]))
+            ? __(':plan plan, :used of :limit orders this month', ['plan' => $plan->name, 'used' => $usedOrders, 'limit' => $plan->order_limit])
+            : __(':plan plan, :used orders this month', ['plan' => $plan->name, 'used' => $usedOrders]))
         : __('Free plan');
 @endphp
 

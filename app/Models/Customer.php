@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Customer extends Model
+{
+    use BelongsToTenant, HasFactory;
+
+    protected $fillable = [
+        'tenant_id',
+        'name',
+        'phone',
+        'address',
+        'returned_count',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'returned_count' => 'integer',
+        ];
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function isHighRisk(): bool
+    {
+        return $this->returned_count >= (int) config('orderbhai.risk_threshold', 2);
+    }
+}

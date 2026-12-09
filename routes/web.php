@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Shop\CustomerController;
+use App\Http\Controllers\Shop\OrderController;
+use App\Http\Controllers\Shop\ProductController;
 use App\Http\Controllers\Shop\SettingsController;
 use App\Http\Controllers\Shop\TeamController;
 use Illuminate\Http\Request;
@@ -29,6 +32,41 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         ]);
     })->name('dashboard');
 
+    // Products (write: owner, manager; read: all shop roles)
+    Route::middleware('role:owner,manager')->group(function () {
+        Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
+        Route::match(['put', 'patch'], '/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::patch('/products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+    });
+    Route::middleware('role:owner,manager,staff,packer')->group(function () {
+        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    });
+
+    // Customers (owner, manager, staff)
+    Route::middleware('role:owner,manager,staff')->group(function () {
+        Route::get('/customers/lookup', [CustomerController::class, 'lookup'])->name('customers.lookup');
+        Route::resource('customers', CustomerController::class)->except(['show', 'destroy']);
+    });
+
+    // Orders
+    Route::middleware('role:owner,manager,staff')->group(function () {
+        Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
+        Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+        Route::get('/orders/{order}/edit', [OrderController::class, 'edit'])->name('orders.edit');
+        Route::match(['put', 'patch'], '/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+        Route::post('/orders/{order}/confirm', [OrderController::class, 'confirm'])->name('orders.confirm');
+        Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    });
+    Route::middleware('role:owner,manager,staff,packer')->group(function () {
+        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::post('/orders/{order}/mark-packed', [OrderController::class, 'markPacked'])->name('orders.mark-packed');
+    });
+
+    // Owner-only shop administration
     Route::middleware('role:owner')->group(function () {
         Route::get('/team', [TeamController::class, 'index'])->name('team.index');
         Route::post('/team', [TeamController::class, 'store'])->name('team.store');

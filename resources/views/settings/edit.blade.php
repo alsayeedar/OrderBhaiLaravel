@@ -1,9 +1,55 @@
-<x-app-layout :title="__('Settings')">
-    <x-page-header :title="__('Settings')" :subtitle="__('Shop details and courier configuration.')" />
+@php
+    $initialTab = session('active_tab', request()->query('tab', 'profile'));
+    if ($errors->hasAny(['default_courier', 'steadfast_api_key', 'steadfast_secret_key'])) {
+        $initialTab = 'couriers';
+    } elseif ($errors->has('locale')) {
+        $initialTab = 'language';
+    }
+    if (! in_array($initialTab, ['profile', 'couriers', 'language'], true)) {
+        $initialTab = 'profile';
+    }
+@endphp
 
-    <div class="mt-6 max-w-lg space-y-10">
-        <section>
-            <h2 class="text-xl font-semibold text-ink border-b border-line pb-2 mb-4">{{ __('Shop profile') }}</h2>
+<x-app-layout :title="__('Settings')">
+    <x-page-header :title="__('Settings')" :subtitle="__('Shop profile, courier credentials, and interface language.')" />
+
+    <div class="mt-6" x-data="{ tab: @js($initialTab) }">
+        <div class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Settings sections') }}">
+            <button
+                type="button"
+                role="tab"
+                :aria-selected="(tab === 'profile').toString()"
+                @click="tab = 'profile'"
+                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
+                :class="tab === 'profile' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+            >
+                {{ __('Shop profile') }}
+            </button>
+            <button
+                type="button"
+                role="tab"
+                :aria-selected="(tab === 'couriers').toString()"
+                @click="tab = 'couriers'"
+                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
+                :class="tab === 'couriers' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+            >
+                {{ __('Couriers') }}
+            </button>
+            <button
+                type="button"
+                role="tab"
+                :aria-selected="(tab === 'language').toString()"
+                @click="tab = 'language'"
+                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
+                :class="tab === 'language' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+            >
+                {{ __('Language') }}
+            </button>
+        </div>
+
+        <!-- Shop profile tab -->
+        <section x-show="tab === 'profile'" class="mt-6 max-w-xl border border-line p-6">
+            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Shop profile') }}</h2>
 
             <form method="POST" action="{{ route('settings.update') }}" class="space-y-4">
                 @csrf
@@ -34,8 +80,9 @@
             </form>
         </section>
 
-        <section>
-            <h2 class="text-xl font-semibold text-ink border-b border-line pb-2 mb-4">{{ __('Couriers') }}</h2>
+        <!-- Couriers tab -->
+        <section x-show="tab === 'couriers'" x-cloak class="mt-6 max-w-xl border border-line p-6">
+            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Couriers') }}</h2>
 
             <form method="POST" action="{{ route('settings.couriers.update') }}" class="space-y-4">
                 @csrf
@@ -55,7 +102,7 @@
                     <x-field-error :messages="$errors->get('default_courier')" />
                 </div>
 
-                <div class="pt-2 border-t border-line space-y-4">
+                <div class="pt-4 border-t border-line space-y-4">
                     <p class="text-sm font-medium text-ink">{{ __('Steadfast API credentials') }}</p>
                     <p class="text-xs text-muted">{{ __('Keys are encrypted at rest and never shown in full. Leave blank to keep existing keys.') }}</p>
 
@@ -94,8 +141,9 @@
             </form>
         </section>
 
-        <section>
-            <h2 class="text-xl font-semibold text-ink border-b border-line pb-2 mb-4">{{ __('Language') }}</h2>
+        <!-- Language tab -->
+        <section x-show="tab === 'language'" x-cloak class="mt-6 max-w-xl border border-line p-6">
+            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Language') }}</h2>
 
             <form method="POST" action="{{ route('locale.update') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
                 @csrf
@@ -106,7 +154,7 @@
                         <option value="bn" @selected(app()->getLocale() === 'bn')>{{ __('Bangla') }}</option>
                     </x-select>
                 </div>
-                <x-button type="submit" variant="secondary" :full-mobile="true">{{ __('Save language') }}</x-button>
+                <x-button type="submit" :full-mobile="true">{{ __('Save language') }}</x-button>
             </form>
         </section>
     </div>

@@ -71,6 +71,7 @@ class SettingsController extends Controller
 
         return redirect()
             ->route('settings.edit')
+            ->with('active_tab', 'couriers')
             ->with('toast', __('Courier settings updated.'));
     }
 }

@@ -124,6 +124,7 @@ class AdminTenantController extends Controller
 
         return redirect()
             ->route('admin.tenants.show', $tenant)
+            ->with('active_tab', 'plan')
             ->with('toast', __("{$tenant->shop_name} moved to {$plan->name} plan."));
     }
 
@@ -133,6 +134,7 @@ class AdminTenantController extends Controller
 
         return redirect()
             ->route('admin.tenants.show', $tenant)
+            ->with('active_tab', 'access')
             ->with('toast', __("{$tenant->shop_name} suspended."));
     }
 
@@ -142,6 +144,7 @@ class AdminTenantController extends Controller
 
         return redirect()
             ->route('admin.tenants.show', $tenant)
+            ->with('active_tab', 'access')
             ->with('toast', __("{$tenant->shop_name} reactivated."));
     }
 }

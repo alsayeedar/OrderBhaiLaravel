@@ -16,6 +16,6 @@ class LocaleController extends Controller
         $request->session()->put('locale', $validated['locale']);
         app()->setLocale($validated['locale']);
 
-        return back();
+        return back()->with('active_tab', 'language');
     }
 }

@@ -21,6 +21,9 @@ export default {
             'line-strong': '#757575',
             muted: '#5c5c5c',
             disabled: '#a8a8a8',
+            danger: '#dc2626',
+            'danger-soft': '#fef2f2',
+            'danger-line': '#fca5a5',
         },
         boxShadow: {
             DEFAULT: 'none',

@@ -16,7 +16,7 @@ class PlanSeeder extends Seeder
                 'price_bdt' => 0,
                 'order_limit' => 50,
                 'user_limit' => 1,
-                'features' => ['courier' => false, 'reports' => false],
+                'features' => ['courier' => false, 'reports' => false, 'storefront' => false],
                 'is_active' => true,
             ],
             [
@@ -25,7 +25,7 @@ class PlanSeeder extends Seeder
                 'price_bdt' => 499,
                 'order_limit' => 500,
                 'user_limit' => 3,
-                'features' => ['courier' => true, 'reports' => false],
+                'features' => ['courier' => true, 'reports' => false, 'storefront' => true],
                 'is_active' => true,
             ],
             [
@@ -34,7 +34,7 @@ class PlanSeeder extends Seeder
                 'price_bdt' => 999,
                 'order_limit' => null,
                 'user_limit' => 10,
-                'features' => ['courier' => true, 'reports' => true],
+                'features' => ['courier' => true, 'reports' => true, 'storefront' => true],
                 'is_active' => true,
             ],
         ];

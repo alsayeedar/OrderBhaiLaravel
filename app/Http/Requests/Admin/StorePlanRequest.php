@@ -29,6 +29,7 @@ class StorePlanRequest extends FormRequest
             'user_limit' => ['required', 'integer', 'min:1', 'max:1000'],
             'feature_courier' => ['sometimes', 'boolean'],
             'feature_reports' => ['sometimes', 'boolean'],
+            'feature_storefront' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

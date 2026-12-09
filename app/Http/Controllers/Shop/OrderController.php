@@ -88,7 +88,7 @@ class OrderController extends Controller
         $products = Product::query()
             ->where('is_active', true)
             ->orderBy('name')
-            ->get(['id', 'name', 'sku', 'price', 'stock_qty']);
+            ->get(['id', 'name', 'sku', 'photo_path', 'price', 'stock_qty']);
 
         return view('orders.create', [
             'products' => $products,
@@ -144,7 +144,7 @@ class OrderController extends Controller
                 }
             })
             ->orderBy('name')
-            ->get(['id', 'name', 'sku', 'price', 'stock_qty']);
+            ->get(['id', 'name', 'sku', 'photo_path', 'price', 'stock_qty']);
 
         return view('orders.edit', [
             'order' => $order,

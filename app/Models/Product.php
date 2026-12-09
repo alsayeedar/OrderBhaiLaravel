@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -16,6 +17,7 @@ class Product extends Model
         'tenant_id',
         'name',
         'sku',
+        'photo_path',
         'price',
         'stock_qty',
         'low_stock_threshold',
@@ -40,5 +42,14 @@ class Product extends Model
     public function isLowStock(): bool
     {
         return $this->stock_qty <= $this->low_stock_threshold;
+    }
+
+    public function photoUrl(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->photo_path);
     }
 }

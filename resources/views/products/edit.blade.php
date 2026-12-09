@@ -37,7 +37,7 @@
         </div>
 
         <div x-show="tab === 'details'" class="mt-6 max-w-xl border border-line p-6">
-            <form method="POST" action="{{ route('products.update', $product) }}" class="space-y-4">
+            <form method="POST" action="{{ route('products.update', $product) }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 @method('PUT')
 
@@ -52,6 +52,8 @@
                     <x-input id="sku" name="sku" type="text" :value="old('sku', $product->sku)" :error="$errors->has('sku')" required />
                     <x-field-error :messages="$errors->get('sku')" />
                 </div>
+
+                @include('products.partials.photo-field', ['product' => $product])
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>

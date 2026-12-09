@@ -29,6 +29,10 @@ class DemoTenantSeeder extends Seeder
                 'owner_phone' => '01711000001',
                 'address' => 'House 12, Road 4, Dhanmondi, Dhaka',
                 'status' => 'active',
+                'storefront_enabled' => true,
+                'storefront_tagline' => 'Curated everyday apparel & handcrafted boutique pieces from Dhaka.',
+                'storefront_delivery_inside_dhaka' => 60.00,
+                'storefront_delivery_outside_dhaka' => 120.00,
             ]
         );
 

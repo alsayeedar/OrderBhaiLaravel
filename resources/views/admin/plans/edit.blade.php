@@ -43,6 +43,10 @@
                     <input id="plan-reports" name="feature_reports" type="checkbox" value="1" class="ob-checkbox" @checked(old('feature_reports', $plan->hasFeature('reports')))>
                     <span class="text-sm text-ink">{{ __('Include dashboard chart & top products') }}</span>
                 </label>
+                <label for="plan-storefront" class="flex items-center gap-2 cursor-pointer">
+                    <input id="plan-storefront" name="feature_storefront" type="checkbox" value="1" class="ob-checkbox" @checked(old('feature_storefront', $plan->hasFeature('storefront')))>
+                    <span class="text-sm text-ink">{{ __('Include public storefront & COD checkout') }}</span>
+                </label>
                 @if ($plan->slug !== 'free')
                     <label for="plan-active" class="flex items-center gap-2 cursor-pointer">
                         <input id="plan-active" name="is_active" type="checkbox" value="1" class="ob-checkbox" @checked(old('is_active', $plan->is_active))>

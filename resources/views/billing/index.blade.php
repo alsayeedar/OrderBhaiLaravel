@@ -57,6 +57,9 @@
                             <li>
                                 {{ $plan->hasFeature('reports') ? __('Dashboard chart & top products included') : __('Headline dashboard metrics only') }}
                             </li>
+                            <li>
+                                {{ $plan->hasFeature('storefront') ? __('Public storefront & direct COD checkout included') : __('No public storefront') }}
+                            </li>
                         </ul>
                     </div>
 

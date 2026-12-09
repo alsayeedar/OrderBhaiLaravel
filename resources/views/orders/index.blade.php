@@ -71,6 +71,9 @@
                                 <a href="{{ route('orders.show', $order) }}" class="underline underline-offset-[3px] hover:font-semibold">
                                     {{ $order->order_number }}
                                 </a>
+                                @if ($order->isStorefront())
+                                    <x-badge status="confirmed" :label="__('Storefront')" class="ml-2" />
+                                @endif
                             </td>
                             <td class="py-3 px-2">
                                 <div class="text-ink">{{ $order->customer->name }}</div>
@@ -91,7 +94,12 @@
                 @foreach ($orders as $order)
                     <a href="{{ route('orders.show', $order) }}" class="block py-4 space-y-1.5 hover:bg-surface">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-ink">{{ $order->order_number }}</span>
+                            <span class="font-semibold text-ink">
+                                {{ $order->order_number }}
+                                @if ($order->isStorefront())
+                                    <x-badge status="confirmed" :label="__('Storefront')" class="ml-1" />
+                                @endif
+                            </span>
                             <x-badge :status="$order->status" />
                         </div>
                         <div class="flex items-center justify-between text-sm">

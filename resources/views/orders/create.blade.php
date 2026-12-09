@@ -13,7 +13,7 @@
                     'limit' => $orderLimit,
                     'plan' => $plan?->name ?? 'Free',
                 ]) }}
-                <a href="{{ Route::has('billing.index') ? route('billing.index') : route('settings.edit') }}" class="underline underline-offset-[3px] text-paper ml-1 font-medium">
+                <a href="{{ Route::has('billing.index') ? route('billing.index') : route('settings.edit') }}" class="underline underline-offset-[3px] text-danger ml-1 font-medium">
                     {{ __('Upgrade your plan') }}
                 </a>
             </x-notice>

@@ -6,6 +6,7 @@
             'id' => (string) $product->id,
             'name' => $product->name,
             'sku' => $product->sku ?? '',
+            'photo_url' => $product->photoUrl(),
             'price' => (float) $product->price,
             'stock_qty' => (int) $product->stock_qty,
         ],
@@ -15,6 +16,7 @@
         'id' => (string) $product->id,
         'name' => $product->name,
         'sku' => $product->sku ?? '',
+        'photo_url' => $product->photoUrl(),
         'price' => (float) $product->price,
         'stock_qty' => (int) $product->stock_qty,
     ])->values();
@@ -94,7 +96,7 @@
 
             <div x-show="returnedCount >= riskThreshold" x-cloak>
                 <x-notice variant="important">
-                    <p class="font-semibold">
+                    <p class="font-semibold text-danger">
                         <span x-text="'This customer has returned ' + returnedCount + ' orders.'"></span>
                     </p>
                     <p class="mt-1">{{ __('Confirm payment before shipping.') }}</p>
@@ -177,7 +179,7 @@
                                 <span class="shrink-0 text-xs text-muted" x-text="open ? '▴' : '▾'"></span>
                             </button>
 
-                            <p x-show="submitAttempted && !item.product_id" x-cloak class="mt-1 text-xs font-medium text-ink">
+                            <p x-show="submitAttempted && !item.product_id" x-cloak class="mt-1 text-xs font-medium text-danger">
                                 {{ __('Please select a product.') }}
                             </p>
 
@@ -226,14 +228,20 @@
                                                     ? 'bg-ink text-paper font-medium'
                                                     : (highlighted === pIndex ? 'bg-surface text-ink' : 'bg-paper text-ink hover:bg-surface')"
                                             >
-                                                <span class="min-w-0 truncate">
-                                                    <span class="block truncate" x-text="product.name"></span>
-                                                    <span
-                                                        x-show="product.sku"
-                                                        class="block text-xs truncate"
-                                                        :class="String(item.product_id) === String(product.id) ? 'text-paper' : 'text-muted'"
-                                                        x-text="'SKU: ' + product.sku"
-                                                    ></span>
+                                                <span class="flex items-center gap-2.5 min-w-0">
+                                                    <span class="w-8 h-8 rounded border border-line bg-surface overflow-hidden flex items-center justify-center shrink-0">
+                                                        <img x-show="product.photo_url" :src="product.photo_url" :alt="product.name" class="w-full h-full object-cover">
+                                                        <span x-show="!product.photo_url" class="text-[10px] font-medium text-muted" x-text="(product.name || '').slice(0, 2).toUpperCase()"></span>
+                                                    </span>
+                                                    <span class="min-w-0 truncate">
+                                                        <span class="block truncate" x-text="product.name"></span>
+                                                        <span
+                                                            x-show="product.sku"
+                                                            class="block text-xs truncate"
+                                                            :class="String(item.product_id) === String(product.id) ? 'text-paper' : 'text-muted'"
+                                                            x-text="'SKU: ' + product.sku"
+                                                        ></span>
+                                                    </span>
                                                 </span>
                                                 <span
                                                     class="shrink-0 text-xs tabular-nums"

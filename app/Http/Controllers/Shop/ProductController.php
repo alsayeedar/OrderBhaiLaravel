@@ -9,6 +9,7 @@ use App\Models\Product;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -49,8 +50,13 @@ class ProductController extends Controller
     {
         $this->authorize('create', Product::class);
 
-        $data = $request->validated();
+        $data = $request->safe()->except(['photo']);
         $data['is_active'] = $request->boolean('is_active', true);
+
+        if ($request->hasFile('photo')) {
+            $tenantId = $request->user()->tenant_id;
+            $data['photo_path'] = $request->file('photo')->store("tenants/{$tenantId}/products", 'public');
+        }
 
         $product = Product::query()->create($data);
 
@@ -70,8 +76,17 @@ class ProductController extends Controller
     {
         $this->authorize('update', $product);
 
-        $data = $request->validated();
+        $data = $request->safe()->except(['photo', 'remove_photo']);
         $data['is_active'] = $request->boolean('is_active');
+
+        if ($request->hasFile('photo')) {
+            $this->deleteStoredPhoto($product->photo_path);
+            $tenantId = $request->user()->tenant_id;
+            $data['photo_path'] = $request->file('photo')->store("tenants/{$tenantId}/products", 'public');
+        } elseif ($request->boolean('remove_photo')) {
+            $this->deleteStoredPhoto($product->photo_path);
+            $data['photo_path'] = null;
+        }
 
         $product->update($data);
 
@@ -98,10 +113,18 @@ class ProductController extends Controller
         $this->authorize('delete', $product);
 
         $name = $product->name;
+        $this->deleteStoredPhoto($product->photo_path);
         $product->delete();
 
         return redirect()
             ->route('products.index')
             ->with('toast', __(':name deleted.', ['name' => $name]));
+    }
+
+    private function deleteStoredPhoto(?string $path): void
+    {
+        if ($path && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
     }
 }

@@ -41,10 +41,23 @@
                     @foreach ($products as $product)
                         <tr class="h-[52px] hover:bg-surface">
                             <td class="py-3 px-2 font-medium text-ink">
-                                {{ $product->name }}
-                                @if ($product->isLowStock())
-                                    <span class="ml-2 text-xs font-semibold text-ink">{{ __('Low stock') }}</span>
-                                @endif
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-md border border-line bg-surface overflow-hidden flex items-center justify-center shrink-0">
+                                        @if ($product->photoUrl())
+                                            <img src="{{ $product->photoUrl() }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                        @else
+                                            <span class="text-xs font-medium text-muted">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($product->name, 0, 2)) }}</span>
+                                        @endif
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="font-medium text-ink">{{ $product->name }}</span>
+                                        @if ($product->stock_qty <= 0)
+                                            <x-badge status="danger" :label="__('Out of stock')" class="ml-2" />
+                                        @elseif ($product->isLowStock())
+                                            <x-badge status="risk" :label="__('Low stock')" class="ml-2" />
+                                        @endif
+                                    </div>
+                                </div>
                             </td>
                             <td class="py-3 px-2 text-muted">{{ $product->sku }}</td>
                             <td class="py-3 px-2 text-right"><x-money :amount="$product->price" /></td>
@@ -79,18 +92,29 @@
             <div class="sm:hidden divide-y divide-line border-t border-b border-line">
                 @foreach ($products as $product)
                     <div class="py-4 space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <p class="font-medium text-ink">{{ $product->name }}</p>
-                                <p class="text-xs text-muted">{{ $product->sku }}</p>
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-md border border-line bg-surface overflow-hidden flex items-center justify-center shrink-0">
+                                    @if ($product->photoUrl())
+                                        <img src="{{ $product->photoUrl() }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                    @else
+                                        <span class="text-xs font-medium text-muted">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($product->name, 0, 2)) }}</span>
+                                    @endif
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-medium text-ink truncate">{{ $product->name }}</p>
+                                    <p class="text-xs text-muted">{{ $product->sku }}</p>
+                                </div>
                             </div>
-                            <x-money :amount="$product->price" class="font-medium" />
+                            <x-money :amount="$product->price" class="font-medium shrink-0" />
                         </div>
                         <div class="flex items-center justify-between text-sm">
                             <span class="tabular-nums">
                                 {{ __('Stock: :qty', ['qty' => $product->stock_qty]) }}
-                                @if ($product->isLowStock())
-                                    <strong class="ml-1 font-semibold text-ink">{{ __('Low stock') }}</strong>
+                                @if ($product->stock_qty <= 0)
+                                    <x-badge status="danger" :label="__('Out of stock')" class="ml-1" />
+                                @elseif ($product->isLowStock())
+                                    <x-badge status="risk" :label="__('Low stock')" class="ml-1" />
                                 @endif
                             </span>
                             <span class="text-muted">{{ $product->is_active ? __('Active') : __('Inactive') }}</span>

@@ -86,10 +86,10 @@
     }
 
     .btn-destructive {
-        @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 bg-paper text-ink border-2 border-ink rounded-md text-sm font-medium transition-colors duration-120 cursor-pointer;
+        @apply inline-flex items-center justify-center gap-2 min-h-[40px] px-4 bg-paper text-danger border border-danger rounded-md text-sm font-medium transition-colors duration-120 cursor-pointer;
     }
     .btn-destructive:hover:not(:disabled) {
-        @apply bg-ink text-paper;
+        @apply bg-danger text-paper;
     }
     .btn-destructive:disabled {
         @apply bg-surface text-disabled border-surface cursor-not-allowed;
@@ -112,8 +112,10 @@
         @apply border border-solid border-ink bg-ink text-paper;
     }
     .badge-returned,
-    .badge-short {
-        @apply border-2 border-solid border-ink bg-paper text-ink font-semibold;
+    .badge-short,
+    .badge-danger,
+    .badge-risk {
+        @apply border border-solid border-danger-line bg-danger-soft text-danger font-semibold;
     }
     .badge-cancelled {
         @apply border-0 bg-surface text-muted;
@@ -126,7 +128,7 @@
         @apply block w-full h-10 px-3 bg-paper text-ink border border-line-strong rounded-md text-sm placeholder:text-muted focus:border-2 focus:border-ink focus:px-[11px] focus:ring-0 focus:outline-none;
     }
     .field-control-error {
-        @apply border-2 border-ink px-[11px];
+        @apply border-2 border-danger px-[11px] focus:border-danger;
     }
 
     .ob-checkbox {

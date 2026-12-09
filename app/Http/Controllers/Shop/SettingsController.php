@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Shop;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\UpdateCourierSettingsRequest;
 use App\Http\Requests\Shop\UpdateSettingsRequest;
+use App\Http\Requests\Shop\UpdateStorefrontSettingsRequest;
 use App\Models\CourierSetting;
 use App\Services\Courier\CourierManager;
+use App\Services\PlanLimiter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +16,10 @@ use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    public function __construct(private readonly CourierManager $courierManager) {}
+    public function __construct(
+        private readonly CourierManager $courierManager,
+        private readonly PlanLimiter $planLimiter,
+    ) {}
 
     public function edit(Request $request): View
     {
@@ -26,6 +31,7 @@ class SettingsController extends Controller
             'defaultCourier' => $this->courierManager->defaultCourierFor($tenant),
             'maskedApiKey' => $steadfast?->maskedApiKey(),
             'maskedSecretKey' => $steadfast?->maskedSecretKey(),
+            'canUseStorefront' => $this->planLimiter->hasFeature($tenant, 'storefront'),
         ]);
     }
 
@@ -73,5 +79,23 @@ class SettingsController extends Controller
             ->route('settings.edit')
             ->with('active_tab', 'couriers')
             ->with('toast', __('Courier settings updated.'));
+    }
+
+    public function updateStorefront(UpdateStorefrontSettingsRequest $request): RedirectResponse
+    {
+        $tenant = $request->user()->tenant;
+        $validated = $request->validated();
+
+        $tenant->update([
+            'storefront_enabled' => $request->boolean('storefront_enabled'),
+            'storefront_tagline' => $validated['storefront_tagline'] ?? null,
+            'storefront_delivery_inside_dhaka' => $validated['storefront_delivery_inside_dhaka'],
+            'storefront_delivery_outside_dhaka' => $validated['storefront_delivery_outside_dhaka'],
+        ]);
+
+        return redirect()
+            ->route('settings.edit')
+            ->with('active_tab', 'storefront')
+            ->with('toast', __('Storefront settings updated.'));
     }
 }

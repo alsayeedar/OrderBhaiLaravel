@@ -20,6 +20,7 @@ class Order extends Model
         'customer_id',
         'created_by',
         'status',
+        'source',
         'subtotal',
         'delivery_charge',
         'discount',
@@ -62,6 +63,11 @@ class Order extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function isStorefront(): bool
+    {
+        return $this->source === 'storefront';
     }
 
     public function items(): HasMany

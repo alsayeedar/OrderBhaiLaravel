@@ -18,12 +18,19 @@ class Tenant extends Model
         'owner_phone',
         'address',
         'status',
+        'storefront_enabled',
+        'storefront_tagline',
+        'storefront_delivery_inside_dhaka',
+        'storefront_delivery_outside_dhaka',
         'next_order_number',
     ];
 
     protected function casts(): array
     {
         return [
+            'storefront_enabled' => 'boolean',
+            'storefront_delivery_inside_dhaka' => 'decimal:2',
+            'storefront_delivery_outside_dhaka' => 'decimal:2',
             'next_order_number' => 'integer',
         ];
     }
@@ -78,6 +85,13 @@ class Tenant extends Model
     public function isSuspended(): bool
     {
         return $this->status === 'suspended';
+    }
+
+    public function canServeStorefront(\App\Services\PlanLimiter $planLimiter): bool
+    {
+        return ! $this->isSuspended()
+            && $this->storefront_enabled
+            && $planLimiter->hasFeature($this, 'storefront');
     }
 
     public static function uniqueSlug(string $shopName): string

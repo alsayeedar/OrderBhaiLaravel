@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Public\StorefrontController;
 use App\Http\Controllers\Shop\BillingController;
 use App\Http\Controllers\Shop\CodController;
 use App\Http\Controllers\Shop\CustomerController;
@@ -25,6 +26,19 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 Route::post('/demo-login', DemoLoginController::class)->name('demo.login');
+
+Route::prefix('shop/{tenant:slug}')->name('storefront.')->group(function () {
+    Route::get('/', [StorefrontController::class, 'show'])->name('show');
+    Route::post('/captcha', [StorefrontController::class, 'refreshCaptcha'])
+        ->middleware('throttle:20,1')
+        ->name('captcha');
+    Route::post('/orders', [StorefrontController::class, 'storeOrder'])
+        ->middleware('throttle:6,1')
+        ->name('orders.store');
+    Route::get('/orders/{orderNumber}/confirmation', [StorefrontController::class, 'confirmation'])
+        ->middleware('signed')
+        ->name('confirmation');
+});
 
 Route::get('/styleguide', function () {
     abort_unless(app()->environment(['local', 'testing']), 404);
@@ -107,6 +121,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::put('/settings/couriers', [SettingsController::class, 'updateCouriers'])->name('settings.couriers.update');
+        Route::put('/settings/storefront', [SettingsController::class, 'updateStorefront'])->name('settings.storefront.update');
 
         Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
         Route::get('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->name('billing.checkout');

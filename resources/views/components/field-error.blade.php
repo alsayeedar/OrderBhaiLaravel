@@ -5,13 +5,9 @@
 @endphp
 
 @if ($list)
-    <ul {{ $attributes->merge(['class' => 'mt-1.5 space-y-1 text-sm text-ink']) }}>
+    <ul {{ $attributes->merge(['class' => 'mt-1.5 space-y-1 text-sm font-medium text-danger']) }}>
         @foreach ($list as $message)
-            @php
-                $text = (string) $message;
-                $formatted = str_starts_with($text, 'Error:') ? $text : 'Error: ' . $text;
-            @endphp
-            <li>{{ $formatted }}</li>
+            <li>{{ (string) $message }}</li>
         @endforeach
     </ul>
 @endif

@@ -61,6 +61,8 @@
                                 {{ $plan->hasFeature('courier') ? __('Courier') : __('No courier') }}
                                 &middot;
                                 {{ $plan->hasFeature('reports') ? __('Reports') : __('No reports') }}
+                                &middot;
+                                {{ $plan->hasFeature('storefront') ? __('Storefront') : __('No storefront') }}
                             </td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $plan->active_shops_count }}</td>
                             <td class="py-3 px-2">
@@ -153,6 +155,10 @@
                     <label for="plan-reports" class="flex items-center gap-2 cursor-pointer">
                         <input id="plan-reports" name="feature_reports" type="checkbox" value="1" class="ob-checkbox" @checked(old('feature_reports', false))>
                         <span class="text-sm text-ink">{{ __('Include dashboard chart & top products') }}</span>
+                    </label>
+                    <label for="plan-storefront" class="flex items-center gap-2 cursor-pointer">
+                        <input id="plan-storefront" name="feature_storefront" type="checkbox" value="1" class="ob-checkbox" @checked(old('feature_storefront', false))>
+                        <span class="text-sm text-ink">{{ __('Include public storefront & COD checkout') }}</span>
                     </label>
                     <label for="plan-active" class="flex items-center gap-2 cursor-pointer">
                         <input id="plan-active" name="is_active" type="checkbox" value="1" class="ob-checkbox" @checked(old('is_active', true))>

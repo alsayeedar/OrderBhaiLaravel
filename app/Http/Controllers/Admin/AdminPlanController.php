@@ -41,6 +41,7 @@ class AdminPlanController extends Controller
             'features' => [
                 'courier' => $request->boolean('feature_courier'),
                 'reports' => $request->boolean('feature_reports'),
+                'storefront' => $request->boolean('feature_storefront'),
             ],
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -78,6 +79,7 @@ class AdminPlanController extends Controller
             'features' => [
                 'courier' => $request->boolean('feature_courier'),
                 'reports' => $request->boolean('feature_reports'),
+                'storefront' => $request->boolean('feature_storefront'),
             ],
             'is_active' => $isActive,
         ]);

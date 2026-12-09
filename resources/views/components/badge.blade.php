@@ -10,7 +10,7 @@
         'confirmed' => 'badge-confirmed',
         'shipped', 'in_transit' => 'badge-shipped',
         'delivered', 'settled' => 'badge-delivered',
-        'returned', 'short' => 'badge-returned',
+        'returned', 'short', 'danger', 'risk', 'suspended', 'failed' => 'badge-returned',
         'cancelled' => 'badge-cancelled',
         'excess' => 'badge-excess',
         default => 'badge-pending',

@@ -6,7 +6,7 @@
     </x-page-header>
 
     <div class="mt-6 max-w-lg">
-        <form method="POST" action="{{ route('products.store') }}" class="space-y-4">
+        <form method="POST" action="{{ route('products.store') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
 
             <div>
@@ -20,6 +20,8 @@
                 <x-input id="sku" name="sku" type="text" :value="old('sku')" :error="$errors->has('sku')" required />
                 <x-field-error :messages="$errors->get('sku')" />
             </div>
+
+            @include('products.partials.photo-field')
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>

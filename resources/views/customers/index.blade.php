@@ -41,7 +41,7 @@
                             <td class="py-3 px-2 font-medium text-ink">
                                 {{ $customer->name }}
                                 @if ($customer->isHighRisk())
-                                    <span class="ml-2 text-xs font-semibold text-ink">{{ __('Risk') }}</span>
+                                    <x-badge status="risk" :label="__('High risk')" class="ml-2" />
                                 @endif
                             </td>
                             <td class="py-3 px-2 tabular-nums">{{ $customer->phone }}</td>
@@ -64,7 +64,7 @@
                             <span class="font-medium text-ink">
                                 {{ $customer->name }}
                                 @if ($customer->isHighRisk())
-                                    <strong class="ml-1 text-xs font-semibold text-ink">{{ __('Risk') }}</strong>
+                                    <x-badge status="risk" :label="__('High risk')" class="ml-1" />
                                 @endif
                             </span>
                             <span class="text-sm tabular-nums">{{ $customer->phone }}</span>

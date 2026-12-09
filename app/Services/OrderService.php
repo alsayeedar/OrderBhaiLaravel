@@ -27,7 +27,7 @@ class OrderService
         private readonly CodSettlementService $codSettlementService,
     ) {}
 
-    public function create(Tenant $tenant, User $actor, array $data): Order
+    public function create(Tenant $tenant, ?User $actor, array $data, string $source = 'staff'): Order
     {
         if (! $this->planLimiter->canCreateOrder($tenant)) {
             $planName = $tenant->currentPlan()?->name ?? 'Free';
@@ -38,11 +38,11 @@ class OrderService
             ]);
         }
 
-        return DB::transaction(function () use ($tenant, $actor, $data) {
+        return DB::transaction(function () use ($tenant, $actor, $data, $source) {
             $lockedTenant = Tenant::query()->whereKey($tenant->id)->lockForUpdate()->firstOrFail();
 
             $customer = $this->resolveCustomer($lockedTenant, $data);
-            $totals = $this->prepareItemsAndTotals($lockedTenant, $data);
+            $totals = $this->prepareItemsAndTotals($lockedTenant, $data, $source === 'storefront');
 
             $orderNumber = 'OB-'.str_pad((string) $lockedTenant->next_order_number, 6, '0', STR_PAD_LEFT);
             $lockedTenant->increment('next_order_number');
@@ -51,8 +51,9 @@ class OrderService
                 'tenant_id' => $lockedTenant->id,
                 'order_number' => $orderNumber,
                 'customer_id' => $customer->id,
-                'created_by' => $actor->id,
+                'created_by' => $actor?->id,
                 'status' => OrderStatus::Pending,
+                'source' => $source,
                 'subtotal' => $totals['subtotal'],
                 'delivery_charge' => $totals['delivery_charge'],
                 'discount' => $totals['discount'],
@@ -69,8 +70,8 @@ class OrderService
                 'order_id' => $order->id,
                 'from_status' => null,
                 'to_status' => OrderStatus::Pending->value,
-                'changed_by' => $actor->id,
-                'note' => 'Order created',
+                'changed_by' => $actor?->id,
+                'note' => $source === 'storefront' ? 'Order placed from public storefront' : 'Order created',
                 'created_at' => now(),
             ]);
 
@@ -333,7 +334,7 @@ class OrderService
      *     cod_amount: string
      * }
      */
-    private function prepareItemsAndTotals(Tenant $tenant, array $data): array
+    private function prepareItemsAndTotals(Tenant $tenant, array $data, bool $requireActiveInStock = false): array
     {
         $rawItems = $data['items'] ?? [];
         $productIds = array_unique(array_map(fn ($row) => (int) $row['product_id'], $rawItems));
@@ -355,6 +356,14 @@ class OrderService
             if (! $product) {
                 throw ValidationException::withMessages([
                     "items.{$index}.product_id" => 'Selected product does not belong to this shop.',
+                ]);
+            }
+
+            if ($requireActiveInStock && (! $product->is_active || $product->stock_qty < $quantity)) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.product_id" => $product->stock_qty <= 0
+                        ? "{$product->name} is currently out of stock."
+                        : "Only {$product->stock_qty} unit(s) of {$product->name} are available.",
                 ]);
             }
 

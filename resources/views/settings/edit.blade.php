@@ -2,18 +2,21 @@
     $initialTab = session('active_tab', request()->query('tab', 'profile'));
     if ($errors->hasAny(['default_courier', 'steadfast_api_key', 'steadfast_secret_key'])) {
         $initialTab = 'couriers';
+    } elseif ($errors->hasAny(['storefront_enabled', 'storefront_tagline', 'storefront_delivery_inside_dhaka', 'storefront_delivery_outside_dhaka'])) {
+        $initialTab = 'storefront';
     } elseif ($errors->has('locale')) {
         $initialTab = 'language';
     }
-    if (! in_array($initialTab, ['profile', 'couriers', 'language'], true)) {
+    if (! in_array($initialTab, ['profile', 'storefront', 'couriers', 'language'], true)) {
         $initialTab = 'profile';
     }
+    $storefrontUrl = route('storefront.show', $tenant);
 @endphp
 
 <x-app-layout :title="__('Settings')">
-    <x-page-header :title="__('Settings')" :subtitle="__('Shop profile, courier credentials, and interface language.')" />
+    <x-page-header :title="__('Settings')" :subtitle="__('Shop profile, public storefront, courier credentials, and interface language.')" />
 
-    <div class="mt-6" x-data="{ tab: @js($initialTab) }">
+    <div class="mt-6" x-data="{ tab: @js($initialTab), copied: false }">
         <div class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Settings sections') }}">
             <button
                 type="button"
@@ -24,6 +27,16 @@
                 :class="tab === 'profile' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
             >
                 {{ __('Shop profile') }}
+            </button>
+            <button
+                type="button"
+                role="tab"
+                :aria-selected="(tab === 'storefront').toString()"
+                @click="tab = 'storefront'"
+                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
+                :class="tab === 'storefront' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+            >
+                {{ __('Storefront') }}
             </button>
             <button
                 type="button"
@@ -78,6 +91,127 @@
                     <x-button type="submit" :full-mobile="true">{{ __('Save settings') }}</x-button>
                 </div>
             </form>
+        </section>
+
+        <!-- Storefront tab -->
+        <section x-show="tab === 'storefront'" x-cloak class="mt-6 max-w-xl border border-line p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-semibold text-ink">{{ __('Public storefront') }}</h2>
+                    <p class="text-xs text-muted">{{ __('Let customers browse active products with photos and place direct COD orders.') }}</p>
+                </div>
+                <x-badge
+                    :status="$canUseStorefront && $tenant->storefront_enabled ? 'delivered' : 'cancelled'"
+                    :label="$canUseStorefront && $tenant->storefront_enabled ? __('Live') : __('Off')"
+                />
+            </div>
+
+            @if (! $canUseStorefront)
+                <x-notice variant="default" :title="__('Available on Basic and Pro plans')">
+                    {{ __('Upgrade your plan to unlock your public storefront link and receive customer orders directly.') }}
+                    <a href="{{ route('billing.index') }}" class="underline underline-offset-[3px] font-medium ml-1 text-ink">
+                        {{ __('View plans') }}
+                    </a>
+                </x-notice>
+            @else
+                <div class="border border-line bg-surface p-3 rounded-md space-y-2">
+                    <p class="text-xs font-medium text-muted">{{ __('Your public shop link') }}</p>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <code class="flex-1 text-xs text-ink bg-paper border border-line rounded-md px-3 py-2 truncate">{{ $storefrontUrl }}</code>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <x-button
+                                type="button"
+                                variant="secondary"
+                                class="min-h-[36px] px-3 text-xs"
+                                @click="navigator.clipboard?.writeText(@js($storefrontUrl)); copied = true; setTimeout(() => copied = false, 2000)"
+                            >
+                                <span x-show="!copied">{{ __('Copy link') }}</span>
+                                <span x-show="copied" x-cloak>{{ __('Copied') }}</span>
+                            </x-button>
+                            @if ($tenant->storefront_enabled)
+                                <x-button
+                                    :href="$storefrontUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    variant="secondary"
+                                    class="min-h-[36px] px-3 text-xs"
+                                >
+                                    {{ __('Open shop') }}
+                                </x-button>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ route('settings.storefront.update') }}" class="space-y-4">
+                    @csrf
+                    @method('PUT')
+
+                    <div>
+                        <label for="storefront_enabled" class="inline-flex items-center gap-2 cursor-pointer min-h-[44px] sm:min-h-0">
+                            <input
+                                id="storefront_enabled"
+                                name="storefront_enabled"
+                                type="checkbox"
+                                value="1"
+                                class="ob-checkbox"
+                                @checked(old('storefront_enabled', $tenant->storefront_enabled))
+                            >
+                            <span class="text-sm font-medium text-ink">{{ __('Enable public storefront for customers') }}</span>
+                        </label>
+                    </div>
+
+                    <div>
+                        <x-label for="storefront_tagline" :value="__('Storefront bio / tagline (optional)')" />
+                        <x-input
+                            id="storefront_tagline"
+                            name="storefront_tagline"
+                            type="text"
+                            maxlength="160"
+                            :value="old('storefront_tagline', $tenant->storefront_tagline)"
+                            placeholder="{{ __('Authentic handcrafted boutique items delivered across Bangladesh.') }}"
+                            :error="$errors->has('storefront_tagline')"
+                        />
+                        <x-field-error :messages="$errors->get('storefront_tagline')" />
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <x-label for="storefront_delivery_inside_dhaka" :value="__('Inside Dhaka delivery (BDT)')" />
+                            <x-input
+                                id="storefront_delivery_inside_dhaka"
+                                name="storefront_delivery_inside_dhaka"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                :value="old('storefront_delivery_inside_dhaka', (float) $tenant->storefront_delivery_inside_dhaka)"
+                                :error="$errors->has('storefront_delivery_inside_dhaka')"
+                                required
+                            />
+                            <x-field-error :messages="$errors->get('storefront_delivery_inside_dhaka')" />
+                        </div>
+
+                        <div>
+                            <x-label for="storefront_delivery_outside_dhaka" :value="__('Outside Dhaka delivery (BDT)')" />
+                            <x-input
+                                id="storefront_delivery_outside_dhaka"
+                                name="storefront_delivery_outside_dhaka"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                :value="old('storefront_delivery_outside_dhaka', (float) $tenant->storefront_delivery_outside_dhaka)"
+                                :error="$errors->has('storefront_delivery_outside_dhaka')"
+                                required
+                            />
+                            <x-field-error :messages="$errors->get('storefront_delivery_outside_dhaka')" />
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <x-button type="submit" :full-mobile="true">{{ __('Save storefront settings') }}</x-button>
+                    </div>
+                </form>
+            @endif
         </section>
 
         <!-- Couriers tab -->

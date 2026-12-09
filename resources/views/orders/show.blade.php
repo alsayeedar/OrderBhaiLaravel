@@ -67,9 +67,17 @@
             <div class="lg:col-span-8 space-y-8">
                 <!-- Customer -->
                 <section class="pb-6 border-b border-line space-y-2">
-                    <h2 class="text-xl font-semibold text-ink">{{ __('Customer') }}</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-xl font-semibold text-ink">{{ __('Customer') }}</h2>
+                        @if ($order->isStorefront())
+                            <x-badge status="confirmed" :label="__('Storefront')" />
+                        @endif
+                    </div>
                     <p class="text-base font-medium text-ink">
                         {{ $order->customer->name }}
+                        @if ($order->customer?->isHighRisk())
+                            <x-badge status="risk" :label="__('High risk')" class="ml-2" />
+                        @endif
                         <span class="ml-2 text-sm font-normal text-muted tabular-nums">{{ $order->customer->phone }}</span>
                     </p>
                     <p class="text-sm text-muted">{{ $order->customer->address }}</p>
@@ -269,7 +277,7 @@
                                 <p class="text-xs text-muted mt-1">
                                     {{ $entry->created_at->format('d M Y, g:i A') }}
                                     &middot;
-                                    {{ $entry->changedBy?->name ?? __('System') }}
+                                    {{ $entry->changedBy?->name ?? ($order->isStorefront() ? __('Customer (Storefront)') : __('System')) }}
                                 </p>
                             </li>
                         @endforeach

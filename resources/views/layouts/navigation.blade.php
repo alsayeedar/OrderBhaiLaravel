@@ -69,7 +69,7 @@
         @foreach ($navItems as $item)
             <a
                 href="{{ route($item['route']) }}"
-                class="flex items-center h-11 px-3 rounded-md text-base transition-colors duration-120 {{ $item['active'] ? 'bg-ink text-paper font-medium' : 'bg-surface text-ink hover:bg-ink hover:text-paper' }}"
+                class="flex items-center h-11 px-3 rounded-md border text-base transition-colors duration-120 {{ $item['active'] ? 'border-ink bg-ink text-paper font-medium' : 'border-line bg-paper text-ink hover:border-ink hover:bg-ink hover:text-paper' }}"
             >
                 {{ $item['label'] }}
             </a>
@@ -111,7 +111,7 @@
             @foreach ($navItems as $item)
                 <a
                     href="{{ route($item['route']) }}"
-                    class="flex items-center h-10 px-3 rounded-md text-base transition-colors duration-120 {{ $item['active'] ? 'bg-ink text-paper font-medium' : 'bg-surface text-ink hover:bg-ink hover:text-paper' }}"
+                    class="flex items-center h-10 px-3 rounded-md border text-base transition-colors duration-120 {{ $item['active'] ? 'border-ink bg-ink text-paper font-medium' : 'border-line bg-paper text-ink hover:border-ink hover:bg-ink hover:text-paper' }}"
                 >
                     {{ $item['label'] }}
                 </a>

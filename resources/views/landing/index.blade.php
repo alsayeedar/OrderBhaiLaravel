@@ -53,7 +53,7 @@
                             value="bn"
                             class="min-h-[44px] sm:min-h-0 px-1 {{ app()->getLocale() === 'bn' ? 'border-b-2 border-ink font-medium text-ink' : 'text-muted hover:text-ink' }}"
                         >
-                            বাংলা
+                            BN
                         </button>
                     </form>
 

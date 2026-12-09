@@ -392,7 +392,8 @@
                 x-cloak
                 @keydown.escape.window="closeZoom()"
                 @click.self="closeZoom()"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/75"
+                @wheel.prevent
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/75 overscroll-contain touch-none"
                 role="dialog"
                 aria-modal="true"
                 :aria-label="zoomProduct ? zoomProduct.name : '{{ __('Product image') }}'"
@@ -529,6 +530,14 @@
                     isOrderFormVisible: false,
 
                     init() {
+                        this.$watch('zoomProduct', (value) => {
+                            const locked = value !== null;
+                            const scrollbarWidth = locked ? (window.innerWidth - document.documentElement.clientWidth) : 0;
+                            document.documentElement.style.overflow = locked ? 'hidden' : '';
+                            document.body.style.overflow = locked ? 'hidden' : '';
+                            document.body.style.paddingRight = locked && scrollbarWidth > 0 ? `${scrollbarWidth}px` : '';
+                        });
+
                         const target = document.getElementById('storefront-order-form');
                         if (target && 'IntersectionObserver' in window) {
                             const observer = new IntersectionObserver(

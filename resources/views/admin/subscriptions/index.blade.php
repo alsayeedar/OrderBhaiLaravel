@@ -9,7 +9,7 @@
     </x-page-header>
 
     <div class="mt-6 space-y-6">
-        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line divide-y xl:divide-y-0 xl:divide-x divide-line">
+        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
             <div class="p-5">
                 <x-stat :label="__('Active subscriptions')" :value="$activeCount" />
             </div>

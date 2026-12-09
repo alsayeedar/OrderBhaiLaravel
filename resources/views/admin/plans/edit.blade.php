@@ -5,7 +5,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mt-6 max-w-xl border border-line p-6">
+    <div class="mt-6 max-w-xl border border-line rounded-md p-6">
         <form method="POST" action="{{ route('admin.plans.update', $plan) }}" class="space-y-4">
             @csrf
             @method('PUT')

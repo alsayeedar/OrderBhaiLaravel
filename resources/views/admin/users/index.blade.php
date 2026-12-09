@@ -2,7 +2,7 @@
     <x-page-header :title="__('Platform users')" :subtitle="__('Read-only directory of shop owners and staff across all workspaces')" />
 
     <div class="mt-6 space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-3 border border-line divide-y sm:divide-y-0 sm:divide-x divide-line">
+        <div class="grid grid-cols-1 sm:grid-cols-3 border border-line rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
             <div class="p-5">
                 <x-stat :label="__('Total shop users')" :value="$totalUsers" />
             </div>

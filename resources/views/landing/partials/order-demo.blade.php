@@ -1,4 +1,4 @@
-<div x-data="orderDemo()" class="border border-ink bg-paper text-ink">
+<div x-data="orderDemo()" class="border border-ink rounded-md overflow-hidden bg-paper text-ink">
     <div class="flex items-start justify-between gap-4 border-b border-line p-4">
         <div>
             <p class="font-semibold">Order OB-000124</p>

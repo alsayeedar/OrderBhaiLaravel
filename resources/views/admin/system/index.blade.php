@@ -9,7 +9,7 @@
     <x-page-header :title="__('System & sync monitor')" :subtitle="__('Courier sync health, scheduled jobs, and database queues')" />
 
     <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
-        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line divide-y xl:divide-y-0 xl:divide-x divide-line">
+        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
             <div class="p-5">
                 <x-stat :label="__('Total shipments')" :value="$totalShipments" />
             </div>
@@ -49,7 +49,7 @@
 
         <!-- Sync & couriers tab -->
         <div x-show="tab === 'sync'" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <section class="xl:col-span-7 border border-line p-6 space-y-4">
+            <section class="xl:col-span-7 border border-line rounded-md p-6 space-y-4">
                 <div class="flex items-center justify-between gap-4">
                     <h2 class="text-lg font-semibold text-ink">{{ __('Shipments by courier & status') }}</h2>
                     <form method="POST" action="{{ route('admin.system.sync-shipments') }}">
@@ -73,7 +73,7 @@
                 @endif
             </section>
 
-            <section class="xl:col-span-5 border border-line p-6 space-y-4">
+            <section class="xl:col-span-5 border border-line rounded-md p-6 space-y-4">
                 <h2 class="text-lg font-semibold text-ink">{{ __('Scheduled tasks') }}</h2>
                 <dl class="divide-y divide-line border-t border-b border-line text-sm">
                     <div class="py-3 flex justify-between gap-4">
@@ -93,7 +93,7 @@
         </div>
 
         <!-- Queue & failed jobs tab -->
-        <section x-show="tab === 'queue'" x-cloak class="border border-line p-6 space-y-4">
+        <section x-show="tab === 'queue'" x-cloak class="border border-line rounded-md p-6 space-y-4">
             <div class="flex items-center justify-between gap-4">
                 <h2 class="text-lg font-semibold text-ink">{{ __('Failed jobs') }}</h2>
                 @if ($failedJobsCount > 0)

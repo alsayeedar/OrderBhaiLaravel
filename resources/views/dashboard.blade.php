@@ -16,7 +16,7 @@
     <div class="mt-6 space-y-8">
         @if (auth()->user()->hasRole('owner', 'manager') && isset($metrics))
             <!-- 4 Headline KPI cells -->
-            <div class="grid grid-cols-2 xl:grid-cols-4 border border-line divide-y xl:divide-y-0 xl:divide-x divide-line bg-paper">
+            <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line bg-paper">
                 <div class="p-5">
                     <x-stat
                         :label="__('Orders today')"
@@ -51,7 +51,7 @@
 
             <!-- Order pipeline & 30-day delivery health -->
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                <section class="xl:col-span-7 border border-line p-6 space-y-4">
+                <section class="xl:col-span-7 border border-line rounded-md p-6 space-y-4">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-lg font-semibold text-ink">{{ __('Order pipeline') }}</h2>
                         <a href="{{ route('orders.index') }}" class="btn-tertiary min-h-0">{{ __('View all') }}</a>
@@ -64,7 +64,7 @@
                             @endphp
                             <a
                                 href="{{ route('orders.index', ['status' => $statusCase->value]) }}"
-                                class="border border-line p-3 hover:border-ink hover:bg-surface transition-colors duration-120 block"
+                                class="border border-line rounded-md p-3 hover:border-ink hover:bg-surface transition-colors duration-120 block"
                             >
                                 <p class="text-xs text-muted">{{ __($statusCase->label()) }}</p>
                                 <p class="mt-1 text-2xl font-semibold text-ink tabular-nums">{{ $count }}</p>
@@ -73,7 +73,7 @@
                     </div>
                 </section>
 
-                <section class="xl:col-span-5 border border-line p-6 space-y-4">
+                <section class="xl:col-span-5 border border-line rounded-md p-6 space-y-4">
                     <h2 class="text-lg font-semibold text-ink">{{ __('Delivery performance (30 days)') }}</h2>
 
                     @if ($metrics['deliverySuccessRate'] !== null)
@@ -92,7 +92,7 @@
                             </div>
 
                             <div class="space-y-1.5">
-                                <div class="w-full h-2.5 bg-surface border border-line overflow-hidden">
+                                <div class="w-full h-2.5 bg-surface border border-line rounded overflow-hidden">
                                     <div class="h-full bg-ink" style="width: {{ $metrics['deliverySuccessRate'] }}%"></div>
                                 </div>
                                 <p class="text-xs text-muted">
@@ -110,7 +110,7 @@
 
             <!-- 14-day chart + Top products -->
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                <section class="xl:col-span-8 border border-line p-6 space-y-4">
+                <section class="xl:col-span-8 border border-line rounded-md p-6 space-y-4">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-lg font-semibold text-ink">{{ __('Orders in the last 14 days') }}</h2>
                         @if (! $canViewReports && auth()->user()->isOwner())
@@ -178,7 +178,7 @@
                     @endif
                 </section>
 
-                <section class="xl:col-span-4 border border-line p-6 space-y-4">
+                <section class="xl:col-span-4 border border-line rounded-md p-6 space-y-4">
                     <h2 class="text-lg font-semibold text-ink">{{ __('Top products (30 days)') }}</h2>
 
                     @if ($canViewReports)
@@ -206,7 +206,7 @@
 
             <!-- Operational tables: Recent orders + Attention panels -->
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                <section class="xl:col-span-7 border border-line p-6 space-y-4">
+                <section class="xl:col-span-7 border border-line rounded-md p-6 space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 class="text-lg font-semibold text-ink">{{ __('Recent orders') }}</h2>
                         <a href="{{ route('orders.index') }}" class="btn-tertiary min-h-0">{{ __('All orders') }}</a>
@@ -236,7 +236,7 @@
 
                 <div class="xl:col-span-5 space-y-6">
                     <!-- Low stock alerts -->
-                    <section class="border border-line p-6 space-y-4">
+                    <section class="border border-line rounded-md p-6 space-y-4">
                         <div class="flex items-center justify-between">
                             <h2 class="text-lg font-semibold text-ink">{{ __('Low stock alerts') }}</h2>
                             <a href="{{ route('products.index') }}" class="btn-tertiary min-h-0">{{ __('All products') }}</a>
@@ -265,7 +265,7 @@
                     </section>
 
                     <!-- Pending COD aging -->
-                    <section class="border border-line p-6 space-y-4">
+                    <section class="border border-line rounded-md p-6 space-y-4">
                         <div class="flex items-center justify-between">
                             <h2 class="text-lg font-semibold text-ink">{{ __('Pending COD queue') }}</h2>
                             <a href="{{ route('cod.index') }}" class="btn-tertiary min-h-0">{{ __('Open COD') }}</a>
@@ -302,7 +302,7 @@
                 </div>
             </div>
         @elseif (isset($staffQueue))
-            <div class="grid grid-cols-1 sm:grid-cols-2 border border-line divide-y sm:divide-y-0 sm:divide-x divide-line">
+            <div class="grid grid-cols-1 sm:grid-cols-2 border border-line rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
                 <div class="p-5">
                     <x-stat :label="__('Pending orders to confirm')" :value="$staffQueue['pendingCount']" />
                 </div>
@@ -311,7 +311,7 @@
                 </div>
             </div>
 
-            <section class="border border-line p-6 space-y-4">
+            <section class="border border-line rounded-md p-6 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-semibold text-ink">{{ __('Ready to pack') }}</h2>
                     <a href="{{ route('orders.index', ['status' => 'confirmed']) }}" class="btn-tertiary min-h-0">{{ __('All confirmed orders') }}</a>

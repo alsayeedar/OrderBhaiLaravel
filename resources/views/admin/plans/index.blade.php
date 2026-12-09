@@ -110,7 +110,7 @@
         </div>
 
         <!-- Create plan tab -->
-        <section x-show="tab === 'create'" x-cloak class="max-w-xl border border-line p-6">
+        <section x-show="tab === 'create'" x-cloak class="max-w-xl border border-line rounded-md p-6">
             <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Create plan') }}</h2>
 
             <form method="POST" action="{{ route('admin.plans.store') }}" class="space-y-4">

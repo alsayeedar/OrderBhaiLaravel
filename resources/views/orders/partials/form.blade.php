@@ -342,7 +342,7 @@
 
     <!-- Right column: Summary -->
     <div class="lg:col-span-5">
-        <div class="border border-line p-6 space-y-4 lg:sticky lg:top-8">
+        <div class="border border-line rounded-md p-6 space-y-4 lg:sticky lg:top-8">
             <h2 class="text-xl font-semibold text-ink border-b border-line pb-2">{{ __('Summary') }}</h2>
 
             <dl class="space-y-3 text-sm">

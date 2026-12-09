@@ -36,7 +36,7 @@
             </button>
         </div>
 
-        <div x-show="tab === 'details'" class="mt-6 max-w-xl border border-line p-6">
+        <div x-show="tab === 'details'" class="mt-6 max-w-xl border border-line rounded-md p-6">
             <form method="POST" action="{{ route('products.update', $product) }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 @method('PUT')
@@ -88,7 +88,7 @@
             </form>
         </div>
 
-        <section x-show="tab === 'delete'" x-cloak class="mt-6 max-w-xl border border-ink p-6 space-y-4">
+        <section x-show="tab === 'delete'" x-cloak class="mt-6 max-w-xl border border-ink rounded-md p-6 space-y-4">
             <h2 class="text-lg font-semibold text-ink">{{ __('Delete product') }}</h2>
             <p class="text-sm text-muted">{{ __('Existing orders keep their product snapshot, while new orders can no longer select this product.') }}</p>
 

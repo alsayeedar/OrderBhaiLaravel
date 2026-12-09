@@ -47,15 +47,15 @@
             </button>
         </div>
 
-        <div x-show="tab === 'profile'" class="mt-6 max-w-xl p-6 border border-line bg-paper">
+        <div x-show="tab === 'profile'" class="mt-6 max-w-xl p-6 border border-line rounded-md bg-paper">
             @include('profile.partials.update-profile-information-form')
         </div>
 
-        <div x-show="tab === 'password'" x-cloak class="mt-6 max-w-xl p-6 border border-line bg-paper">
+        <div x-show="tab === 'password'" x-cloak class="mt-6 max-w-xl p-6 border border-line rounded-md bg-paper">
             @include('profile.partials.update-password-form')
         </div>
 
-        <div x-show="tab === 'delete'" x-cloak class="mt-6 max-w-xl p-6 border border-line bg-paper">
+        <div x-show="tab === 'delete'" x-cloak class="mt-6 max-w-xl p-6 border border-line rounded-md bg-paper">
             @include('profile.partials.delete-user-form')
         </div>
     </div>

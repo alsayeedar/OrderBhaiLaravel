@@ -21,7 +21,7 @@ $width = match ($width) {
     <div
         x-show="open"
         x-cloak
-        class="absolute z-50 mt-2 {{ $width }} rounded border border-ink bg-paper {{ $alignmentClasses }}"
+        class="absolute z-50 mt-2 {{ $width }} rounded-md border border-ink bg-paper {{ $alignmentClasses }}"
         @click="open = false"
     >
         <div class="{{ $contentClasses }}">

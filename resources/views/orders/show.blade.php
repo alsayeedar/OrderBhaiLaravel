@@ -261,7 +261,7 @@
 
             <!-- Timeline -->
             <div class="lg:col-span-4">
-                <section class="border border-line p-6">
+                <section class="border border-line rounded-md p-6">
                     <h2 class="text-xl font-semibold text-ink mb-4">{{ __('Timeline') }}</h2>
 
                     <ol class="relative border-l border-ink ml-1.5 space-y-5">

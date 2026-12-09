@@ -22,7 +22,7 @@
                 </a>
             </div>
 
-            <main class="border border-line bg-paper p-6">
+            <main class="border border-line rounded-md bg-paper p-6">
                 {{ $slot }}
             </main>
         </div>

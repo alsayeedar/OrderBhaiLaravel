@@ -30,7 +30,7 @@
                 @php
                     $isCurrent = $currentPlan && $currentPlan->id === $plan->id;
                 @endphp
-                <div class="p-6 flex flex-col justify-between bg-paper {{ $isCurrent ? 'border-2 border-ink' : 'border border-line' }}">
+                <div class="p-6 flex flex-col justify-between bg-paper rounded-md {{ $isCurrent ? 'border-2 border-ink' : 'border border-line' }}">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-xl font-semibold text-ink">{{ $plan->name }}</h2>

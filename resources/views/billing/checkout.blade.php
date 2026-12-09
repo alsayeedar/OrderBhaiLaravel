@@ -5,7 +5,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mt-6 max-w-lg border border-line p-6 space-y-6">
+    <div class="mt-6 max-w-lg border border-line rounded-md p-6 space-y-6">
         <div class="space-y-2">
             <h2 class="text-xl font-semibold text-ink">{{ __(':plan plan', ['plan' => $plan->name]) }}</h2>
             <p class="text-3xl font-semibold text-ink tabular-nums">

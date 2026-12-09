@@ -4,7 +4,7 @@
     </h2>
 
     <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-5 border border-line p-6">
+        <div class="lg:col-span-5 border border-line rounded-md p-6">
             <h3 class="text-lg font-semibold text-ink mb-4">{{ __('landing.problem.today_label') }}</h3>
             <ul class="space-y-3 text-base text-muted">
                 @foreach (__('landing.problem.today_lines') as $line)
@@ -13,7 +13,7 @@
             </ul>
         </div>
 
-        <div class="lg:col-span-7 border border-ink p-6">
+        <div class="lg:col-span-7 border border-ink rounded-md p-6">
             <h3 class="text-lg font-semibold text-ink mb-4">{{ __('landing.problem.with_label') }}</h3>
             <table class="w-full border-collapse text-sm text-left">
                 <thead>

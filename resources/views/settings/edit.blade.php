@@ -61,7 +61,7 @@
         </div>
 
         <!-- Shop profile tab -->
-        <section x-show="tab === 'profile'" class="mt-6 max-w-xl border border-line p-6">
+        <section x-show="tab === 'profile'" class="mt-6 max-w-xl border border-line rounded-md p-6">
             <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Shop profile') }}</h2>
 
             <form method="POST" action="{{ route('settings.update') }}" class="space-y-4">
@@ -94,7 +94,7 @@
         </section>
 
         <!-- Storefront tab -->
-        <section x-show="tab === 'storefront'" x-cloak class="mt-6 max-w-xl border border-line p-6 space-y-5">
+        <section x-show="tab === 'storefront'" x-cloak class="mt-6 max-w-xl border border-line rounded-md p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="text-lg font-semibold text-ink">{{ __('Public storefront') }}</h2>
@@ -215,7 +215,7 @@
         </section>
 
         <!-- Couriers tab -->
-        <section x-show="tab === 'couriers'" x-cloak class="mt-6 max-w-xl border border-line p-6">
+        <section x-show="tab === 'couriers'" x-cloak class="mt-6 max-w-xl border border-line rounded-md p-6">
             <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Couriers') }}</h2>
 
             <form method="POST" action="{{ route('settings.couriers.update') }}" class="space-y-4">
@@ -276,7 +276,7 @@
         </section>
 
         <!-- Language tab -->
-        <section x-show="tab === 'language'" x-cloak class="mt-6 max-w-xl border border-line p-6">
+        <section x-show="tab === 'language'" x-cloak class="mt-6 max-w-xl border border-line rounded-md p-6">
             <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Language') }}</h2>
 
             <form method="POST" action="{{ route('locale.update') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">

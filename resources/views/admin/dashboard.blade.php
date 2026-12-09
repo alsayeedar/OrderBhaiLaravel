@@ -15,7 +15,7 @@
         @endif
 
         <!-- Headline KPI strip -->
-        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line divide-y xl:divide-y-0 xl:divide-x divide-line">
+        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
             <div class="p-5">
                 <x-stat
                     :label="__('Total shops')"
@@ -50,19 +50,19 @@
 
         <!-- Quick admin modules strip -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <a href="{{ route('admin.plans.index') }}" class="border border-line p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
+            <a href="{{ route('admin.plans.index') }}" class="border border-line rounded-md p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
                 <p class="text-sm font-semibold text-ink">{{ __('Manage plans') }}</p>
                 <p class="text-xs text-muted mt-1">{{ __('Pricing, order limits & features') }}</p>
             </a>
-            <a href="{{ route('admin.subscriptions.index') }}" class="border border-line p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
+            <a href="{{ route('admin.subscriptions.index') }}" class="border border-line rounded-md p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
                 <p class="text-sm font-semibold text-ink">{{ __('Subscriptions ledger') }}</p>
                 <p class="text-xs text-muted mt-1">{{ __('Renewals, refs & expiry checks') }}</p>
             </a>
-            <a href="{{ route('admin.users.index') }}" class="border border-line p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
+            <a href="{{ route('admin.users.index') }}" class="border border-line rounded-md p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
                 <p class="text-sm font-semibold text-ink">{{ __('Platform users') }}</p>
                 <p class="text-xs text-muted mt-1">{{ __('Search owners & team staff') }}</p>
             </a>
-            <a href="{{ route('admin.system.index') }}" class="border border-line p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
+            <a href="{{ route('admin.system.index') }}" class="border border-line rounded-md p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
                 <p class="text-sm font-semibold text-ink">{{ __('System & sync') }}</p>
                 <p class="text-xs text-muted mt-1">{{ __('Shipment sync & queue health') }}</p>
             </a>
@@ -70,7 +70,7 @@
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
             <!-- Plan breakdown -->
-            <section class="xl:col-span-5 border border-line p-6 space-y-4">
+            <section class="xl:col-span-5 border border-line rounded-md p-6 space-y-4">
                 <h2 class="text-lg font-semibold text-ink">{{ __('Active subscriptions by plan') }}</h2>
 
                 <div class="divide-y divide-line border-t border-b border-line">
@@ -94,7 +94,7 @@
                                 </span>
                             </div>
 
-                            <div class="w-full h-2 bg-surface border border-line overflow-hidden">
+                            <div class="w-full h-2 bg-surface border border-line rounded overflow-hidden">
                                 <div class="h-full bg-ink" style="width: {{ $share }}%"></div>
                             </div>
 
@@ -108,7 +108,7 @@
             </section>
 
             <!-- Recent shops -->
-            <section class="xl:col-span-7 border border-line p-6 space-y-4">
+            <section class="xl:col-span-7 border border-line rounded-md p-6 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-semibold text-ink">{{ __('Recently registered shops') }}</h2>
                     <a href="{{ route('admin.tenants.index') }}" class="btn-tertiary min-h-0">{{ __('All shops') }}</a>

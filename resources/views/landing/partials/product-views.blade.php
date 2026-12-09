@@ -13,7 +13,7 @@
                 $imgPath = $viewFiles[$index] ?? $viewFiles[0];
             @endphp
             <figure class="space-y-3">
-                <div class="border border-ink bg-paper overflow-x-auto">
+                <div class="border border-ink rounded-md bg-paper overflow-x-auto">
                     <img
                         src="{{ asset($imgPath) }}"
                         alt="{{ $item['alt'] }}"

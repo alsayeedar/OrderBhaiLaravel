@@ -160,7 +160,7 @@
         </div>
 
         <!-- Add member tab -->
-        <section x-show="tab === 'add'" x-cloak class="max-w-xl border border-line p-6">
+        <section x-show="tab === 'add'" x-cloak class="max-w-xl border border-line rounded-md p-6">
             <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Add team member') }}</h2>
 
             <form method="POST" action="{{ route('team.store') }}" class="space-y-4">

@@ -48,7 +48,7 @@
 
     <div
         x-on:click.stop
-        class="relative z-10 w-full max-w-[480px] bg-paper text-ink border border-ink p-6"
+        class="relative z-10 w-full max-w-[480px] bg-paper text-ink border border-ink rounded-md p-6"
     >
         @if ($title)
             <h2 class="text-xl font-semibold text-ink mb-2">{{ $title }}</h2>

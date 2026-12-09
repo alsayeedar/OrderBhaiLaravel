@@ -18,7 +18,7 @@
 
     <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
         <!-- Usage & read-only metrics -->
-        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line divide-y xl:divide-y-0 xl:divide-x divide-line">
+        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
             <div class="p-5">
                 <x-stat
                     :label="__('Current plan')"
@@ -83,7 +83,7 @@
 
         <!-- Overview tab -->
         <div x-show="tab === 'overview'" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <section class="xl:col-span-6 border border-line p-6 space-y-4">
+            <section class="xl:col-span-6 border border-line rounded-md p-6 space-y-4">
                 <h2 class="text-lg font-semibold text-ink">{{ __('Quota utilization') }}</h2>
 
                 <div class="space-y-4">
@@ -98,7 +98,7 @@
                             @php
                                 $orderPct = min(100, round(($ordersUsed / $orderLimit) * 100));
                             @endphp
-                            <div class="w-full h-2.5 bg-surface border border-line overflow-hidden">
+                            <div class="w-full h-2.5 bg-surface border border-line rounded overflow-hidden">
                                 <div class="h-full bg-ink" style="width: {{ $orderPct }}%"></div>
                             </div>
                         @endif
@@ -112,14 +112,14 @@
                         @php
                             $userPct = $userLimit > 0 ? min(100, round(($userCount / $userLimit) * 100)) : 100;
                         @endphp
-                        <div class="w-full h-2.5 bg-surface border border-line overflow-hidden">
+                        <div class="w-full h-2.5 bg-surface border border-line rounded overflow-hidden">
                             <div class="h-full bg-ink" style="width: {{ $userPct }}%"></div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section class="xl:col-span-6 border border-line p-6 space-y-3 text-sm">
+            <section class="xl:col-span-6 border border-line rounded-md p-6 space-y-3 text-sm">
                 <h2 class="text-lg font-semibold text-ink">{{ __('Shop profile') }}</h2>
                 <dl class="divide-y divide-line border-t border-b border-line">
                     <div class="py-3 flex justify-between gap-4">
@@ -143,7 +143,7 @@
         </div>
 
         <!-- Change plan tab -->
-        <section x-show="tab === 'plan'" x-cloak class="max-w-xl border border-line p-6 space-y-4">
+        <section x-show="tab === 'plan'" x-cloak class="max-w-xl border border-line rounded-md p-6 space-y-4">
             <h2 class="text-lg font-semibold text-ink">{{ __('Change plan') }}</h2>
             <p class="text-sm text-muted">{{ __('Cancels the active subscription and activates the selected plan immediately.') }}</p>
 
@@ -164,7 +164,7 @@
         </section>
 
         <!-- Workspace access tab -->
-        <section x-show="tab === 'access'" x-cloak class="max-w-xl border border-ink p-6 space-y-4">
+        <section x-show="tab === 'access'" x-cloak class="max-w-xl border border-ink rounded-md p-6 space-y-4">
             <h2 class="text-lg font-semibold text-ink">{{ __('Workspace access') }}</h2>
 
             @if ($tenant->status === 'active')

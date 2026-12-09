@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Jobs\SyncShipmentStatus;
+use App\Models\CodSettlement;
 use App\Models\CourierSetting;
 use App\Models\Customer;
 use App\Models\Order;
@@ -168,4 +169,31 @@ test('shipments and courier settings are isolated by tenant and sync job enforce
     SyncShipmentStatus::dispatchSync($shopBShipment->id, $shopA->id);
 
     expect($shopBShipment->fresh()->order->status->value)->toBe('shipped');
+});
+
+test('shop A cannot view or record payments on shop B COD settlements', function () {
+    $shopAOwner = User::query()->where('email', 'owner@orderbhai.test')->firstOrFail();
+    $shopB = Tenant::query()->where('slug', 'sadia-crafts')->firstOrFail();
+    $shopBShipment = Shipment::withoutGlobalScopes()->where('tenant_id', $shopB->id)->firstOrFail();
+
+    $shopBSettlement = CodSettlement::withoutGlobalScopes()->create([
+        'tenant_id' => $shopB->id,
+        'shipment_id' => $shopBShipment->id,
+        'expected_amount' => 1600,
+        'courier_fee' => 0,
+        'received_amount' => 0,
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($shopAOwner)->get('/cod')
+        ->assertOk()
+        ->assertDontSee($shopBShipment->tracking_code);
+
+    $this->actingAs($shopAOwner)
+        ->post("/cod/{$shopBSettlement->id}/receive", [
+            'received_amount' => 1600,
+            'courier_fee' => 0,
+            'settled_on' => now('Asia/Dhaka')->toDateString(),
+        ])
+        ->assertNotFound();
 });

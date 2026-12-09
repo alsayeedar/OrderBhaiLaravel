@@ -58,6 +58,11 @@ class Tenant extends Model
         return $this->hasMany(CourierSetting::class);
     }
 
+    public function codSettlements(): HasMany
+    {
+        return $this->hasMany(CodSettlement::class);
+    }
+
     public function currentSubscription(): HasOne
     {
         return $this->hasOne(Subscription::class)

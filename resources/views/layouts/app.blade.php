@@ -31,6 +31,11 @@
                                 'limit' => $appLimiter->orderLimit($appTenant),
                                 'plan' => $appTenant->currentPlan()?->name ?? 'Current',
                             ]) }}
+                            @if ($appUser->isOwner())
+                                <a href="{{ route('billing.index') }}" class="underline underline-offset-[3px] font-medium ml-1">
+                                    {{ __('View plans') }}
+                                </a>
+                            @endif
                         </x-notice>
                     </div>
                 @endif

@@ -6,7 +6,8 @@
 
     $navItems = [];
     if ($user?->is_super_admin) {
-        $navItems[] = ['label' => __('Platform'), 'route' => 'admin.dashboard', 'active' => request()->routeIs('admin.*')];
+        $navItems[] = ['label' => __('Overview'), 'route' => 'admin.dashboard', 'active' => request()->routeIs('admin.dashboard')];
+        $navItems[] = ['label' => __('Shops'), 'route' => 'admin.tenants.index', 'active' => request()->routeIs('admin.tenants.*')];
     } else {
         if ($user?->hasRole('owner', 'manager')) {
             $navItems[] = ['label' => __('Dashboard'), 'route' => 'dashboard', 'active' => request()->routeIs('dashboard')];
@@ -18,9 +19,13 @@
         if ($user?->hasRole('owner', 'manager', 'staff')) {
             $navItems[] = ['label' => __('Customers'), 'route' => 'customers.index', 'active' => request()->routeIs('customers.*')];
         }
+        if ($user?->hasRole('owner', 'manager')) {
+            $navItems[] = ['label' => __('COD'), 'route' => 'cod.index', 'active' => request()->routeIs('cod.*')];
+        }
         if ($user?->isOwner()) {
             $navItems[] = ['label' => __('Team'), 'route' => 'team.index', 'active' => request()->routeIs('team.*')];
             $navItems[] = ['label' => __('Settings'), 'route' => 'settings.edit', 'active' => request()->routeIs('settings.*')];
+            $navItems[] = ['label' => __('Billing'), 'route' => 'billing.index', 'active' => request()->routeIs('billing.*')];
         }
     }
 

@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\CodSettlementService;
 use App\Services\OrderService;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
@@ -164,26 +165,33 @@ class DemoTenantSeeder extends Seeder
     private function seedOrders(Tenant $tenant, User $actor, array $products, array $customers): void
     {
         $orderService = app(OrderService::class);
+        $codService = app(CodSettlementService::class);
 
         $specs = [
-            ['customer' => $customers[0], 'items' => [[0, 2]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Pending],
-            ['customer' => $customers[1], 'items' => [[2, 1]], 'delivery' => 120, 'discount' => 0, 'advance' => 500, 'status' => OrderStatus::Pending],
-            ['customer' => $customers[2], 'items' => [[6, 1], [8, 2]], 'delivery' => 80, 'discount' => 100, 'advance' => 0, 'status' => OrderStatus::Pending],
-            ['customer' => $customers[3], 'items' => [[3, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Pending],
-            ['customer' => $customers[4], 'items' => [[4, 2]], 'delivery' => 130, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Confirmed],
-            ['customer' => $customers[5], 'items' => [[7, 1], [12, 2]], 'delivery' => 120, 'discount' => 150, 'advance' => 1000, 'status' => OrderStatus::Confirmed],
-            ['customer' => $customers[6], 'items' => [[10, 2], [11, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Confirmed],
-            ['customer' => $customers[7], 'items' => [[14, 1]], 'delivery' => 80, 'discount' => 0, 'advance' => 1180, 'status' => OrderStatus::Confirmed],
-            ['customer' => $customers[8], 'items' => [[0, 1], [8, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Cancelled, 'confirm_first' => true],
-            ['customer' => $customers[9], 'items' => [[12, 3]], 'delivery' => 120, 'discount' => 50, 'advance' => 0, 'status' => OrderStatus::Cancelled, 'confirm_first' => false],
-            ['customer' => $customers[10], 'items' => [[0, 1], [10, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Shipped],
-            ['customer' => $customers[11], 'items' => [[4, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 500, 'status' => OrderStatus::Shipped],
-            ['customer' => $customers[12], 'items' => [[6, 1]], 'delivery' => 120, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Delivered],
-            ['customer' => $customers[13], 'items' => [[8, 2]], 'delivery' => 80, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Delivered],
-            ['customer' => $customers[14], 'items' => [[12, 2]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Returned],
+            ['customer' => $customers[0], 'items' => [[0, 2]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Pending, 'days_ago' => 0],
+            ['customer' => $customers[1], 'items' => [[2, 1]], 'delivery' => 120, 'discount' => 0, 'advance' => 500, 'status' => OrderStatus::Pending, 'days_ago' => 0],
+            ['customer' => $customers[2], 'items' => [[6, 1], [8, 2]], 'delivery' => 80, 'discount' => 100, 'advance' => 0, 'status' => OrderStatus::Pending, 'days_ago' => 1],
+            ['customer' => $customers[3], 'items' => [[3, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Pending, 'days_ago' => 2],
+            ['customer' => $customers[4], 'items' => [[4, 2]], 'delivery' => 130, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Confirmed, 'days_ago' => 1],
+            ['customer' => $customers[5], 'items' => [[7, 1], [12, 2]], 'delivery' => 120, 'discount' => 150, 'advance' => 1000, 'status' => OrderStatus::Confirmed, 'days_ago' => 2],
+            ['customer' => $customers[6], 'items' => [[10, 2], [11, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Confirmed, 'days_ago' => 3],
+            ['customer' => $customers[7], 'items' => [[14, 1]], 'delivery' => 80, 'discount' => 0, 'advance' => 1180, 'status' => OrderStatus::Confirmed, 'days_ago' => 4],
+            ['customer' => $customers[8], 'items' => [[0, 1], [8, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Cancelled, 'confirm_first' => true, 'days_ago' => 5],
+            ['customer' => $customers[9], 'items' => [[12, 3]], 'delivery' => 120, 'discount' => 50, 'advance' => 0, 'status' => OrderStatus::Cancelled, 'confirm_first' => false, 'days_ago' => 6],
+            ['customer' => $customers[10], 'items' => [[0, 1], [10, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Shipped, 'days_ago' => 2],
+            ['customer' => $customers[11], 'items' => [[4, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 500, 'status' => OrderStatus::Shipped, 'days_ago' => 3],
+            ['customer' => $customers[12], 'items' => [[6, 1]], 'delivery' => 120, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Delivered, 'settlement' => 'pending_aged', 'days_ago' => 12],
+            ['customer' => $customers[13], 'items' => [[8, 2]], 'delivery' => 80, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Delivered, 'settlement' => 'pending', 'days_ago' => 3],
+            ['customer' => $customers[15], 'items' => [[3, 1], [12, 1]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Delivered, 'settlement' => 'settled', 'days_ago' => 5],
+            ['customer' => $customers[16], 'items' => [[11, 1]], 'delivery' => 100, 'discount' => 50, 'advance' => 0, 'status' => OrderStatus::Delivered, 'settlement' => 'short', 'days_ago' => 7],
+            ['customer' => $customers[17], 'items' => [[0, 2]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Delivered, 'settlement' => 'settled', 'days_ago' => 9],
+            ['customer' => $customers[14], 'items' => [[12, 2]], 'delivery' => 100, 'discount' => 0, 'advance' => 0, 'status' => OrderStatus::Returned, 'days_ago' => 8],
         ];
 
         foreach ($specs as $spec) {
+            $daysAgo = $spec['days_ago'] ?? 0;
+            $timestamp = now('Asia/Dhaka')->subDays($daysAgo);
+
             $order = $orderService->create($tenant, $actor, [
                 'customer_phone' => $spec['customer']->phone,
                 'customer_name' => $spec['customer']->name,
@@ -199,21 +207,62 @@ class DemoTenantSeeder extends Seeder
             ]);
 
             if ($spec['status'] === OrderStatus::Confirmed) {
-                $orderService->transition($order, OrderStatus::Confirmed, $actor, 'Order confirmed');
+                $order = $orderService->transition($order, OrderStatus::Confirmed, $actor, 'Order confirmed');
             } elseif ($spec['status'] === OrderStatus::Cancelled) {
                 if ($spec['confirm_first'] ?? false) {
                     $order = $orderService->transition($order, OrderStatus::Confirmed, $actor, 'Order confirmed');
                 }
-                $orderService->transition($order, OrderStatus::Cancelled, $actor, 'Customer requested cancellation');
+                $order = $orderService->transition($order, OrderStatus::Cancelled, $actor, 'Customer requested cancellation');
             } elseif (in_array($spec['status'], [OrderStatus::Shipped, OrderStatus::Delivered, OrderStatus::Returned], true)) {
                 $order = $orderService->transition($order, OrderStatus::Confirmed, $actor, 'Order confirmed');
                 $order = $orderService->dispatch($order, $actor, 'mock');
 
                 if ($spec['status'] === OrderStatus::Delivered) {
-                    $orderService->transition($order, OrderStatus::Delivered, null, 'Delivered via mock');
+                    $order = $orderService->transition($order, OrderStatus::Delivered, null, 'Delivered via mock');
+                    $settlement = $order->shipment?->codSettlement;
+
+                    if ($settlement) {
+                        $settlementType = $spec['settlement'] ?? 'pending';
+                        if ($settlementType === 'settled') {
+                            $fee = 80;
+                            $expected = (float) $settlement->expected_amount;
+                            $codService->recordPayment($settlement, [
+                                'courier_fee' => $fee,
+                                'received_amount' => max(0, $expected - $fee),
+                                'settled_on' => $timestamp->toDateString(),
+                                'note' => 'Settled via bKash merchant',
+                            ]);
+                        } elseif ($settlementType === 'short') {
+                            $fee = 80;
+                            $expected = (float) $settlement->expected_amount;
+                            $codService->recordPayment($settlement, [
+                                'courier_fee' => $fee,
+                                'received_amount' => max(0, $expected - $fee - 150),
+                                'settled_on' => $timestamp->toDateString(),
+                                'note' => 'Weight adjustment deducted by courier',
+                            ]);
+                        } elseif ($settlementType === 'pending_aged') {
+                            $settlement->timestamps = false;
+                            $settlement->created_at = now('Asia/Dhaka')->subDays(10);
+                            $settlement->updated_at = now('Asia/Dhaka')->subDays(10);
+                            $settlement->save();
+                        }
+                    }
                 } elseif ($spec['status'] === OrderStatus::Returned) {
-                    $orderService->transition($order, OrderStatus::Returned, null, 'Returned via mock', true);
+                    $order = $orderService->transition($order, OrderStatus::Returned, null, 'Returned via mock', true);
                 }
+            }
+
+            if ($daysAgo > 0) {
+                $order->timestamps = false;
+                $order->created_at = $timestamp;
+                if ($order->delivered_at) {
+                    $order->delivered_at = $timestamp;
+                }
+                if ($order->returned_at) {
+                    $order->returned_at = $timestamp;
+                }
+                $order->save();
             }
         }
     }

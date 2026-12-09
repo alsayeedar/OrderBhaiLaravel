@@ -118,7 +118,7 @@ class OrderController extends Controller
     {
         $this->authorize('view', $order);
 
-        $order->load(['customer', 'items', 'statusHistories.changedBy', 'creator', 'shipment']);
+        $order->load(['customer', 'items', 'statusHistories.changedBy', 'creator', 'shipment.codSettlement']);
         $tenant = $request->user()->tenant;
 
         return view('orders.show', [

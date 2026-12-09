@@ -24,6 +24,7 @@ class OrderService
         private readonly StockService $stockService,
         private readonly PlanLimiter $planLimiter,
         private readonly CourierManager $courierManager,
+        private readonly CodSettlementService $codSettlementService,
     ) {}
 
     public function create(Tenant $tenant, User $actor, array $data): Order
@@ -214,6 +215,8 @@ class OrderService
                         'last_synced_at' => now(),
                     ]);
                 }
+
+                $this->codSettlementService->createForDeliveredOrder($lockedOrder);
             } elseif ($from === OrderStatus::Shipped && $to === OrderStatus::Returned) {
                 $lockedOrder->customer()->increment('returned_count');
 

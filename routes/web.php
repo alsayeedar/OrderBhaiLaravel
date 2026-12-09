@@ -1,12 +1,17 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminTenantController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Shop\BillingController;
+use App\Http\Controllers\Shop\CodController;
 use App\Http\Controllers\Shop\CustomerController;
 use App\Http\Controllers\Shop\OrderController;
 use App\Http\Controllers\Shop\ProductController;
 use App\Http\Controllers\Shop\SettingsController;
 use App\Http\Controllers\Shop\TeamController;
+use App\Services\DashboardService;
+use App\Services\PlanLimiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -21,14 +26,21 @@ Route::get('/styleguide', function () {
 })->name('styleguide');
 
 Route::middleware(['auth', 'tenant'])->group(function () {
-    Route::get('/dashboard', function (Request $request) {
-        if ($request->user()->is_super_admin) {
+    Route::get('/dashboard', function (Request $request, DashboardService $dashboardService, PlanLimiter $planLimiter) {
+        $user = $request->user();
+
+        if ($user->is_super_admin) {
             return redirect()->route('admin.dashboard');
         }
 
+        $tenant = $user->tenant;
+        $canViewDashboard = $user->hasRole('owner', 'manager');
+
         return view('dashboard', [
-            'tenant' => $request->user()->tenant,
-            'plan' => $request->user()->tenant?->currentPlan(),
+            'tenant' => $tenant,
+            'plan' => $tenant?->currentPlan(),
+            'metrics' => $canViewDashboard ? $dashboardService->metrics($tenant) : null,
+            'canViewReports' => $canViewDashboard && $planLimiter->hasFeature($tenant, 'reports'),
         ]);
     })->name('dashboard');
 
@@ -65,6 +77,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::post('/orders/{order}/mark-delivered', [OrderController::class, 'markDelivered'])->name('orders.mark-delivered');
         Route::post('/orders/{order}/mark-returned', [OrderController::class, 'markReturned'])->name('orders.mark-returned');
         Route::post('/orders/{order}/simulate', [OrderController::class, 'simulateCourier'])->name('orders.simulate');
+
+        Route::get('/cod', [CodController::class, 'index'])->name('cod.index');
+        Route::post('/cod/{settlement}/receive', [CodController::class, 'receive'])->name('cod.receive');
     });
     Route::middleware('role:owner,manager,staff,packer')->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
@@ -82,11 +97,20 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::put('/settings/couriers', [SettingsController::class, 'updateCouriers'])->name('settings.couriers.update');
+
+        Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+        Route::get('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->name('billing.checkout');
+        Route::post('/billing/checkout/{plan}', [BillingController::class, 'processCheckout'])->name('billing.checkout.process');
     });
 });
 
 Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/tenants', [AdminTenantController::class, 'index'])->name('tenants.index');
+    Route::get('/tenants/{tenant}', [AdminTenantController::class, 'show'])->name('tenants.show');
+    Route::post('/tenants/{tenant}/plan', [AdminTenantController::class, 'changePlan'])->name('tenants.plan');
+    Route::post('/tenants/{tenant}/suspend', [AdminTenantController::class, 'suspend'])->name('tenants.suspend');
+    Route::post('/tenants/{tenant}/reactivate', [AdminTenantController::class, 'reactivate'])->name('tenants.reactivate');
 });
 
 Route::middleware('auth')->group(function () {

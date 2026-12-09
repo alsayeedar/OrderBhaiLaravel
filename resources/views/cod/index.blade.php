@@ -1,0 +1,224 @@
+<x-app-layout>
+    <x-page-header :title="__('COD reconciliation')" :subtitle="__('Expected vs. received cash from couriers.')" />
+
+    <div class="mt-6 space-y-8">
+        <!-- Summary strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 border-b border-line divide-y lg:divide-y-0 lg:divide-x divide-line">
+            <div class="pr-4 py-2">
+                <x-stat :label="__('Total pending')">
+                    <x-slot:value><x-money :amount="$totalPending" /></x-slot:value>
+                </x-stat>
+            </div>
+            <div class="pl-4 lg:px-4 py-2">
+                <x-stat :label="__('Total short')">
+                    <x-slot:value><x-money :amount="$totalShort" /></x-slot:value>
+                </x-stat>
+            </div>
+            <div class="pr-4 lg:px-4 py-2">
+                <x-stat :label="__('Settled this month')">
+                    <x-slot:value><x-money :amount="$totalSettledThisMonth" /></x-slot:value>
+                </x-stat>
+            </div>
+            <div class="pl-4 lg:pl-4 py-2">
+                <x-stat
+                    :label="__('Oldest pending')"
+                    :value="$oldestPendingDays !== null ? __(':days d', ['days' => $oldestPendingDays]) : __('None')"
+                />
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <form method="GET" action="{{ route('cod.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
+            <div>
+                <x-label for="cod-status" :value="__('Status')" />
+                <x-select id="cod-status" name="status" class="w-40">
+                    <option value="all" @selected($activeStatus === 'all')>{{ __('All statuses') }}</option>
+                    @foreach ($statuses as $statusOption)
+                        <option value="{{ $statusOption->value }}" @selected($activeStatus === $statusOption->value)>
+                            {{ __($statusOption->label()) }}
+                        </option>
+                    @endforeach
+                </x-select>
+            </div>
+            <div>
+                <x-label for="cod-from" :value="__('From date')" />
+                <x-input id="cod-from" name="from" type="date" :value="$from" />
+            </div>
+            <div>
+                <x-label for="cod-to" :value="__('To date')" />
+                <x-input id="cod-to" name="to" type="date" :value="$to" />
+            </div>
+            <div class="flex gap-2">
+                <x-button type="submit" variant="secondary">{{ __('Filter') }}</x-button>
+                @if ($activeStatus !== 'all' || $from || $to)
+                    <x-button variant="tertiary" :href="route('cod.index')">{{ __('Clear') }}</x-button>
+                @endif
+            </div>
+        </form>
+
+        @if ($settlements->isEmpty())
+            <x-empty-state :message="__('No COD settlements found for this filter.')" />
+        @else
+            <!-- Desktop table -->
+            <div class="hidden sm:block">
+                <x-table :headers="[
+                    __('Order'),
+                    __('Customer'),
+                    ['label' => __('Expected'), 'align' => 'right'],
+                    ['label' => __('Fee'), 'align' => 'right'],
+                    ['label' => __('Received'), 'align' => 'right'],
+                    ['label' => __('Difference'), 'align' => 'right'],
+                    __('Status'),
+                    __('Action'),
+                ]">
+                    @foreach ($settlements as $settlement)
+                        @php
+                            $order = $settlement->shipment?->order;
+                            $aged = $settlement->isAged();
+                        @endphp
+                        <tr class="h-[52px] hover:bg-surface {{ $aged ? 'border-l-2 border-l-ink' : '' }}">
+                            <td class="py-3 px-2 font-medium text-ink">
+                                @if ($order)
+                                    <a href="{{ route('orders.show', $order) }}" class="underline underline-offset-[3px]">
+                                        {{ $order->order_number }}
+                                    </a>
+                                @else
+                                    —
+                                @endif
+                                @if ($aged)
+                                    <span class="block text-xs font-semibold text-ink">
+                                        {{ __('Aged :days days', ['days' => $settlement->pendingDays()]) }}
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="py-3 px-2">
+                                <div class="text-ink">{{ $order?->customer?->name ?? '—' }}</div>
+                                <div class="text-xs text-muted">{{ $settlement->shipment?->tracking_code }}</div>
+                            </td>
+                            <td class="py-3 px-2 text-right"><x-money :amount="$settlement->expected_amount" /></td>
+                            <td class="py-3 px-2 text-right text-muted"><x-money :amount="$settlement->courier_fee" /></td>
+                            <td class="py-3 px-2 text-right font-medium"><x-money :amount="$settlement->received_amount" /></td>
+                            <td class="py-3 px-2 text-right"><x-money :amount="$settlement->difference()" /></td>
+                            <td class="py-3 px-2"><x-badge :status="$settlement->status" /></td>
+                            <td class="py-3 px-2">
+                                <x-button
+                                    type="button"
+                                    variant="secondary"
+                                    @click="$dispatch('open-modal', 'record-payment-{{ $settlement->id }}')"
+                                >
+                                    {{ $settlement->status === \App\Enums\SettlementStatus::Pending ? __('Record payment') : __('Edit payment') }}
+                                </x-button>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-table>
+            </div>
+
+            <!-- Mobile stacked blocks -->
+            <div class="sm:hidden divide-y divide-line border-t border-b border-line">
+                @foreach ($settlements as $settlement)
+                    @php
+                        $order = $settlement->shipment?->order;
+                        $aged = $settlement->isAged();
+                    @endphp
+                    <div class="py-4 space-y-2 {{ $aged ? 'border-l-2 border-ink pl-3' : '' }}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-ink">{{ $order?->order_number ?? '—' }}</span>
+                            <x-badge :status="$settlement->status" />
+                        </div>
+                        <p class="text-sm text-ink">{{ $order?->customer?->name ?? '—' }}</p>
+                        @if ($aged)
+                            <p class="text-xs font-semibold text-ink">{{ __('Aged :days days', ['days' => $settlement->pendingDays()]) }}</p>
+                        @endif
+                        <div class="flex justify-between text-sm">
+                            <span class="text-muted">{{ __('Expected:') }} <x-money :amount="$settlement->expected_amount" /></span>
+                            <span class="font-medium">{{ __('Received:') }} <x-money :amount="$settlement->received_amount" /></span>
+                        </div>
+                        <x-button
+                            type="button"
+                            variant="secondary"
+                            class="w-full"
+                            @click="$dispatch('open-modal', 'record-payment-{{ $settlement->id }}')"
+                        >
+                            {{ $settlement->status === \App\Enums\SettlementStatus::Pending ? __('Record payment') : __('Edit payment') }}
+                        </x-button>
+                    </div>
+                @endforeach
+            </div>
+
+            <div>
+                {{ $settlements->links() }}
+            </div>
+
+            <!-- Modals for recording payments -->
+            @foreach ($settlements as $settlement)
+                @php
+                    $order = $settlement->shipment?->order;
+                @endphp
+                <x-modal
+                    name="record-payment-{{ $settlement->id }}"
+                    :title="__('Record COD payment (:order)', ['order' => $order?->order_number ?? '#'.$settlement->id])"
+                    :description="__('Expected from courier: :amount', ['amount' => '৳ ' . number_format((float) $settlement->expected_amount, 0)])"
+                >
+                    <form method="POST" action="{{ route('cod.receive', $settlement) }}" class="space-y-4">
+                        @csrf
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <x-label for="received-{{ $settlement->id }}" :value="__('Received amount (BDT)')" />
+                                <x-input
+                                    id="received-{{ $settlement->id }}"
+                                    name="received_amount"
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    :value="$settlement->status === \App\Enums\SettlementStatus::Pending ? $settlement->expected_amount : $settlement->received_amount"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <x-label for="fee-{{ $settlement->id }}" :value="__('Courier fee (BDT)')" />
+                                <x-input
+                                    id="fee-{{ $settlement->id }}"
+                                    name="courier_fee"
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    :value="$settlement->courier_fee"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <x-label for="settled-on-{{ $settlement->id }}" :value="__('Settled date')" />
+                            <x-input
+                                id="settled-on-{{ $settlement->id }}"
+                                name="settled_on"
+                                type="date"
+                                :value="$settlement->settled_on?->format('Y-m-d') ?? now('Asia/Dhaka')->format('Y-m-d')"
+                                required
+                            />
+                        </div>
+
+                        <div>
+                            <x-label for="note-{{ $settlement->id }}" :value="__('Note (optional)')" />
+                            <x-input
+                                id="note-{{ $settlement->id }}"
+                                name="note"
+                                type="text"
+                                :value="$settlement->note"
+                                placeholder="{{ __('bKash trx or settlement reference') }}"
+                            />
+                        </div>
+
+                        <div class="flex items-center justify-end gap-3 pt-2">
+                            <x-button type="button" variant="secondary" @click="$dispatch('close')">{{ __('Cancel') }}</x-button>
+                            <x-button type="submit">{{ __('Record payment') }}</x-button>
+                        </div>
+                    </form>
+                </x-modal>
+            @endforeach
+        @endif
+    </div>
+</x-app-layout>

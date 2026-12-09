@@ -206,6 +206,39 @@
                     </section>
                 @endif
 
+                @if ($order->shipment?->codSettlement)
+                    @php
+                        $settlement = $order->shipment->codSettlement;
+                    @endphp
+                    <section class="pb-6 border-b border-line space-y-3">
+                        <div class="flex items-center justify-between gap-4">
+                            <h2 class="text-xl font-semibold text-ink">{{ __('COD settlement') }}</h2>
+                            <x-badge :status="$settlement->status" />
+                        </div>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <dt class="text-muted">{{ __('Expected') }}</dt>
+                                <dd class="font-medium text-ink"><x-money :amount="$settlement->expected_amount" /></dd>
+                            </div>
+                            <div>
+                                <dt class="text-muted">{{ __('Courier fee') }}</dt>
+                                <dd class="text-ink"><x-money :amount="$settlement->courier_fee" /></dd>
+                            </div>
+                            <div>
+                                <dt class="text-muted">{{ __('Received') }}</dt>
+                                <dd class="font-medium text-ink"><x-money :amount="$settlement->received_amount" /></dd>
+                            </div>
+                        </dl>
+
+                        @if (auth()->user()->hasRole('owner', 'manager'))
+                            <div>
+                                <a href="{{ route('cod.index') }}" class="btn-tertiary">{{ __('Open COD reconciliation') }}</a>
+                            </div>
+                        @endif
+                    </section>
+                @endif
+
                 <!-- Packing status -->
                 @if ($order->packed_at)
                     <section class="pb-6 border-b border-line">

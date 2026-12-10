@@ -1,5 +1,10 @@
 <x-app-layout :title="__('Products')">
-    <x-page-header :title="__('Products')">
+    <x-page-header
+        :title="__('Products')"
+        :subtitle="$productLimit !== null
+            ? __(':used of :limit products used on :plan plan.', ['used' => $productCount, 'limit' => $productLimit, 'plan' => $plan?->name ?? 'Free'])
+            : __(':used products · Unlimited on :plan plan.', ['used' => $productCount, 'plan' => $plan?->name ?? 'Pro'])"
+    >
         @if (($canGenerateStorefrontLink && $shareableProducts->isNotEmpty()) || auth()->user()->can('create', \App\Models\Product::class))
             <x-slot:actions>
                 @if ($canGenerateStorefrontLink && $shareableProducts->isNotEmpty())
@@ -14,13 +19,31 @@
                     </x-button>
                 @endif
                 @can('create', \App\Models\Product::class)
-                    <x-button :href="route('products.create')" :full-mobile="true">{{ __('New product') }}</x-button>
+                    @if ($canAddProduct)
+                        <x-button :href="route('products.create')" :full-mobile="true">{{ __('New product') }}</x-button>
+                    @else
+                        <x-button type="button" :disabled="true" :full-mobile="true">{{ __('Product limit reached') }}</x-button>
+                    @endif
                 @endcan
             </x-slot:actions>
         @endif
     </x-page-header>
 
     <div class="mt-6 space-y-6">
+        @if (! $canAddProduct && auth()->user()->can('create', \App\Models\Product::class))
+            <x-notice variant="critical" :title="__('Product limit reached.')">
+                {{ __('You have reached :limit products on your :plan plan. Delete an unused product or upgrade to add more.', [
+                    'limit' => $productLimit,
+                    'plan' => $plan?->name ?? 'Free',
+                ]) }}
+                @if (auth()->user()?->isOwner())
+                    <a href="{{ Route::has('billing.index') ? route('billing.index') : route('settings.edit') }}" class="underline underline-offset-[3px] text-danger ml-1 font-medium">
+                        {{ __('Upgrade your plan') }}
+                    </a>
+                @endif
+            </x-notice>
+        @endif
+
         <form method="GET" action="{{ route('products.index') }}" class="flex flex-col sm:flex-row gap-3 max-w-md">
             <label for="product-search" class="sr-only">{{ __('Search products') }}</label>
             <x-input id="product-search" name="search" type="search" :value="$search" placeholder="{{ __('Search by name or SKU') }}" />

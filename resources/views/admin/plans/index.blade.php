@@ -1,6 +1,6 @@
 @php
     $initialTab = session('active_tab', request()->query('tab', 'plans'));
-    if ($errors->hasAny(['name', 'slug', 'price_bdt', 'order_limit', 'user_limit'])) {
+    if ($errors->hasAny(['name', 'slug', 'price_bdt', 'order_limit', 'product_limit', 'user_limit'])) {
         $initialTab = 'create';
     }
     if (! in_array($initialTab, ['plans', 'create'], true)) {
@@ -42,6 +42,7 @@
                     __('Plan'),
                     ['label' => __('Price / mo'), 'align' => 'right'],
                     ['label' => __('Order limit'), 'align' => 'right'],
+                    ['label' => __('Product limit'), 'align' => 'right'],
                     ['label' => __('User limit'), 'align' => 'right'],
                     __('Features'),
                     ['label' => __('Active shops'), 'align' => 'right'],
@@ -56,6 +57,7 @@
                             </td>
                             <td class="py-3 px-2 text-right font-medium"><x-money :amount="$plan->price_bdt" /></td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $plan->order_limit ?? __('Unlimited') }}</td>
+                            <td class="py-3 px-2 text-right tabular-nums">{{ $plan->product_limit ?? __('Unlimited') }}</td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $plan->user_limit }}</td>
                             <td class="py-3 px-2 text-xs text-muted">
                                 {{ $plan->hasFeature('courier') ? __('Courier') : __('No courier') }}
@@ -95,8 +97,9 @@
                             <x-money :amount="$plan->price_bdt" class="font-medium" />
                         </div>
                         <p class="text-xs text-muted">
-                            {{ __('Orders: :orders · Users: :users · Shops: :shops', [
+                            {{ __('Orders: :orders · Products: :products · Users: :users · Shops: :shops', [
                                 'orders' => $plan->order_limit ?? __('Unlimited'),
+                                'products' => $plan->product_limit ?? __('Unlimited'),
                                 'users' => $plan->user_limit,
                                 'shops' => $plan->active_shops_count,
                             ]) }}
@@ -129,11 +132,16 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <x-label for="plan-price" :value="__('Monthly price (BDT)')" />
                         <x-input id="plan-price" name="price_bdt" type="number" step="0.01" min="0" :value="old('price_bdt', 0)" :error="$errors->has('price_bdt')" required />
                         <x-field-error :messages="$errors->get('price_bdt')" />
+                    </div>
+                    <div>
+                        <x-label for="plan-users" :value="__('User limit')" />
+                        <x-input id="plan-users" name="user_limit" type="number" min="1" :value="old('user_limit', 5)" :error="$errors->has('user_limit')" required />
+                        <x-field-error :messages="$errors->get('user_limit')" />
                     </div>
                     <div>
                         <x-label for="plan-orders" :value="__('Order limit')" />
@@ -141,9 +149,9 @@
                         <x-field-error :messages="$errors->get('order_limit')" />
                     </div>
                     <div>
-                        <x-label for="plan-users" :value="__('User limit')" />
-                        <x-input id="plan-users" name="user_limit" type="number" min="1" :value="old('user_limit', 5)" :error="$errors->has('user_limit')" required />
-                        <x-field-error :messages="$errors->get('user_limit')" />
+                        <x-label for="plan-products" :value="__('Product limit')" />
+                        <x-input id="plan-products" name="product_limit" type="number" min="1" :value="old('product_limit')" :error="$errors->has('product_limit')" placeholder="{{ __('Blank = unlimited') }}" />
+                        <x-field-error :messages="$errors->get('product_limit')" />
                     </div>
                 </div>
 

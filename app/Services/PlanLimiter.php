@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Tenant;
 
 class PlanLimiter
@@ -75,5 +76,32 @@ class PlanLimiter
     public function hasFeature(Tenant $tenant, string $feature): bool
     {
         return $tenant->currentPlan()?->hasFeature($feature) ?? false;
+    }
+
+    public function productCount(Tenant $tenant): int
+    {
+        return Product::withoutGlobalScopes()
+            ->where('tenant_id', $tenant->id)
+            ->count();
+    }
+
+    public function productLimit(Tenant $tenant): ?int
+    {
+        return $tenant->currentPlan()?->product_limit;
+    }
+
+    public function canAddProduct(Tenant $tenant): bool
+    {
+        $plan = $tenant->currentPlan();
+
+        if (! $plan) {
+            return false;
+        }
+
+        if ($plan->product_limit === null) {
+            return true;
+        }
+
+        return $this->productCount($tenant) < $plan->product_limit;
     }
 }

@@ -102,6 +102,7 @@ return [
         'headline' => 'সহজ মাসিক প্ল্যান',
         'price_row' => 'মূল্য',
         'orders_row' => 'মাসিক অর্ডার',
+        'products_row' => 'মোট পণ্য',
         'users_row' => 'টিম সদস্য',
         'courier_row' => 'কুরিয়ার ডিসপ্যাচ',
         'reports_row' => 'ড্যাশবোর্ড চার্ট ও শীর্ষ পণ্য',

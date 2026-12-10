@@ -89,6 +89,8 @@ class AdminTenantController extends Controller
             'currentSubscription' => $tenant->currentSubscription,
             'ordersUsed' => $this->planLimiter->ordersUsedThisMonth($tenant),
             'orderLimit' => $this->planLimiter->orderLimit($tenant),
+            'productCount' => $this->planLimiter->productCount($tenant),
+            'productLimit' => $this->planLimiter->productLimit($tenant),
             'userCount' => $this->planLimiter->userCount($tenant),
             'userLimit' => $this->planLimiter->userLimit($tenant),
             'totalOrders' => $tenant->orders()->withoutGlobalScopes()->count(),

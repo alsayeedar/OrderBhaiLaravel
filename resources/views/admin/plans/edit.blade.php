@@ -16,11 +16,16 @@
                 <x-field-error :messages="$errors->get('name')" />
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <x-label for="plan-price" :value="__('Monthly price (BDT)')" />
                     <x-input id="plan-price" name="price_bdt" type="number" step="0.01" min="0" :value="old('price_bdt', $plan->price_bdt)" :error="$errors->has('price_bdt')" required />
                     <x-field-error :messages="$errors->get('price_bdt')" />
+                </div>
+                <div>
+                    <x-label for="plan-users" :value="__('User limit')" />
+                    <x-input id="plan-users" name="user_limit" type="number" min="1" :value="old('user_limit', $plan->user_limit)" :error="$errors->has('user_limit')" required />
+                    <x-field-error :messages="$errors->get('user_limit')" />
                 </div>
                 <div>
                     <x-label for="plan-orders" :value="__('Order limit')" />
@@ -28,9 +33,9 @@
                     <x-field-error :messages="$errors->get('order_limit')" />
                 </div>
                 <div>
-                    <x-label for="plan-users" :value="__('User limit')" />
-                    <x-input id="plan-users" name="user_limit" type="number" min="1" :value="old('user_limit', $plan->user_limit)" :error="$errors->has('user_limit')" required />
-                    <x-field-error :messages="$errors->get('user_limit')" />
+                    <x-label for="plan-products" :value="__('Product limit')" />
+                    <x-input id="plan-products" name="product_limit" type="number" min="1" :value="old('product_limit', $plan->product_limit)" :error="$errors->has('product_limit')" placeholder="{{ __('Blank = unlimited') }}" />
+                    <x-field-error :messages="$errors->get('product_limit')" />
                 </div>
             </div>
 

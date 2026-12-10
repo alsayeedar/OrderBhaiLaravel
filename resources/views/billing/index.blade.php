@@ -49,6 +49,9 @@
                                 {{ $plan->order_limit !== null ? __(':limit orders per month', ['limit' => $plan->order_limit]) : __('Unlimited orders per month') }}
                             </li>
                             <li>
+                                {{ $plan->product_limit !== null ? __('Up to :limit products', ['limit' => $plan->product_limit]) : __('Unlimited products') }}
+                            </li>
+                            <li>
                                 {{ __(':limit team member(s)', ['limit' => $plan->user_limit]) }}
                             </li>
                             <li>

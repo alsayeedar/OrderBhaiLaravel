@@ -20,6 +20,10 @@
                 <dd class="font-medium text-ink">{{ $plan->order_limit ?? __('Unlimited') }}</dd>
             </div>
             <div class="py-3 flex justify-between">
+                <dt class="text-muted">{{ __('Product limit') }}</dt>
+                <dd class="font-medium text-ink">{{ $plan->product_limit ?? __('Unlimited') }}</dd>
+            </div>
+            <div class="py-3 flex justify-between">
                 <dt class="text-muted">{{ __('Team members') }}</dt>
                 <dd class="font-medium text-ink">{{ $plan->user_limit }}</dd>
             </div>

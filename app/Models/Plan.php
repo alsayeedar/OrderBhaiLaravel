@@ -15,6 +15,7 @@ class Plan extends Model
         'slug',
         'price_bdt',
         'order_limit',
+        'product_limit',
         'user_limit',
         'features',
         'is_active',
@@ -25,6 +26,7 @@ class Plan extends Model
         return [
             'price_bdt' => 'decimal:2',
             'order_limit' => 'integer',
+            'product_limit' => 'integer',
             'user_limit' => 'integer',
             'features' => 'array',
             'is_active' => 'boolean',

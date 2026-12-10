@@ -19,8 +19,9 @@ class PlanFactory extends Factory
             'slug' => fake()->unique()->slug(2),
             'price_bdt' => 0,
             'order_limit' => 50,
+            'product_limit' => 15,
             'user_limit' => 1,
-            'features' => ['courier' => false, 'reports' => false],
+            'features' => ['courier' => false, 'reports' => false, 'storefront' => false],
             'is_active' => true,
         ];
     }

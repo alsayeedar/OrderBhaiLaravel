@@ -106,6 +106,23 @@
 
                     <div class="space-y-1.5">
                         <div class="flex justify-between text-sm">
+                            <span class="text-muted">{{ __('Products') }}</span>
+                            <span class="font-medium text-ink tabular-nums">
+                                {{ $productLimit !== null ? "{$productCount} / {$productLimit}" : "{$productCount} / ∞" }}
+                            </span>
+                        </div>
+                        @if ($productLimit !== null && $productLimit > 0)
+                            @php
+                                $productPct = min(100, round(($productCount / $productLimit) * 100));
+                            @endphp
+                            <div class="w-full h-2.5 bg-surface border border-line rounded overflow-hidden">
+                                <div class="h-full bg-ink" style="width: {{ $productPct }}%"></div>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-sm">
                             <span class="text-muted">{{ __('Team seats') }}</span>
                             <span class="font-medium text-ink tabular-nums">{{ $userCount }} / {{ $userLimit }}</span>
                         </div>

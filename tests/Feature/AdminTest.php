@@ -94,6 +94,7 @@ test('super admin can manage plans, view subscriptions, search users, and monito
         'name' => 'Scale Plus',
         'price_bdt' => 2499,
         'order_limit' => 5000,
+        'product_limit' => 250,
         'user_limit' => 30,
         'feature_courier' => '1',
         'feature_reports' => '1',
@@ -101,7 +102,8 @@ test('super admin can manage plans, view subscriptions, search users, and monito
     ])->assertRedirect('/admin/plans');
 
     expect($scale->fresh()->name)->toBe('Scale Plus')
-        ->and($scale->fresh()->order_limit)->toBe(5000);
+        ->and($scale->fresh()->order_limit)->toBe(5000)
+        ->and($scale->fresh()->product_limit)->toBe(250);
 
     $this->actingAs($admin)->patch("/admin/plans/{$scale->id}/toggle")->assertRedirect('/admin/plans');
     expect($scale->fresh()->is_active)->toBeFalse();

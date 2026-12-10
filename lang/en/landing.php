@@ -102,6 +102,7 @@ return [
         'headline' => 'Simple monthly plans',
         'price_row' => 'Price',
         'orders_row' => 'Orders per month',
+        'products_row' => 'Products',
         'users_row' => 'Team members',
         'courier_row' => 'Courier dispatch',
         'reports_row' => 'Dashboard charts and top products',

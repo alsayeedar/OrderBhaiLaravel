@@ -37,6 +37,7 @@ class AdminPlanController extends Controller
             'slug' => Str::lower($validated['slug']),
             'price_bdt' => $validated['price_bdt'],
             'order_limit' => $validated['order_limit'],
+            'product_limit' => $validated['product_limit'],
             'user_limit' => $validated['user_limit'],
             'features' => [
                 'courier' => $request->boolean('feature_courier'),
@@ -75,6 +76,7 @@ class AdminPlanController extends Controller
             'name' => $validated['name'],
             'price_bdt' => $validated['price_bdt'],
             'order_limit' => $validated['order_limit'],
+            'product_limit' => $validated['product_limit'],
             'user_limit' => $validated['user_limit'],
             'features' => [
                 'courier' => $request->boolean('feature_courier'),

@@ -5,7 +5,22 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mt-6 max-w-lg">
+    <div class="mt-6 max-w-lg space-y-6">
+        @if (! $canAddProduct || $errors->has('plan_limit'))
+            <x-notice variant="critical" :title="__('Product limit reached.')">
+                {{ $errors->first('plan_limit') ?: __('You have used :used of :limit products on your :plan plan.', [
+                    'used' => $productCount,
+                    'limit' => $productLimit,
+                    'plan' => $plan?->name ?? 'Free',
+                ]) }}
+                @if (auth()->user()?->isOwner())
+                    <a href="{{ Route::has('billing.index') ? route('billing.index') : route('settings.edit') }}" class="underline underline-offset-[3px] text-danger ml-1 font-medium">
+                        {{ __('Upgrade your plan') }}
+                    </a>
+                @endif
+            </x-notice>
+        @endif
+
         <form method="POST" action="{{ route('products.store') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
 
@@ -51,7 +66,7 @@
             </div>
 
             <div class="pt-2">
-                <x-button type="submit" :full-mobile="true">{{ __('Save product') }}</x-button>
+                <x-button type="submit" :disabled="! $canAddProduct" :full-mobile="true">{{ __('Save product') }}</x-button>
             </div>
         </form>
     </div>

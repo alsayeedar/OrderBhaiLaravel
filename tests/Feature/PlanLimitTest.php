@@ -88,3 +88,81 @@ test('Pro plan allows unlimited orders', function () {
 
     expect($order->order_number)->toBe('OB-000001');
 });
+
+test('Basic plan caps total products at 50 while allowing higher orders, and Free caps at 15', function () {
+    $freePlan = Plan::query()->where('slug', 'free')->firstOrFail();
+    $basicPlan = Plan::query()->where('slug', 'basic')->firstOrFail();
+
+    expect($freePlan->product_limit)->toBe(15)
+        ->and($basicPlan->order_limit)->toBe(1000)
+        ->and($basicPlan->product_limit)->toBe(50);
+
+    $tenant = Tenant::factory()->create();
+    Subscription::withoutGlobalScopes()->create([
+        'tenant_id' => $tenant->id,
+        'plan_id' => $basicPlan->id,
+        'starts_on' => now('Asia/Dhaka')->toDateString(),
+        'ends_on' => now('Asia/Dhaka')->addMonth()->toDateString(),
+        'status' => 'active',
+    ]);
+    $owner = User::factory()->forTenant($tenant, UserRole::Owner)->create();
+
+    Product::factory()->count(50)->create(['tenant_id' => $tenant->id]);
+
+    $this->actingAs($owner)
+        ->from('/products/create')
+        ->post('/products', [
+            'name' => 'Fifty First Product',
+            'sku' => 'PR-051',
+            'price' => 450,
+            'stock_qty' => 10,
+            'low_stock_threshold' => 2,
+        ])
+        ->assertRedirect('/products/create')
+        ->assertSessionHasErrors('plan_limit');
+
+    expect(Product::withoutGlobalScopes()->where('tenant_id', $tenant->id)->count())->toBe(50);
+
+    // Deleting a product frees up a slot
+    $first = Product::withoutGlobalScopes()->where('tenant_id', $tenant->id)->firstOrFail();
+    $this->actingAs($owner)->delete("/products/{$first->id}")->assertRedirect('/products');
+
+    $this->actingAs($owner)
+        ->post('/products', [
+            'name' => 'Replacement Product',
+            'sku' => 'PR-NEW',
+            'price' => 450,
+            'stock_qty' => 10,
+            'low_stock_threshold' => 2,
+        ])
+        ->assertRedirect('/products')
+        ->assertSessionHasNoErrors();
+});
+
+test('Pro plan allows unlimited products', function () {
+    $proPlan = Plan::query()->where('slug', 'pro')->firstOrFail();
+    expect($proPlan->product_limit)->toBeNull();
+
+    $tenant = Tenant::factory()->create();
+    Subscription::withoutGlobalScopes()->create([
+        'tenant_id' => $tenant->id,
+        'plan_id' => $proPlan->id,
+        'starts_on' => now('Asia/Dhaka')->toDateString(),
+        'ends_on' => now('Asia/Dhaka')->addMonth()->toDateString(),
+        'status' => 'active',
+    ]);
+    $owner = User::factory()->forTenant($tenant, UserRole::Owner)->create();
+
+    Product::factory()->count(60)->create(['tenant_id' => $tenant->id]);
+
+    $this->actingAs($owner)
+        ->post('/products', [
+            'name' => 'Sixty First Product',
+            'sku' => 'PR-061',
+            'price' => 950,
+            'stock_qty' => 10,
+            'low_stock_threshold' => 2,
+        ])
+        ->assertRedirect('/products')
+        ->assertSessionHasNoErrors();
+});

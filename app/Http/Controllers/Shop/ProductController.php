@@ -12,6 +12,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -66,19 +67,40 @@ class ProductController extends Controller
             'canGenerateStorefrontLink' => $canGenerateStorefrontLink,
             'storefrontBaseUrl' => $canGenerateStorefrontLink ? route('storefront.show', $tenant) : null,
             'shareableProducts' => $shareableProducts,
+            'canAddProduct' => $tenant ? $this->planLimiter->canAddProduct($tenant) : false,
+            'productCount' => $tenant ? $this->planLimiter->productCount($tenant) : 0,
+            'productLimit' => $tenant ? $this->planLimiter->productLimit($tenant) : null,
+            'plan' => $tenant?->currentPlan(),
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $this->authorize('create', Product::class);
 
-        return view('products.create');
+        $tenant = $request->user()->tenant;
+
+        return view('products.create', [
+            'canAddProduct' => $this->planLimiter->canAddProduct($tenant),
+            'productCount' => $this->planLimiter->productCount($tenant),
+            'productLimit' => $this->planLimiter->productLimit($tenant),
+            'plan' => $tenant->currentPlan(),
+        ]);
     }
 
     public function store(StoreProductRequest $request): RedirectResponse
     {
         $this->authorize('create', Product::class);
+
+        $tenant = $request->user()->tenant;
+        if (! $this->planLimiter->canAddProduct($tenant)) {
+            $planName = $tenant->currentPlan()?->name ?? 'Free';
+            $limit = $this->planLimiter->productLimit($tenant) ?? 0;
+
+            throw ValidationException::withMessages([
+                'plan_limit' => "Your {$planName} plan limit of {$limit} products is reached. Upgrade your plan to add more products.",
+            ]);
+        }
 
         $data = $request->safe()->except(['photo']);
         $data['is_active'] = $request->boolean('is_active', true);

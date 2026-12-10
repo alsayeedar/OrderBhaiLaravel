@@ -30,6 +30,12 @@
                             </dd>
                         </div>
                         <div class="py-3 flex justify-between gap-2">
+                            <dt class="text-muted">{{ __('landing.plans.products_row') }}</dt>
+                            <dd class="font-medium text-ink tabular-nums">
+                                {{ $plan->product_limit !== null ? $plan->product_limit : __('landing.plans.unlimited') }}
+                            </dd>
+                        </div>
+                        <div class="py-3 flex justify-between gap-2">
                             <dt class="text-muted">{{ __('landing.plans.users_row') }}</dt>
                             <dd class="font-medium text-ink tabular-nums">{{ $plan->user_limit }}</dd>
                         </div>

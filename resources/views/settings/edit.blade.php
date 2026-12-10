@@ -1,13 +1,15 @@
 @php
     $initialTab = session('active_tab', request()->query('tab', 'profile'));
-    if ($errors->hasAny(['default_courier', 'steadfast_api_key', 'steadfast_secret_key'])) {
+    if ($errors->has('slug')) {
+        $initialTab = 'slug';
+    } elseif ($errors->hasAny(['default_courier', 'steadfast_api_key', 'steadfast_secret_key'])) {
         $initialTab = 'couriers';
     } elseif ($errors->hasAny(['storefront_enabled', 'storefront_tagline', 'storefront_delivery_inside_dhaka', 'storefront_delivery_outside_dhaka'])) {
         $initialTab = 'storefront';
     } elseif ($errors->has('locale')) {
         $initialTab = 'language';
     }
-    if (! in_array($initialTab, ['profile', 'storefront', 'couriers', 'language'], true)) {
+    if (! in_array($initialTab, ['profile', 'slug', 'storefront', 'couriers', 'language'], true)) {
         $initialTab = 'profile';
     }
     $storefrontUrl = route('storefront.show', $tenant);
@@ -27,6 +29,16 @@
                 :class="tab === 'profile' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
             >
                 {{ __('Shop profile') }}
+            </button>
+            <button
+                type="button"
+                role="tab"
+                :aria-selected="(tab === 'slug').toString()"
+                @click="tab = 'slug'"
+                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
+                :class="tab === 'slug' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+            >
+                {{ __('Store URL slug') }}
             </button>
             <button
                 type="button"
@@ -61,74 +73,75 @@
         </div>
 
         <!-- Shop profile tab -->
-        <div x-show="tab === 'profile'" class="mt-6 grid grid-cols-1 xl:grid-cols-2 gap-6 items-start max-w-5xl">
-            <section class="border border-line rounded-md p-6">
-                <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Shop profile') }}</h2>
+        <section x-show="tab === 'profile'" class="mt-6 max-w-xl border border-line rounded-md p-6">
+            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Shop profile') }}</h2>
 
-                <form method="POST" action="{{ route('settings.update') }}" class="space-y-4">
-                    @csrf
-                    @method('PUT')
+            <form method="POST" action="{{ route('settings.update') }}" class="space-y-4">
+                @csrf
+                @method('PUT')
 
-                    <div>
-                        <x-label for="shop_name" :value="__('Shop name')" />
-                        <x-input id="shop_name" name="shop_name" type="text" :value="old('shop_name', $tenant->shop_name)" :error="$errors->has('shop_name')" required />
-                        <x-field-error :messages="$errors->get('shop_name')" />
-                    </div>
+                <div>
+                    <x-label for="shop_name" :value="__('Shop name')" />
+                    <x-input id="shop_name" name="shop_name" type="text" :value="old('shop_name', $tenant->shop_name)" :error="$errors->has('shop_name')" required />
+                    <x-field-error :messages="$errors->get('shop_name')" />
+                </div>
 
-                    <div>
-                        <x-label for="owner_phone" :value="__('Phone number')" />
-                        <x-input id="owner_phone" name="owner_phone" type="tel" :value="old('owner_phone', $tenant->owner_phone)" :error="$errors->has('owner_phone')" placeholder="01712345678" />
-                        <p class="mt-1 text-xs text-muted">{{ __('Format: 01XXXXXXXXX') }}</p>
-                        <x-field-error :messages="$errors->get('owner_phone')" />
-                    </div>
+                <div>
+                    <x-label for="owner_phone" :value="__('Phone number')" />
+                    <x-input id="owner_phone" name="owner_phone" type="tel" :value="old('owner_phone', $tenant->owner_phone)" :error="$errors->has('owner_phone')" placeholder="01712345678" />
+                    <p class="mt-1 text-xs text-muted">{{ __('Format: 01XXXXXXXXX') }}</p>
+                    <x-field-error :messages="$errors->get('owner_phone')" />
+                </div>
 
-                    <div>
-                        <x-label for="address" :value="__('Shop address')" />
-                        <x-textarea id="address" name="address" rows="3" :error="$errors->has('address')">{{ old('address', $tenant->address) }}</x-textarea>
-                        <x-field-error :messages="$errors->get('address')" />
-                    </div>
+                <div>
+                    <x-label for="address" :value="__('Shop address')" />
+                    <x-textarea id="address" name="address" rows="3" :error="$errors->has('address')">{{ old('address', $tenant->address) }}</x-textarea>
+                    <x-field-error :messages="$errors->get('address')" />
+                </div>
 
-                    <div class="pt-2">
-                        <x-button type="submit" :full-mobile="true">{{ __('Save settings') }}</x-button>
-                    </div>
-                </form>
-            </section>
+                <div class="pt-2">
+                    <x-button type="submit" :full-mobile="true">{{ __('Save settings') }}</x-button>
+                </div>
+            </form>
+        </section>
 
-            <!-- Store slug card -->
-            <section
-                x-data="{
-                    slug: @js(old('slug', $tenant->slug)),
-                    currentSlug: @js($tenant->slug),
-                    canChange: @js($canChangeSlug),
-                    checking: false,
-                    statusMessage: '',
-                    available: null,
-                    checkUrl: @js(route('settings.slug.check')),
-                    async checkAvailability() {
-                        const value = String(this.slug || '').trim().toLowerCase();
-                        this.slug = value;
-                        if (!value || value === this.currentSlug) {
-                            this.available = null;
-                            this.statusMessage = '';
-                            return;
-                        }
-                        this.checking = true;
-                        try {
-                            const res = await fetch(`${this.checkUrl}?slug=${encodeURIComponent(value)}`, {
-                                headers: { 'Accept': 'application/json' },
-                            });
-                            if (res.ok) {
-                                const data = await res.json();
-                                this.available = Boolean(data.available);
-                                this.statusMessage = data.message || '';
-                            }
-                        } finally {
-                            this.checking = false;
-                        }
+        <!-- Store URL slug tab -->
+        <section
+            x-show="tab === 'slug'"
+            x-cloak
+            x-data="{
+                slug: @js(old('slug', $tenant->slug)),
+                currentSlug: @js($tenant->slug),
+                canChange: @js($canChangeSlug),
+                checking: false,
+                statusMessage: '',
+                available: null,
+                checkUrl: @js(route('settings.slug.check')),
+                async checkAvailability() {
+                    const value = String(this.slug || '').trim().toLowerCase();
+                    this.slug = value;
+                    if (!value || value === this.currentSlug) {
+                        this.available = null;
+                        this.statusMessage = '';
+                        return;
                     }
-                }"
-                class="border border-line rounded-md p-6 space-y-4"
-            >
+                    this.checking = true;
+                    try {
+                        const res = await fetch(`${this.checkUrl}?slug=${encodeURIComponent(value)}`, {
+                            headers: { 'Accept': 'application/json' },
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            this.available = Boolean(data.available);
+                            this.statusMessage = data.message || '';
+                        }
+                    } finally {
+                        this.checking = false;
+                    }
+                }
+            }"
+            class="mt-6 max-w-xl border border-line rounded-md p-6 space-y-4"
+        >
                 <div>
                     <h2 class="text-lg font-semibold text-ink">{{ __('Store URL slug') }}</h2>
                     <p class="text-xs text-muted mt-0.5">{{ __('Customize your public /shop/ link. Can be changed once a month.') }}</p>
@@ -202,7 +215,6 @@
                     </div>
                 </form>
             </section>
-        </div>
 
         <!-- Storefront tab -->
         <section x-show="tab === 'storefront'" x-cloak class="mt-6 max-w-xl border border-line rounded-md p-6 space-y-5">
@@ -228,7 +240,7 @@
                 <div class="border border-line bg-surface p-3 rounded-md space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-xs font-medium text-muted">{{ __('Your public shop link') }}</p>
-                        <button type="button" @click="tab = 'profile'" class="text-xs underline underline-offset-[3px] text-ink hover:font-medium cursor-pointer">
+                        <button type="button" @click="tab = 'slug'" class="text-xs underline underline-offset-[3px] text-ink hover:font-medium cursor-pointer">
                             {{ __('Customize link') }}
                         </button>
                     </div>

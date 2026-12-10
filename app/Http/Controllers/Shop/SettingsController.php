@@ -148,7 +148,7 @@ class SettingsController extends Controller
 
         return redirect()
             ->route('settings.edit')
-            ->with('active_tab', 'profile')
+            ->with('active_tab', 'slug')
             ->with('toast', __('Store link updated to /shop/:slug.', ['slug' => $newSlug]));
     }
 }

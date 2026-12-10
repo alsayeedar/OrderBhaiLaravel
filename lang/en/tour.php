@@ -46,7 +46,7 @@ return [
         'search_title' => 'Search catalog',
         'search_body' => 'Filter products by name or SKU and monitor remaining plan product quota above.',
         'list_title' => 'Photos, stock & quick links',
-        'list_body' => 'See product thumbnails, red Low stock / Out of stock alerts, and one-click Copy link buttons when your storefront is live.',
+        'list_body' => 'See product thumbnails, red Low stock / Out of stock alerts, and quick storefront order URLs when your storefront is live.',
         'link_title' => 'Multi-product order links',
         'link_body' => 'Build pre-filled storefront checkout links with custom quantities for Messenger and Facebook replies.',
     ],

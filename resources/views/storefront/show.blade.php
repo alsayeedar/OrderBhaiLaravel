@@ -47,12 +47,11 @@
                     @endif
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4 text-sm text-muted shrink-0">
-                    @if ($tenant->owner_phone)
+                @if ($tenant->owner_phone)
+                    <div class="flex flex-wrap items-center gap-4 text-sm text-muted shrink-0">
                         <span class="tabular-nums">{{ __('Contact:') }} <strong class="font-medium text-ink">{{ $tenant->owner_phone }}</strong></span>
-                    @endif
-                    <span class="badge badge-confirmed">{{ __('Cash on Delivery') }}</span>
-                </div>
+                    </div>
+                @endif
             </div>
         </header>
 

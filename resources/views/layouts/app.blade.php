@@ -17,7 +17,7 @@
     <body class="bg-paper text-ink antialiased min-h-screen" x-data="{ mobileMenuOpen: false }">
         @include('layouts.navigation')
 
-        <div class="lg:pl-60 min-h-screen flex flex-col">
+        <div class="lg:pl-[272px] min-h-screen flex flex-col">
             @php
                 $appUser = auth()->user();
                 $appTenant = $appUser?->tenant;

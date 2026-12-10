@@ -98,8 +98,8 @@
     </div>
 </div>
 
-<!-- Desktop fixed left sidebar (240px) -->
-<aside class="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 bg-paper border-r border-line">
+<!-- Desktop fixed left sidebar (272px) -->
+<aside class="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:w-[272px] bg-paper border-r border-line">
     <div class="flex flex-col flex-1 min-h-0">
         <div class="h-14 px-7 flex items-center border-b border-line shrink-0">
             <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="text-xl leading-none font-semibold tracking-[-0.01em] text-ink">

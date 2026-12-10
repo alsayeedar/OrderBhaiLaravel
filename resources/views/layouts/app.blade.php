@@ -43,7 +43,19 @@
                     @endif
                 </div>
 
-                <div class="flex items-center gap-5 text-sm shrink-0">
+                <div class="flex items-center gap-4 text-sm shrink-0">
+                    <button
+                        type="button"
+                        x-data="{ hasTour: false }"
+                        @tour:ready.window="hasTour = Boolean($event.detail?.available)"
+                        x-show="hasTour"
+                        x-cloak
+                        @click="$dispatch('start-product-tour')"
+                        class="btn-secondary min-h-[34px] px-3 text-xs"
+                    >
+                        {{ __('tour.button') }}
+                    </button>
+
                     <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-2 text-xs">
                         @csrf
                         <button

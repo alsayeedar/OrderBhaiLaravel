@@ -12,7 +12,7 @@
     })"
     x-on:start-product-tour.window="start()"
     x-on:keydown.escape.window="if (active) finish()"
-    x-on:resize.window="if (active) positionCurrent()"
+    x-on:resize.window="resolveSteps(); if (active) positionCurrent()"
     x-on:scroll.window.passive="if (active) positionCurrent()"
 >
     <template x-if="active && currentStep()">
@@ -115,6 +115,7 @@
 
             init() {
                 this.resolveSteps();
+                this.$nextTick(() => this.resolveSteps());
 
                 if (this.autoStart && this.availableSteps.length > 0) {
                     let seen = false;
@@ -133,6 +134,9 @@
                     const el = document.querySelector(`[data-tour="${step.target}"]`);
                     return Boolean(el && el.offsetParent !== null);
                 });
+                window.dispatchEvent(new CustomEvent('tour:ready', {
+                    detail: { available: this.availableSteps.length > 0 },
+                }));
             },
 
             currentStep() {

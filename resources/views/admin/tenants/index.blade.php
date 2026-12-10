@@ -7,7 +7,7 @@
 
     <div class="mt-6 space-y-6">
         <!-- Search & filters -->
-        <form method="GET" action="{{ route('admin.tenants.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
+        <form data-tour="admin-tenants-filters" method="GET" action="{{ route('admin.tenants.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
             <div class="flex-1 max-w-sm">
                 <x-label for="tenant-search" :value="__('Search')" />
                 <x-input id="tenant-search" name="search" type="search" :value="$search" placeholder="{{ __('Shop name, slug, or phone') }}" />
@@ -43,6 +43,7 @@
         @if ($tenants->isEmpty())
             <x-empty-state :message="__('No shops match this filter.')" />
         @else
+            <div data-tour="admin-tenants-list" class="space-y-6">
             <div class="hidden sm:block">
                 <x-table :headers="[
                     __('Shop'),
@@ -97,6 +98,15 @@
             <div>
                 {{ $tenants->links() }}
             </div>
+            </div>
         @endif
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_admin_tenants_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'admin-tenants-filters', 'title' => __('tour.admin_tenants.filters_title'), 'body' => __('tour.admin_tenants.filters_body')],
+            ['target' => 'admin-tenants-list', 'title' => __('tour.admin_tenants.list_title'), 'body' => __('tour.admin_tenants.list_body')],
+        ]"
+    />
 </x-app-layout>

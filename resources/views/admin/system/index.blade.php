@@ -9,7 +9,7 @@
     <x-page-header :title="__('System & sync monitor')" :subtitle="__('Courier sync health, scheduled jobs, and database queues')" />
 
     <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
-        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
+        <div data-tour="admin-system-kpis" class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
             <div class="p-5">
                 <x-stat :label="__('Total shipments')" :value="$totalShipments" />
             </div>
@@ -24,7 +24,7 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('System sections') }}">
+        <div data-tour="admin-system-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('System sections') }}">
             <button
                 type="button"
                 role="tab"
@@ -48,7 +48,7 @@
         </div>
 
         <!-- Sync & couriers tab -->
-        <div x-show="tab === 'sync'" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div data-tour="admin-system-sync" x-show="tab === 'sync'" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
             <section class="xl:col-span-7 border border-line rounded-md p-6 space-y-4">
                 <div class="flex items-center justify-between gap-4">
                     <h2 class="text-lg font-semibold text-ink">{{ __('Shipments by courier & status') }}</h2>
@@ -120,4 +120,13 @@
             @endif
         </section>
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_admin_system_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'admin-system-kpis', 'title' => __('tour.admin_system.kpis_title'), 'body' => __('tour.admin_system.kpis_body')],
+            ['target' => 'admin-system-tabs', 'title' => __('tour.admin_system.tabs_title'), 'body' => __('tour.admin_system.tabs_body')],
+            ['target' => 'admin-system-sync', 'title' => __('tour.admin_system.sync_title'), 'body' => __('tour.admin_system.sync_body')],
+        ]"
+    />
 </x-app-layout>

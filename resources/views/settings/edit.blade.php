@@ -19,7 +19,7 @@
     <x-page-header :title="__('Settings')" :subtitle="__('Shop profile, public storefront, courier credentials, and interface language.')" />
 
     <div class="mt-6" x-data="{ tab: @js($initialTab), copied: false }">
-        <div class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Settings sections') }}">
+        <div data-tour="settings-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Settings sections') }}">
             <button
                 type="button"
                 role="tab"
@@ -73,7 +73,7 @@
         </div>
 
         <!-- Shop profile tab -->
-        <section x-show="tab === 'profile'" class="mt-6 max-w-xl border border-line rounded-md p-6">
+        <section data-tour="settings-panel" x-show="tab === 'profile'" class="mt-6 max-w-xl border border-line rounded-md p-6">
             <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Shop profile') }}</h2>
 
             <form method="POST" action="{{ route('settings.update') }}" class="space-y-4">
@@ -420,4 +420,12 @@
             </form>
         </section>
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_settings_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'settings-tabs', 'title' => __('tour.settings.tabs_title'), 'body' => __('tour.settings.tabs_body')],
+            ['target' => 'settings-panel', 'title' => __('tour.settings.panel_title'), 'body' => __('tour.settings.panel_body')],
+        ]"
+    />
 </x-app-layout>

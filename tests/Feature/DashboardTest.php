@@ -148,4 +148,14 @@ test('store dashboard renders role-appropriate product tour steps and trigger', 
         ->assertSee('Take a tour')
         ->assertSee('data-tour="staff-queue"', false)
         ->assertSee('Daily fulfillment queue');
+
+    // Operational pages register contextual tours
+    $this->actingAs($owner)->get('/orders')->assertOk()->assertSee('orders-tabs');
+    $this->actingAs($owner)->get('/orders/create')->assertOk()->assertSee('order-form-customer');
+    $this->actingAs($owner)->get('/products')->assertOk()->assertSee('products-search');
+    $this->actingAs($owner)->get('/customers')->assertOk()->assertSee('customers-search');
+    $this->actingAs($owner)->get('/cod')->assertOk()->assertSee('cod-summary');
+    $this->actingAs($owner)->get('/team')->assertOk()->assertSee('team-tabs');
+    $this->actingAs($owner)->get('/settings')->assertOk()->assertSee('settings-tabs');
+    $this->actingAs($owner)->get('/billing')->assertOk()->assertSee('billing-usage');
 });

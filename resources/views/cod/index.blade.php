@@ -3,7 +3,7 @@
 
     <div class="mt-6 space-y-8">
         <!-- Summary strip -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 border-b border-line divide-y lg:divide-y-0 lg:divide-x divide-line">
+        <div data-tour="cod-summary" class="grid grid-cols-2 lg:grid-cols-4 border-b border-line divide-y lg:divide-y-0 lg:divide-x divide-line">
             <div class="pr-4 py-2">
                 <x-stat :label="__('Total pending')">
                     <x-slot:value><x-money :amount="$totalPending" /></x-slot:value>
@@ -28,7 +28,7 @@
         </div>
 
         <!-- Filters -->
-        <form method="GET" action="{{ route('cod.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
+        <form data-tour="cod-filters" method="GET" action="{{ route('cod.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
             <div>
                 <x-label for="cod-status" :value="__('Status')" />
                 <x-select id="cod-status" name="status" class="w-40">
@@ -221,4 +221,12 @@
             @endforeach
         @endif
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_cod_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'cod-summary', 'title' => __('tour.cod.summary_title'), 'body' => __('tour.cod.summary_body')],
+            ['target' => 'cod-filters', 'title' => __('tour.cod.filters_title'), 'body' => __('tour.cod.filters_body')],
+        ]"
+    />
 </x-app-layout>

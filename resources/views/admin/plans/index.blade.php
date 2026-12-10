@@ -12,7 +12,7 @@
     <x-page-header :title="__('Subscription plans')" :subtitle="__('Manage pricing, monthly order limits, user seats, and feature gates.')" />
 
     <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
-        <div class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Plans sections') }}">
+        <div data-tour="admin-plans-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Plans sections') }}">
             <button
                 type="button"
                 role="tab"
@@ -36,7 +36,7 @@
         </div>
 
         <!-- Plans list -->
-        <div x-show="tab === 'plans'">
+        <div data-tour="admin-plans-list" x-show="tab === 'plans'">
             <div class="hidden sm:block">
                 <x-table :headers="[
                     __('Plan'),
@@ -180,4 +180,12 @@
             </form>
         </section>
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_admin_plans_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'admin-plans-tabs', 'title' => __('tour.admin_plans.tabs_title'), 'body' => __('tour.admin_plans.tabs_body')],
+            ['target' => 'admin-plans-list', 'title' => __('tour.admin_plans.list_title'), 'body' => __('tour.admin_plans.list_body')],
+        ]"
+    />
 </x-app-layout>

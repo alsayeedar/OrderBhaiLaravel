@@ -34,7 +34,7 @@
             </x-notice>
         @endif
 
-        <div class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Team sections') }}">
+        <div data-tour="team-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Team sections') }}">
             <button
                 type="button"
                 role="tab"
@@ -204,4 +204,11 @@
             </form>
         </section>
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_team_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'team-tabs', 'title' => __('tour.team.tabs_title'), 'body' => __('tour.team.tabs_body')],
+        ]"
+    />
 </x-app-layout>

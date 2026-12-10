@@ -18,7 +18,7 @@
 
     <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
         <!-- Usage & read-only metrics -->
-        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
+        <div data-tour="admin-tenant-metrics" class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
             <div class="p-5">
                 <x-stat
                     :label="__('Current plan')"
@@ -48,7 +48,7 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Shop management sections') }}">
+        <div data-tour="admin-tenant-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Shop management sections') }}">
             <button
                 type="button"
                 role="tab"
@@ -82,7 +82,7 @@
         </div>
 
         <!-- Overview tab -->
-        <div x-show="tab === 'overview'" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div data-tour="admin-tenant-quotas" x-show="tab === 'overview'" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
             <section class="xl:col-span-6 border border-line rounded-md p-6 space-y-4">
                 <h2 class="text-lg font-semibold text-ink">{{ __('Quota utilization') }}</h2>
 
@@ -216,4 +216,13 @@
             @endif
         </section>
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_admin_tenant_show_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'admin-tenant-metrics', 'title' => __('tour.admin_tenant_show.metrics_title'), 'body' => __('tour.admin_tenant_show.metrics_body')],
+            ['target' => 'admin-tenant-tabs', 'title' => __('tour.admin_tenant_show.tabs_title'), 'body' => __('tour.admin_tenant_show.tabs_body')],
+            ['target' => 'admin-tenant-quotas', 'title' => __('tour.admin_tenant_show.quotas_title'), 'body' => __('tour.admin_tenant_show.quotas_body')],
+        ]"
+    />
 </x-app-layout>

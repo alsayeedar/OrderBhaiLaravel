@@ -1,12 +1,12 @@
 <x-app-layout :title="__('Customers')">
     <x-page-header :title="__('Customers')">
         <x-slot:actions>
-            <x-button :href="route('customers.create')" :full-mobile="true">{{ __('New customer') }}</x-button>
+            <x-button :href="route('customers.create')" :full-mobile="true" data-tour="customers-new">{{ __('New customer') }}</x-button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mt-6 space-y-6">
-        <form method="GET" action="{{ route('customers.index') }}" class="flex flex-col sm:flex-row gap-3 max-w-md">
+        <form data-tour="customers-search" method="GET" action="{{ route('customers.index') }}" class="flex flex-col sm:flex-row gap-3 max-w-md">
             <label for="customer-search" class="sr-only">{{ __('Search customers') }}</label>
             <x-input id="customer-search" name="search" type="search" :value="$search" placeholder="{{ __('Search by name or phone') }}" />
             <div class="flex gap-2">
@@ -26,6 +26,7 @@
                 @endif
             </x-empty-state>
         @else
+            <div data-tour="customers-list" class="space-y-6">
             <!-- Desktop table -->
             <div class="hidden sm:block">
                 <x-table :headers="[
@@ -81,6 +82,16 @@
             <div>
                 {{ $customers->links() }}
             </div>
+            </div>
         @endif
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_customers_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'customers-search', 'title' => __('tour.customers.search_title'), 'body' => __('tour.customers.search_body')],
+            ['target' => 'customers-list', 'title' => __('tour.customers.list_title'), 'body' => __('tour.customers.list_body')],
+            ['target' => 'customers-new', 'title' => __('tour.customers.new_title'), 'body' => __('tour.customers.new_body')],
+        ]"
+    />
 </x-app-layout>

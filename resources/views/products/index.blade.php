@@ -12,6 +12,7 @@
                         type="button"
                         variant="secondary"
                         x-data
+                        data-tour="products-order-link"
                         @click="$dispatch('open-modal', 'order-link-builder')"
                         :full-mobile="true"
                     >
@@ -44,7 +45,7 @@
             </x-notice>
         @endif
 
-        <form method="GET" action="{{ route('products.index') }}" class="flex flex-col sm:flex-row gap-3 max-w-md">
+        <form data-tour="products-search" method="GET" action="{{ route('products.index') }}" class="flex flex-col sm:flex-row gap-3 max-w-md">
             <label for="product-search" class="sr-only">{{ __('Search products') }}</label>
             <x-input id="product-search" name="search" type="search" :value="$search" placeholder="{{ __('Search by name or SKU') }}" />
             <div class="flex gap-2">
@@ -64,6 +65,7 @@
                 @endif
             </x-empty-state>
         @else
+            <div data-tour="products-list" class="space-y-6">
             <!-- Desktop table -->
             <div class="hidden sm:block">
                 <x-table :headers="[
@@ -206,8 +208,18 @@
             <div>
                 {{ $products->links() }}
             </div>
+            </div>
         @endif
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_products_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'products-search', 'title' => __('tour.products.search_title'), 'body' => __('tour.products.search_body')],
+            ['target' => 'products-list', 'title' => __('tour.products.list_title'), 'body' => __('tour.products.list_body')],
+            ['target' => 'products-order-link', 'title' => __('tour.products.link_title'), 'body' => __('tour.products.link_body')],
+        ]"
+    />
 
     @if ($canGenerateStorefrontLink && $shareableProducts->isNotEmpty())
         <x-modal

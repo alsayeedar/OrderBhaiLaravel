@@ -2,7 +2,7 @@
     <x-page-header :title="__('Platform users')" :subtitle="__('Read-only directory of shop owners and staff across all workspaces')" />
 
     <div class="mt-6 space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-3 border border-line rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
+        <div data-tour="admin-users-kpis" class="grid grid-cols-1 sm:grid-cols-3 border border-line rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
             <div class="p-5">
                 <x-stat :label="__('Total shop users')" :value="$totalUsers" />
             </div>
@@ -14,7 +14,7 @@
             </div>
         </div>
 
-        <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
+        <form data-tour="admin-users-filters" method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
             <div class="flex-1 max-w-sm">
                 <x-label for="user-search" :value="__('Search')" />
                 <x-input id="user-search" name="search" type="search" :value="$search" placeholder="{{ __('Name, email, or shop') }}" />
@@ -88,4 +88,12 @@
             </div>
         @endif
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_admin_users_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'admin-users-kpis', 'title' => __('tour.admin_users.kpis_title'), 'body' => __('tour.admin_users.kpis_body')],
+            ['target' => 'admin-users-filters', 'title' => __('tour.admin_users.filters_title'), 'body' => __('tour.admin_users.filters_body')],
+        ]"
+    />
 </x-app-layout>

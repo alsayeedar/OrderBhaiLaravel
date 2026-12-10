@@ -9,7 +9,7 @@
 
     <div class="mt-6 space-y-6">
         <!-- Status tabs -->
-        <nav class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line pb-2 text-sm" aria-label="{{ __('Order status filter') }}">
+        <nav data-tour="orders-tabs" class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line pb-2 text-sm" aria-label="{{ __('Order status filter') }}">
             <a
                 href="{{ route('orders.index', array_filter(['search' => $search])) }}"
                 class="pb-2 -mb-[9px] {{ $activeStatus === 'all' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink' }}"
@@ -31,7 +31,7 @@
         </nav>
 
         <!-- Search -->
-        <form method="GET" action="{{ route('orders.index') }}" class="flex flex-col sm:flex-row gap-3 max-w-md">
+        <form data-tour="orders-search" method="GET" action="{{ route('orders.index') }}" class="flex flex-col sm:flex-row gap-3 max-w-md">
             @if ($activeStatus !== 'all')
                 <input type="hidden" name="status" value="{{ $activeStatus }}">
             @endif
@@ -54,6 +54,7 @@
                 @endif
             </x-empty-state>
         @else
+            <div data-tour="orders-list" class="space-y-6">
             <!-- Desktop table -->
             <div class="hidden sm:block">
                 <x-table :headers="[
@@ -119,6 +120,16 @@
             <div>
                 {{ $orders->links() }}
             </div>
+            </div>
         @endif
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_orders_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'orders-tabs', 'title' => __('tour.orders.tabs_title'), 'body' => __('tour.orders.tabs_body')],
+            ['target' => 'orders-search', 'title' => __('tour.orders.search_title'), 'body' => __('tour.orders.search_body')],
+            ['target' => 'orders-list', 'title' => __('tour.orders.list_title'), 'body' => __('tour.orders.list_body')],
+        ]"
+    />
 </x-app-layout>

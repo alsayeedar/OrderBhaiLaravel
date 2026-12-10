@@ -3,7 +3,7 @@
 
     <div class="mt-6 space-y-8">
         <!-- Usage summary -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 border-b border-line divide-y sm:divide-y-0 sm:divide-x divide-line">
+        <div data-tour="billing-usage" class="grid grid-cols-1 sm:grid-cols-3 border-b border-line divide-y sm:divide-y-0 sm:divide-x divide-line">
             <div class="sm:pr-4 py-2">
                 <x-stat :label="__('Current plan')" :value="$currentPlan?->name ?? 'Free'" />
             </div>
@@ -25,7 +25,7 @@
         @endif
 
         <!-- Three-column plans comparison -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div data-tour="billing-plans" class="grid grid-cols-1 md:grid-cols-3 gap-6">
             @foreach ($plans as $plan)
                 @php
                     $isCurrent = $currentPlan && $currentPlan->id === $plan->id;
@@ -77,4 +77,12 @@
             @endforeach
         </div>
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_billing_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'billing-usage', 'title' => __('tour.billing.usage_title'), 'body' => __('tour.billing.usage_body')],
+            ['target' => 'billing-plans', 'title' => __('tour.billing.plans_title'), 'body' => __('tour.billing.plans_body')],
+        ]"
+    />
 </x-app-layout>

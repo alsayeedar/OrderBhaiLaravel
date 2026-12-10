@@ -47,16 +47,30 @@
         {{ config('app.name', 'OrderBhai') }}
     </a>
 
-    <button
-        type="button"
-        @click="mobileMenuOpen = !mobileMenuOpen"
-        class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 border border-ink rounded-md text-sm font-medium text-ink bg-paper"
-        :aria-expanded="mobileMenuOpen.toString()"
-        aria-label="{{ __('Toggle navigation menu') }}"
-    >
-        <span x-show="!mobileMenuOpen">{{ __('Menu') }}</span>
-        <span x-show="mobileMenuOpen" x-cloak>{{ __('Close') }}</span>
-    </button>
+    <div class="flex items-center gap-2">
+        <button
+            type="button"
+            x-data="{ hasTour: false }"
+            @tour:ready.window="hasTour = Boolean($event.detail?.available)"
+            x-show="hasTour"
+            x-cloak
+            @click="mobileMenuOpen = false; $dispatch('start-product-tour')"
+            class="btn-secondary min-h-[38px] px-2.5 text-xs"
+        >
+            {{ __('tour.button') }}
+        </button>
+
+        <button
+            type="button"
+            @click="mobileMenuOpen = !mobileMenuOpen"
+            class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 border border-ink rounded-md text-sm font-medium text-ink bg-paper"
+            :aria-expanded="mobileMenuOpen.toString()"
+            aria-label="{{ __('Toggle navigation menu') }}"
+        >
+            <span x-show="!mobileMenuOpen">{{ __('Menu') }}</span>
+            <span x-show="mobileMenuOpen" x-cloak>{{ __('Close') }}</span>
+        </button>
+    </div>
 </header>
 
 <!-- Mobile full-width white panel -->

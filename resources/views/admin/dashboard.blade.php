@@ -10,9 +10,6 @@
 <x-app-layout :title="__('Platform Admin')">
     <x-page-header :title="__('Platform Admin')" :subtitle="__('Platform-wide shops, orders, and subscription revenue')">
         <x-slot:actions>
-            <x-button type="button" variant="secondary" x-data @click="$dispatch('start-product-tour')">
-                {{ __('tour.button') }}
-            </x-button>
             <x-button :href="route('admin.tenants.index')" :full-mobile="true" data-tour="admin-shops">{{ __('Manage shops') }}</x-button>
         </x-slot:actions>
     </x-page-header>
@@ -158,6 +155,6 @@
     <x-product-tour
         :storage-key="'orderbhai_tour_admin_' . (auth()->id() ?? 0)"
         :steps="$adminTourSteps"
-        :auto-start="false"
+        :auto-start="true"
     />
 </x-app-layout>

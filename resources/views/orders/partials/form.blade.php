@@ -74,7 +74,7 @@
             </x-notice>
         @enderror
 
-        <section class="space-y-4">
+        <section data-tour="order-form-customer" class="space-y-4">
             <h2 class="text-xl font-semibold text-ink border-b border-line pb-2">{{ __('Customer') }}</h2>
 
             <div>
@@ -130,7 +130,7 @@
             </div>
         </section>
 
-        <section class="space-y-4">
+        <section data-tour="order-form-items" class="space-y-4">
             <div class="flex items-center justify-between border-b border-line pb-2">
                 <h2 class="text-xl font-semibold text-ink">{{ __('Items') }}</h2>
             </div>
@@ -342,7 +342,7 @@
 
     <!-- Right column: Summary -->
     <div class="lg:col-span-5">
-        <div class="border border-line rounded-md p-6 space-y-4 lg:sticky lg:top-8">
+        <div data-tour="order-form-summary" class="border border-line rounded-md p-6 space-y-4 lg:sticky lg:top-8">
             <h2 class="text-xl font-semibold text-ink border-b border-line pb-2">{{ __('Summary') }}</h2>
 
             <dl class="space-y-3 text-sm">
@@ -527,4 +527,12 @@
             },
         };
     }
+<x-product-tour
+    :storage-key="'orderbhai_tour_order_form_' . (auth()->id() ?? 0)"
+    :steps="[
+        ['target' => 'order-form-customer', 'title' => __('tour.order_form.customer_title'), 'body' => __('tour.order_form.customer_body')],
+        ['target' => 'order-form-items', 'title' => __('tour.order_form.items_title'), 'body' => __('tour.order_form.items_body')],
+        ['target' => 'order-form-summary', 'title' => __('tour.order_form.summary_title'), 'body' => __('tour.order_form.summary_body')],
+    ]"
+/>
 </script>

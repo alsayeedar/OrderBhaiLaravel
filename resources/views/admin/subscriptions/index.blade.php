@@ -1,7 +1,7 @@
 <x-app-layout :title="__('Subscriptions')">
     <x-page-header :title="__('Subscriptions & billing ledger')" :subtitle="__('Platform-wide subscription history, renewals, and expiry checks')">
         <x-slot:actions>
-            <form method="POST" action="{{ route('admin.subscriptions.expire') }}">
+            <form data-tour="admin-subs-expire" method="POST" action="{{ route('admin.subscriptions.expire') }}">
                 @csrf
                 <x-button type="submit" variant="secondary" :full-mobile="true">{{ __('Run expiry check') }}</x-button>
             </form>
@@ -9,7 +9,7 @@
     </x-page-header>
 
     <div class="mt-6 space-y-6">
-        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
+        <div data-tour="admin-subs-kpis" class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
             <div class="p-5">
                 <x-stat :label="__('Active subscriptions')" :value="$activeCount" />
             </div>
@@ -58,6 +58,7 @@
         @if ($subscriptions->isEmpty())
             <x-empty-state :message="__('No subscriptions match this filter.')" />
         @else
+            <div data-tour="admin-subs-list" class="space-y-6">
             <div class="hidden sm:block">
                 <x-table :headers="[__('Shop'), __('Plan'), ['label' => __('Price'), 'align' => 'right'], __('Period'), __('Reference'), __('Status')]">
                     @foreach ($subscriptions as $subscription)
@@ -117,6 +118,16 @@
             <div>
                 {{ $subscriptions->links() }}
             </div>
+            </div>
         @endif
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_admin_subs_' . (auth()->id() ?? 0)"
+        :steps="[
+            ['target' => 'admin-subs-kpis', 'title' => __('tour.admin_subs.kpis_title'), 'body' => __('tour.admin_subs.kpis_body')],
+            ['target' => 'admin-subs-list', 'title' => __('tour.admin_subs.list_title'), 'body' => __('tour.admin_subs.list_body')],
+            ['target' => 'admin-subs-expire', 'title' => __('tour.admin_subs.expire_title'), 'body' => __('tour.admin_subs.expire_body')],
+        ]"
+    />
 </x-app-layout>

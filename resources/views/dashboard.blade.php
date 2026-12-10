@@ -22,9 +22,6 @@
         :subtitle="$tenant ? __(':shop · :plan plan', ['shop' => $tenant->shop_name, 'plan' => $plan?->name ?? 'Free']) : null"
     >
         <x-slot:actions>
-            <x-button type="button" variant="secondary" x-data @click="$dispatch('start-product-tour')">
-                {{ __('tour.button') }}
-            </x-button>
             @if (auth()->user()->hasRole('owner', 'manager'))
                 <x-button variant="secondary" :href="route('cod.index')" data-tour="store-cod">{{ __('COD reconciliation') }}</x-button>
             @endif

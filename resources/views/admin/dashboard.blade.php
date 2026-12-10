@@ -1,7 +1,19 @@
+@php
+    $adminTourSteps = [
+        ['target' => 'admin-kpis', 'title' => __('tour.admin.kpis_title'), 'body' => __('tour.admin.kpis_body')],
+        ['target' => 'admin-modules', 'title' => __('tour.admin.modules_title'), 'body' => __('tour.admin.modules_body')],
+        ['target' => 'admin-plans', 'title' => __('tour.admin.plans_title'), 'body' => __('tour.admin.plans_body')],
+        ['target' => 'admin-shops', 'title' => __('tour.admin.shops_title'), 'body' => __('tour.admin.shops_body')],
+    ];
+@endphp
+
 <x-app-layout :title="__('Platform Admin')">
     <x-page-header :title="__('Platform Admin')" :subtitle="__('Platform-wide shops, orders, and subscription revenue')">
         <x-slot:actions>
-            <x-button :href="route('admin.tenants.index')" :full-mobile="true">{{ __('Manage shops') }}</x-button>
+            <x-button type="button" variant="secondary" x-data @click="$dispatch('start-product-tour')">
+                {{ __('tour.button') }}
+            </x-button>
+            <x-button :href="route('admin.tenants.index')" :full-mobile="true" data-tour="admin-shops">{{ __('Manage shops') }}</x-button>
         </x-slot:actions>
     </x-page-header>
 
@@ -15,7 +27,7 @@
         @endif
 
         <!-- Headline KPI strip -->
-        <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
+        <div data-tour="admin-kpis" class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
             <div class="p-5">
                 <x-stat
                     :label="__('Total shops')"
@@ -49,7 +61,7 @@
         </div>
 
         <!-- Quick admin modules strip -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div data-tour="admin-modules" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <a href="{{ route('admin.plans.index') }}" class="border border-line rounded-md p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
                 <p class="text-sm font-semibold text-ink">{{ __('Manage plans') }}</p>
                 <p class="text-xs text-muted mt-1">{{ __('Pricing, order limits & features') }}</p>
@@ -70,7 +82,7 @@
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
             <!-- Plan breakdown -->
-            <section class="xl:col-span-5 border border-line rounded-md p-6 space-y-4">
+            <section data-tour="admin-plans" class="xl:col-span-5 border border-line rounded-md p-6 space-y-4">
                 <h2 class="text-lg font-semibold text-ink">{{ __('Active subscriptions by plan') }}</h2>
 
                 <div class="divide-y divide-line border-t border-b border-line">
@@ -142,4 +154,10 @@
             </section>
         </div>
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_admin_' . (auth()->id() ?? 0)"
+        :steps="$adminTourSteps"
+        :auto-start="false"
+    />
 </x-app-layout>

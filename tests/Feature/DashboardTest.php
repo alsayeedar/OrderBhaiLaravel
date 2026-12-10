@@ -124,3 +124,28 @@ test('Basic plan hides Pro reports chart and shows upgrade notice on dashboard',
         ->assertOk()
         ->assertSee('Reports are included on the Pro plan.');
 });
+
+test('store dashboard renders role-appropriate product tour steps and trigger', function () {
+    $basicPlan = Plan::query()->where('slug', 'basic')->firstOrFail();
+    $tenant = Tenant::factory()->create();
+    Subscription::withoutGlobalScopes()->create([
+        'tenant_id' => $tenant->id,
+        'plan_id' => $basicPlan->id,
+        'starts_on' => now('Asia/Dhaka')->toDateString(),
+        'status' => 'active',
+    ]);
+    $owner = User::factory()->forTenant($tenant, UserRole::Owner)->create();
+    $staff = User::factory()->forTenant($tenant, UserRole::Staff)->create();
+
+    $this->actingAs($owner)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('Take a tour')
+        ->assertSee('data-tour="store-kpis"', false)
+        ->assertSee('Today at a glance');
+
+    $this->actingAs($staff)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('Take a tour')
+        ->assertSee('data-tour="staff-queue"', false)
+        ->assertSee('Daily fulfillment queue');
+});

@@ -1,14 +1,35 @@
+@php
+    $tourUser = auth()->user();
+    $isOwnerOrManager = $tourUser->hasRole('owner', 'manager') && isset($metrics);
+    $storeTourSteps = $isOwnerOrManager
+        ? [
+            ['target' => 'store-kpis', 'title' => __('tour.store.owner_kpis_title'), 'body' => __('tour.store.owner_kpis_body')],
+            ['target' => 'store-pipeline', 'title' => __('tour.store.pipeline_title'), 'body' => __('tour.store.pipeline_body')],
+            ['target' => 'store-new-order', 'title' => __('tour.store.new_order_title'), 'body' => __('tour.store.new_order_body')],
+            ['target' => 'store-cod', 'title' => __('tour.store.cod_title'), 'body' => __('tour.store.cod_body')],
+            ['target' => 'store-alerts', 'title' => __('tour.store.alerts_title'), 'body' => __('tour.store.alerts_body')],
+        ]
+        : [
+            ['target' => 'staff-queue', 'title' => __('tour.store.staff_queue_title'), 'body' => __('tour.store.staff_queue_body')],
+            ['target' => 'staff-pack', 'title' => __('tour.store.staff_pack_title'), 'body' => __('tour.store.staff_pack_body')],
+            ['target' => 'store-new-order', 'title' => __('tour.store.new_order_title'), 'body' => __('tour.store.new_order_body')],
+        ];
+@endphp
+
 <x-app-layout :title="__('Dashboard')">
     <x-page-header
         :title="__('Dashboard')"
         :subtitle="$tenant ? __(':shop · :plan plan', ['shop' => $tenant->shop_name, 'plan' => $plan?->name ?? 'Free']) : null"
     >
         <x-slot:actions>
+            <x-button type="button" variant="secondary" x-data @click="$dispatch('start-product-tour')">
+                {{ __('tour.button') }}
+            </x-button>
             @if (auth()->user()->hasRole('owner', 'manager'))
-                <x-button variant="secondary" :href="route('cod.index')">{{ __('COD reconciliation') }}</x-button>
+                <x-button variant="secondary" :href="route('cod.index')" data-tour="store-cod">{{ __('COD reconciliation') }}</x-button>
             @endif
             @can('create', \App\Models\Order::class)
-                <x-button :href="route('orders.create')" :full-mobile="true">{{ __('New order') }}</x-button>
+                <x-button :href="route('orders.create')" :full-mobile="true" data-tour="store-new-order">{{ __('New order') }}</x-button>
             @endcan
         </x-slot:actions>
     </x-page-header>
@@ -16,7 +37,7 @@
     <div class="mt-6 space-y-8">
         @if (auth()->user()->hasRole('owner', 'manager') && isset($metrics))
             <!-- 4 Headline KPI cells -->
-            <div class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line bg-paper">
+            <div data-tour="store-kpis" class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line bg-paper">
                 <div class="p-5">
                     <x-stat
                         :label="__('Orders today')"
@@ -51,7 +72,7 @@
 
             <!-- Order pipeline & 30-day delivery health -->
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                <section class="xl:col-span-7 border border-line rounded-md p-6 space-y-4">
+                <section data-tour="store-pipeline" class="xl:col-span-7 border border-line rounded-md p-6 space-y-4">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-lg font-semibold text-ink">{{ __('Order pipeline') }}</h2>
                         <a href="{{ route('orders.index') }}" class="btn-tertiary min-h-0">{{ __('View all') }}</a>
@@ -234,9 +255,9 @@
                     @endif
                 </section>
 
-                <div class="xl:col-span-5 space-y-6">
+                <div data-tour="store-alerts" class="xl:col-span-5 space-y-6">
                     <!-- Low stock alerts -->
-                    <section class="border border-line rounded-md p-6 space-y-4">
+                    <section data-tour="staff-pack" class="border border-line rounded-md p-6 space-y-4">
                         <div class="flex items-center justify-between">
                             <h2 class="text-lg font-semibold text-ink">{{ __('Low stock alerts') }}</h2>
                             <a href="{{ route('products.index') }}" class="btn-tertiary min-h-0">{{ __('All products') }}</a>
@@ -265,7 +286,7 @@
                     </section>
 
                     <!-- Pending COD aging -->
-                    <section class="border border-line rounded-md p-6 space-y-4">
+                    <section data-tour="staff-pack" class="border border-line rounded-md p-6 space-y-4">
                         <div class="flex items-center justify-between">
                             <h2 class="text-lg font-semibold text-ink">{{ __('Pending COD queue') }}</h2>
                             <a href="{{ route('cod.index') }}" class="btn-tertiary min-h-0">{{ __('Open COD') }}</a>
@@ -302,7 +323,7 @@
                 </div>
             </div>
         @elseif (isset($staffQueue))
-            <div class="grid grid-cols-1 sm:grid-cols-2 border border-line rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
+            <div data-tour="staff-queue" class="grid grid-cols-1 sm:grid-cols-2 border border-line rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
                 <div class="p-5">
                     <x-stat :label="__('Pending orders to confirm')" :value="$staffQueue['pendingCount']" />
                 </div>
@@ -311,7 +332,7 @@
                 </div>
             </div>
 
-            <section class="border border-line rounded-md p-6 space-y-4">
+            <section data-tour="staff-pack" class="border border-line rounded-md p-6 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-semibold text-ink">{{ __('Ready to pack') }}</h2>
                     <a href="{{ route('orders.index', ['status' => 'confirmed']) }}" class="btn-tertiary min-h-0">{{ __('All confirmed orders') }}</a>
@@ -341,4 +362,10 @@
             </section>
         @endif
     </div>
+
+    <x-product-tour
+        :storage-key="'orderbhai_tour_store_' . ($tourUser->id ?? 0)"
+        :steps="$storeTourSteps"
+        :auto-start="true"
+    />
 </x-app-layout>

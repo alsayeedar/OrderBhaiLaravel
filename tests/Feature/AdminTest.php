@@ -140,4 +140,10 @@ test('super admin can manage plans, view subscriptions, search users, and monito
 
     $this->actingAs($admin)->post('/admin/system/sync-shipments')
         ->assertRedirect('/admin/system');
+
+    $this->actingAs($admin)->get('/admin')
+        ->assertOk()
+        ->assertSee('Take a tour')
+        ->assertSee('data-tour="admin-kpis"', false)
+        ->assertSee('Platform health metrics');
 });

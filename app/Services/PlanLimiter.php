@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Scopes\TenantScope;
 use App\Models\Tenant;
 
 class PlanLimiter
@@ -80,7 +81,7 @@ class PlanLimiter
 
     public function productCount(Tenant $tenant): int
     {
-        return Product::withoutGlobalScopes()
+        return Product::withoutGlobalScope(TenantScope::class)
             ->where('tenant_id', $tenant->id)
             ->count();
     }

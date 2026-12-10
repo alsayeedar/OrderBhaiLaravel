@@ -120,6 +120,10 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::get('/settings/slug-availability', [SettingsController::class, 'checkSlugAvailability'])
+            ->middleware('throttle:30,1')
+            ->name('settings.slug.check');
+        Route::put('/settings/slug', [SettingsController::class, 'updateSlug'])->name('settings.slug.update');
         Route::put('/settings/couriers', [SettingsController::class, 'updateCouriers'])->name('settings.couriers.update');
         Route::put('/settings/storefront', [SettingsController::class, 'updateStorefront'])->name('settings.storefront.update');
 

@@ -61,37 +61,148 @@
         </div>
 
         <!-- Shop profile tab -->
-        <section x-show="tab === 'profile'" class="mt-6 max-w-xl border border-line rounded-md p-6">
-            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Shop profile') }}</h2>
+        <div x-show="tab === 'profile'" class="mt-6 grid grid-cols-1 xl:grid-cols-2 gap-6 items-start max-w-5xl">
+            <section class="border border-line rounded-md p-6">
+                <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Shop profile') }}</h2>
 
-            <form method="POST" action="{{ route('settings.update') }}" class="space-y-4">
-                @csrf
-                @method('PUT')
+                <form method="POST" action="{{ route('settings.update') }}" class="space-y-4">
+                    @csrf
+                    @method('PUT')
 
+                    <div>
+                        <x-label for="shop_name" :value="__('Shop name')" />
+                        <x-input id="shop_name" name="shop_name" type="text" :value="old('shop_name', $tenant->shop_name)" :error="$errors->has('shop_name')" required />
+                        <x-field-error :messages="$errors->get('shop_name')" />
+                    </div>
+
+                    <div>
+                        <x-label for="owner_phone" :value="__('Phone number')" />
+                        <x-input id="owner_phone" name="owner_phone" type="tel" :value="old('owner_phone', $tenant->owner_phone)" :error="$errors->has('owner_phone')" placeholder="01712345678" />
+                        <p class="mt-1 text-xs text-muted">{{ __('Format: 01XXXXXXXXX') }}</p>
+                        <x-field-error :messages="$errors->get('owner_phone')" />
+                    </div>
+
+                    <div>
+                        <x-label for="address" :value="__('Shop address')" />
+                        <x-textarea id="address" name="address" rows="3" :error="$errors->has('address')">{{ old('address', $tenant->address) }}</x-textarea>
+                        <x-field-error :messages="$errors->get('address')" />
+                    </div>
+
+                    <div class="pt-2">
+                        <x-button type="submit" :full-mobile="true">{{ __('Save settings') }}</x-button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Store slug card -->
+            <section
+                x-data="{
+                    slug: @js(old('slug', $tenant->slug)),
+                    currentSlug: @js($tenant->slug),
+                    canChange: @js($canChangeSlug),
+                    checking: false,
+                    statusMessage: '',
+                    available: null,
+                    checkUrl: @js(route('settings.slug.check')),
+                    async checkAvailability() {
+                        const value = String(this.slug || '').trim().toLowerCase();
+                        this.slug = value;
+                        if (!value || value === this.currentSlug) {
+                            this.available = null;
+                            this.statusMessage = '';
+                            return;
+                        }
+                        this.checking = true;
+                        try {
+                            const res = await fetch(`${this.checkUrl}?slug=${encodeURIComponent(value)}`, {
+                                headers: { 'Accept': 'application/json' },
+                            });
+                            if (res.ok) {
+                                const data = await res.json();
+                                this.available = Boolean(data.available);
+                                this.statusMessage = data.message || '';
+                            }
+                        } finally {
+                            this.checking = false;
+                        }
+                    }
+                }"
+                class="border border-line rounded-md p-6 space-y-4"
+            >
                 <div>
-                    <x-label for="shop_name" :value="__('Shop name')" />
-                    <x-input id="shop_name" name="shop_name" type="text" :value="old('shop_name', $tenant->shop_name)" :error="$errors->has('shop_name')" required />
-                    <x-field-error :messages="$errors->get('shop_name')" />
+                    <h2 class="text-lg font-semibold text-ink">{{ __('Store URL slug') }}</h2>
+                    <p class="text-xs text-muted mt-0.5">{{ __('Customize your public /shop/ link. Can be changed once a month.') }}</p>
                 </div>
 
-                <div>
-                    <x-label for="owner_phone" :value="__('Phone number')" />
-                    <x-input id="owner_phone" name="owner_phone" type="tel" :value="old('owner_phone', $tenant->owner_phone)" :error="$errors->has('owner_phone')" placeholder="01712345678" />
-                    <p class="mt-1 text-xs text-muted">{{ __('Format: 01XXXXXXXXX') }}</p>
-                    <x-field-error :messages="$errors->get('owner_phone')" />
-                </div>
+                @if (! $canChangeSlug && $nextSlugChangeDate)
+                    <x-notice variant="default" :title="__('Monthly change limit reached')">
+                        {{ __('Last changed on :last. Next change available on :next.', [
+                            'last' => $tenant->slug_changed_at->timezone('Asia/Dhaka')->format('d M Y'),
+                            'next' => $nextSlugChangeDate,
+                        ]) }}
+                    </x-notice>
+                @endif
 
-                <div>
-                    <x-label for="address" :value="__('Shop address')" />
-                    <x-textarea id="address" name="address" rows="3" :error="$errors->has('address')">{{ old('address', $tenant->address) }}</x-textarea>
-                    <x-field-error :messages="$errors->get('address')" />
-                </div>
+                <form method="POST" action="{{ route('settings.slug.update') }}" class="space-y-4">
+                    @csrf
+                    @method('PUT')
 
-                <div class="pt-2">
-                    <x-button type="submit" :full-mobile="true">{{ __('Save settings') }}</x-button>
-                </div>
-            </form>
-        </section>
+                    <div>
+                        <x-label for="store_slug" :value="__('Store slug')" />
+                        <div class="flex items-stretch">
+                            <span class="inline-flex items-center px-3 border border-r-0 border-line-strong rounded-l-md bg-surface text-xs text-muted select-none">
+                                /shop/
+                            </span>
+                            <input
+                                id="store_slug"
+                                name="slug"
+                                type="text"
+                                x-model="slug"
+                                @input.debounce.350ms="checkAvailability()"
+                                :disabled="!canChange"
+                                minlength="3"
+                                maxlength="60"
+                                class="field-control rounded-l-none flex-1 {{ $errors->has('slug') ? 'field-control-error' : '' }} disabled:bg-surface disabled:text-disabled disabled:cursor-not-allowed"
+                                required
+                            >
+                        </div>
+
+                        <p x-show="checking" x-cloak class="mt-1.5 text-xs text-muted">{{ __('Checking availability...') }}</p>
+                        <p
+                            x-show="!checking && statusMessage !== ''"
+                            x-cloak
+                            class="mt-1.5 text-xs font-medium"
+                            :class="available ? 'text-ink' : 'text-danger'"
+                            x-text="available ? ('Available: /shop/' + slug) : statusMessage"
+                        ></p>
+                        <x-field-error :messages="$errors->get('slug')" />
+                    </div>
+
+                    <p class="text-xs text-muted">
+                        {{ __('Old /shop/:slug links stop working immediately after you switch.', ['slug' => $tenant->slug]) }}
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        @if ($canChangeSlug)
+                            <x-button type="button" variant="secondary" @click="checkAvailability()">
+                                {{ __('Check availability') }}
+                            </x-button>
+                            <x-button
+                                type="submit"
+                                :full-mobile="true"
+                                x-bind:disabled="slug.trim() === '' || slug.trim() === currentSlug || available === false"
+                            >
+                                {{ __('Update store link') }}
+                            </x-button>
+                        @else
+                            <x-button type="submit" :disabled="true" :full-mobile="true">
+                                {{ __('Update store link') }}
+                            </x-button>
+                        @endif
+                    </div>
+                </form>
+            </section>
+        </div>
 
         <!-- Storefront tab -->
         <section x-show="tab === 'storefront'" x-cloak class="mt-6 max-w-xl border border-line rounded-md p-6 space-y-5">
@@ -115,7 +226,12 @@
                 </x-notice>
             @else
                 <div class="border border-line bg-surface p-3 rounded-md space-y-2">
-                    <p class="text-xs font-medium text-muted">{{ __('Your public shop link') }}</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-medium text-muted">{{ __('Your public shop link') }}</p>
+                        <button type="button" @click="tab = 'profile'" class="text-xs underline underline-offset-[3px] text-ink hover:font-medium cursor-pointer">
+                            {{ __('Customize link') }}
+                        </button>
+                    </div>
                     <div class="flex flex-col sm:flex-row sm:items-center gap-2">
                         <code class="flex-1 text-xs text-ink bg-paper border border-line rounded-md px-3 py-2 truncate">{{ $storefrontUrl }}</code>
                         <div class="flex items-center gap-2 shrink-0">

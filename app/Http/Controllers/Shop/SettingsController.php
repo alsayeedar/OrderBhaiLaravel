@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Shop;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\UpdateCourierSettingsRequest;
 use App\Http\Requests\Shop\UpdateSettingsRequest;
+use App\Http\Requests\Shop\UpdateShopSlugRequest;
 use App\Http\Requests\Shop\UpdateStorefrontSettingsRequest;
 use App\Models\CourierSetting;
+use App\Models\Tenant;
 use App\Services\Courier\CourierManager;
 use App\Services\PlanLimiter;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -32,6 +36,8 @@ class SettingsController extends Controller
             'maskedApiKey' => $steadfast?->maskedApiKey(),
             'maskedSecretKey' => $steadfast?->maskedSecretKey(),
             'canUseStorefront' => $this->planLimiter->hasFeature($tenant, 'storefront'),
+            'canChangeSlug' => $tenant->canChangeSlug(),
+            'nextSlugChangeDate' => $tenant->nextSlugChangeAt()?->timezone('Asia/Dhaka')->format('d M Y'),
         ]);
     }
 
@@ -97,5 +103,52 @@ class SettingsController extends Controller
             ->route('settings.edit')
             ->with('active_tab', 'storefront')
             ->with('toast', __('Storefront settings updated.'));
+    }
+
+    public function checkSlugAvailability(Request $request): JsonResponse
+    {
+        $tenant = $request->user()->tenant;
+        $evaluation = Tenant::evaluateSlug($tenant, (string) $request->query('slug', ''));
+
+        return response()->json([
+            'normalized' => $evaluation['normalized'],
+            'available' => $evaluation['available'],
+            'can_change' => $tenant->canChangeSlug(),
+            'message' => $evaluation['message'],
+        ]);
+    }
+
+    public function updateSlug(UpdateShopSlugRequest $request): RedirectResponse
+    {
+        $tenant = $request->user()->tenant;
+        $newSlug = $request->validated()['slug'];
+
+        DB::transaction(function () use ($tenant, $newSlug) {
+            $lockedTenant = Tenant::query()->whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+
+            if (! $lockedTenant->canChangeSlug()) {
+                $nextDate = $lockedTenant->nextSlugChangeAt()?->timezone('Asia/Dhaka')->format('d M Y');
+                throw ValidationException::withMessages([
+                    'slug' => __('You can change your store link once per month. Next change available on :date.', ['date' => $nextDate]),
+                ]);
+            }
+
+            $evaluation = Tenant::evaluateSlug($lockedTenant, $newSlug);
+            if (! $evaluation['available']) {
+                throw ValidationException::withMessages([
+                    'slug' => $evaluation['message'],
+                ]);
+            }
+
+            $lockedTenant->update([
+                'slug' => $evaluation['normalized'],
+                'slug_changed_at' => now(),
+            ]);
+        });
+
+        return redirect()
+            ->route('settings.edit')
+            ->with('active_tab', 'profile')
+            ->with('toast', __('Store link updated to /shop/:slug.', ['slug' => $newSlug]));
     }
 }

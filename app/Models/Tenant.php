@@ -15,6 +15,7 @@ class Tenant extends Model
     protected $fillable = [
         'shop_name',
         'slug',
+        'slug_changed_at',
         'owner_phone',
         'address',
         'status',
@@ -28,6 +29,7 @@ class Tenant extends Model
     protected function casts(): array
     {
         return [
+            'slug_changed_at' => 'datetime',
             'storefront_enabled' => 'boolean',
             'storefront_delivery_inside_dhaka' => 'decimal:2',
             'storefront_delivery_outside_dhaka' => 'decimal:2',
@@ -92,6 +94,106 @@ class Tenant extends Model
         return ! $this->isSuspended()
             && $this->storefront_enabled
             && $planLimiter->hasFeature($this, 'storefront');
+    }
+
+    public function nextSlugChangeAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->slug_changed_at?->copy()->addMonth();
+    }
+
+    public function canChangeSlug(): bool
+    {
+        $nextAllowed = $this->nextSlugChangeAt();
+
+        return $nextAllowed === null || now()->greaterThanOrEqualTo($nextAllowed);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function reservedSlugs(): array
+    {
+        return [
+            'admin',
+            'api',
+            'app',
+            'billing',
+            'customers',
+            'dashboard',
+            'demo',
+            'help',
+            'login',
+            'logout',
+            'orderbhai',
+            'orders',
+            'products',
+            'profile',
+            'register',
+            'settings',
+            'shop',
+            'staff',
+            'storage',
+            'support',
+            'system',
+            'team',
+            'www',
+        ];
+    }
+
+    /**
+     * Evaluate whether a candidate store slug is valid, unreserved, and available.
+     *
+     * @return array{normalized: string, available: bool, message: string}
+     */
+    public static function evaluateSlug(self $tenant, string $raw): array
+    {
+        $normalized = Str::lower(trim($raw));
+
+        if (strlen($normalized) < 3 || strlen($normalized) > 60) {
+            return [
+                'normalized' => $normalized,
+                'available' => false,
+                'message' => __('Slug must be between 3 and 60 characters.'),
+            ];
+        }
+
+        if (! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $normalized)) {
+            return [
+                'normalized' => $normalized,
+                'available' => false,
+                'message' => __('Use lowercase letters, numbers, and single hyphens only.'),
+            ];
+        }
+
+        if (in_array($normalized, self::reservedSlugs(), true)) {
+            return [
+                'normalized' => $normalized,
+                'available' => false,
+                'message' => __('This store link is reserved.'),
+            ];
+        }
+
+        if ($normalized === $tenant->slug) {
+            return [
+                'normalized' => $normalized,
+                'available' => false,
+                'message' => __('This is already your current store link.'),
+            ];
+        }
+
+        if (static::query()->where('slug', $normalized)->whereKeyNot($tenant->id)->exists()) {
+            return [
+                'normalized' => $normalized,
+                'available' => false,
+                'message' => __('This store link is already taken.'),
+            ];
+        }
+
+        return [
+            'normalized' => $normalized,
+            'available' => true,
+            'message' => __('Available'),
+        ];
     }
 
     public static function uniqueSlug(string $shopName): string

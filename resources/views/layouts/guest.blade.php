@@ -16,9 +16,13 @@
     </head>
     <body class="bg-paper text-ink antialiased min-h-screen flex flex-col justify-center px-4 py-8">
         <div class="w-full max-w-[400px] mx-auto">
-            <div class="mb-6">
-                <a href="{{ url('/') }}" class="inline-block text-2xl font-semibold tracking-[-0.01em] text-ink">
-                    {{ config('app.name', 'OrderBhai') }}
+            <div class="mb-3">
+                <a href="{{ url('/') }}" class="inline-flex items-center" aria-label="{{ config('app.name', 'OrderBhai') }}">
+                    <img
+                        src="{{ asset('images/orderbhai.gif') }}"
+                        alt="{{ config('app.name', 'OrderBhai') }}"
+                        class="h-12 w-auto -ml-3 block"
+                    >
                 </a>
             </div>
 

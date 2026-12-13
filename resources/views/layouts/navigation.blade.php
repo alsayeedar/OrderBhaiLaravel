@@ -44,8 +44,12 @@
 
 <!-- Mobile top bar -->
 <header class="lg:hidden sticky top-0 z-30 bg-paper border-b border-line px-4 h-14 flex items-center justify-between">
-    <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="text-lg font-semibold tracking-[-0.01em] text-ink">
-        {{ config('app.name', 'OrderBhai') }}
+    <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="flex items-center shrink-0" aria-label="{{ config('app.name', 'OrderBhai') }}">
+        <img
+            src="{{ asset('images/orderbhai.gif') }}"
+            alt="{{ config('app.name', 'OrderBhai') }}"
+            class="h-10 sm:h-11 w-auto -ml-2 block"
+        >
     </a>
 
     <div class="flex items-center gap-2">
@@ -116,9 +120,13 @@
 <!-- Desktop fixed left sidebar (272px) -->
 <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:w-[272px] bg-paper border-r border-line">
     <div class="flex flex-col flex-1 min-h-0">
-        <div class="h-14 px-7 flex items-center border-b border-line shrink-0">
-            <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="text-xl leading-none font-semibold tracking-[-0.01em] text-ink">
-                {{ config('app.name', 'OrderBhai') }}
+        <div class="h-14 px-4 flex items-center border-b border-line shrink-0">
+            <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="flex items-center shrink-0" aria-label="{{ config('app.name', 'OrderBhai') }}">
+                <img
+                    src="{{ asset('images/orderbhai.gif') }}"
+                    alt="{{ config('app.name', 'OrderBhai') }}"
+                    class="h-11 w-auto block"
+                >
             </a>
         </div>
 

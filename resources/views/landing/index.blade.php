@@ -26,8 +26,12 @@
         <!-- Sticky 64px header -->
         <header class="sticky top-0 z-30 h-16 bg-paper border-b border-line">
             <div class="max-w-[1120px] mx-auto h-full px-6 lg:px-8 flex items-center justify-between gap-4">
-                <a href="{{ route('landing') }}" class="text-xl font-semibold tracking-[-0.01em] text-ink shrink-0">
-                    OrderBhai
+                <a href="{{ route('landing') }}" class="flex items-center shrink-0" aria-label="OrderBhai">
+                    <img
+                        src="{{ asset('images/orderbhai.gif') }}"
+                        alt="OrderBhai"
+                        class="h-12 sm:h-14 w-auto block"
+                    >
                 </a>
 
                 <nav class="hidden md:flex items-center gap-6 text-sm" aria-label="{{ __('Primary navigation') }}">

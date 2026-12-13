@@ -2,6 +2,8 @@
 
 use App\Enums\UserRole;
 use App\Models\Order;
+use App\Models\PaymentSetting;
+use App\Models\PaymentTransaction;
 use App\Models\Plan;
 use App\Models\Product;
 use App\Models\Subscription;
@@ -9,6 +11,9 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\PlanLimiter;
 use Database\Seeders\PlanSeeder;
+use Illuminate\Support\Facades\Http;
+use Stripe\ApiRequestor;
+use Stripe\HttpClient\ClientInterface;
 
 beforeEach(function () {
     $this->seed(PlanSeeder::class);
@@ -98,4 +103,249 @@ test('subscriptions:expire downgrades expired paid subscriptions to Free', funct
 
     expect($expiredSub->fresh()->status)->toBe('expired')
         ->and($tenant->fresh()->currentPlan()->slug)->toBe('free');
+});
+
+test('super admin can configure encrypted bKash and Stripe credentials while regular owners get 403', function () {
+    $tenant = Tenant::factory()->create();
+    $owner = User::factory()->forTenant($tenant, UserRole::Owner)->create();
+    $admin = User::factory()->create(['is_super_admin' => true, 'tenant_id' => null, 'role' => null]);
+
+    $this->actingAs($owner)->get('/admin/payments')->assertForbidden();
+    $this->actingAs($owner)->put('/admin/payments', ['bkash_active' => '1'])->assertForbidden();
+
+    // Missing credentials rejected when enabling gateway
+    $this->actingAs($admin)->put('/admin/payments', [
+        'bkash_active' => '1',
+        'stripe_active' => '1',
+    ])->assertSessionHasErrors(['bkash_active', 'stripe_active']);
+
+    // Saving complete credentials succeeds & masks secrets in view
+    $this->actingAs($admin)->put('/admin/payments', [
+        'bkash_active' => '1',
+        'bkash_sandbox' => '1',
+        'bkash_app_key' => 'bkash-key-1234',
+        'bkash_app_secret' => 'bkash-secret-5678',
+        'bkash_username' => 'sandboxUser99',
+        'bkash_password' => 'sandboxPass88',
+        'stripe_active' => '1',
+        'stripe_sandbox' => '1',
+        'stripe_public_key' => 'pk_test_1111abcd',
+        'stripe_secret_key' => 'sk_test_2222wxyz',
+        'mock_active' => '0',
+    ])->assertRedirect('/admin/payments')->assertSessionHasNoErrors();
+
+    $bkash = PaymentSetting::query()->where('gateway', 'bkash')->firstOrFail();
+    $stripe = PaymentSetting::query()->where('gateway', 'stripe')->firstOrFail();
+
+    expect($bkash->is_active)->toBeTrue()
+        ->and($bkash->public_key)->toBe('bkash-key-1234')
+        ->and($stripe->is_active)->toBeTrue()
+        ->and($stripe->secret_key)->toBe('sk_test_2222wxyz');
+
+    // Blank submission preserves saved encrypted keys while raw values never appear in HTML
+    $this->actingAs($admin)->put('/admin/payments', [
+        'bkash_active' => '1',
+        'bkash_sandbox' => '0',
+        'stripe_active' => '1',
+        'stripe_sandbox' => '1',
+        'mock_active' => '0',
+    ])->assertRedirect('/admin/payments')->assertSessionHasNoErrors();
+
+    expect($bkash->fresh()->is_sandbox)->toBeFalse()
+        ->and($bkash->fresh()->public_key)->toBe('bkash-key-1234')
+        ->and($stripe->fresh()->secret_key)->toBe('sk_test_2222wxyz');
+
+    $this->actingAs($admin)->get('/admin/payments')
+        ->assertOk()
+        ->assertSee('••••••••1234')
+        ->assertSee('••••••••wxyz')
+        ->assertDontSee('bkash-secret-5678')
+        ->assertDontSee('sk_test_2222wxyz');
+});
+
+test('shop owner can upgrade plan via bKash checkout callback and tenant isolation holds', function () {
+    $freePlan = Plan::query()->where('slug', 'free')->firstOrFail();
+    $basicPlan = Plan::query()->where('slug', 'basic')->firstOrFail();
+
+    PaymentSetting::query()->create([
+        'gateway' => 'bkash',
+        'is_active' => true,
+        'is_sandbox' => true,
+        'public_key' => 'app_key_test',
+        'secret_key' => 'app_secret_test',
+        'username' => 'merchant_user',
+        'password' => 'merchant_pass',
+    ]);
+    PaymentSetting::query()->create(['gateway' => 'mock', 'is_active' => false]);
+
+    $tenant = Tenant::factory()->create();
+    Subscription::withoutGlobalScopes()->create([
+        'tenant_id' => $tenant->id,
+        'plan_id' => $freePlan->id,
+        'starts_on' => now('Asia/Dhaka')->toDateString(),
+        'status' => 'active',
+    ]);
+    $owner = User::factory()->forTenant($tenant, UserRole::Owner)->create();
+
+    $otherTenant = Tenant::factory()->create();
+    $otherOwner = User::factory()->forTenant($otherTenant, UserRole::Owner)->create();
+
+    Http::fake([
+        'https://tokenized.sandbox.bka.sh/v1.2.0-beta/tokenized/checkout/token/grant' => Http::response([
+            'statusCode' => '0000',
+            'id_token' => 'bkash-token-xyz',
+        ], 200),
+        'https://tokenized.sandbox.bka.sh/v1.2.0-beta/tokenized/checkout/create' => Http::response([
+            'statusCode' => '0000',
+            'paymentID' => 'TR0011TESTBKASH',
+            'bkashURL' => 'https://sandbox.payment.bkash.com/redirect/TR0011TESTBKASH',
+        ], 200),
+        'https://tokenized.sandbox.bka.sh/v1.2.0-beta/tokenized/checkout/execute' => Http::response([
+            'statusCode' => '0000',
+            'paymentID' => 'TR0011TESTBKASH',
+            'trxID' => 'BK99887766',
+            'transactionStatus' => 'Completed',
+            'amount' => '499.00',
+        ], 200),
+    ]);
+
+    $this->actingAs($owner)
+        ->get("/billing/checkout/{$basicPlan->id}")
+        ->assertOk()
+        ->assertSee('bKash')
+        ->assertDontSee('Sandbox (Mock)');
+
+    $this->actingAs($owner)
+        ->post("/billing/checkout/{$basicPlan->id}", ['payment_method' => 'bkash'])
+        ->assertRedirect('https://sandbox.payment.bkash.com/redirect/TR0011TESTBKASH');
+
+    $tx = PaymentTransaction::withoutGlobalScopes()->where('tenant_id', $tenant->id)->firstOrFail();
+    expect($tx->gateway)->toBe('bkash')
+        ->and($tx->gateway_session_id)->toBe('TR0011TESTBKASH')
+        ->and($tx->status)->toBe('pending');
+
+    // Foreign tenant cannot hit callback
+    $this->actingAs($otherOwner)
+        ->get("/billing/bkash/callback/{$tx->merchant_invoice}?paymentID=TR0011TESTBKASH&status=success")
+        ->assertNotFound();
+
+    // Cancelled callback rejects cleanly
+    $this->actingAs($owner)
+        ->get("/billing/bkash/callback/{$tx->merchant_invoice}?paymentID=TR0011TESTBKASH&status=cancel")
+        ->assertRedirect("/billing/checkout/{$basicPlan->id}");
+
+    expect($tx->fresh()->status)->toBe('cancelled')
+        ->and($tenant->fresh()->currentPlan()->slug)->toBe('free');
+
+    // Valid execution callback upgrades subscription
+    $tx->update(['status' => 'pending']);
+
+    $this->actingAs($owner)
+        ->get("/billing/bkash/callback/{$tx->merchant_invoice}?paymentID=TR0011TESTBKASH&status=success")
+        ->assertRedirect('/billing');
+
+    expect($tx->fresh()->status)->toBe('paid')
+        ->and($tx->fresh()->transaction_id)->toBe('BK99887766')
+        ->and($tenant->fresh()->currentPlan()->slug)->toBe('basic');
+
+    $activeSub = Subscription::withoutGlobalScopes()
+        ->where('tenant_id', $tenant->id)
+        ->where('status', 'active')
+        ->firstOrFail();
+
+    expect($activeSub->payment_reference)->toBe('BKASH-BK99887766');
+});
+
+test('shop owner can upgrade plan via Stripe checkout session and callback verification', function () {
+    $freePlan = Plan::query()->where('slug', 'free')->firstOrFail();
+    $proPlan = Plan::query()->where('slug', 'pro')->firstOrFail();
+
+    PaymentSetting::query()->create([
+        'gateway' => 'stripe',
+        'is_active' => true,
+        'is_sandbox' => true,
+        'public_key' => 'pk_test_dummy',
+        'secret_key' => 'sk_test_dummy',
+    ]);
+
+    $tenant = Tenant::factory()->create();
+    Subscription::withoutGlobalScopes()->create([
+        'tenant_id' => $tenant->id,
+        'plan_id' => $freePlan->id,
+        'starts_on' => now('Asia/Dhaka')->toDateString(),
+        'status' => 'active',
+    ]);
+    $owner = User::factory()->forTenant($tenant, UserRole::Owner)->create();
+
+    $fakeStripeClient = new class implements ClientInterface
+    {
+        public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
+        {
+            if ($method === 'post' && str_contains($absUrl, '/v1/checkout/sessions')) {
+                return [
+                    json_encode([
+                        'id' => 'cs_test_stripe999',
+                        'object' => 'checkout.session',
+                        'url' => 'https://checkout.stripe.com/c/pay/cs_test_stripe999',
+                        'payment_status' => 'unpaid',
+                    ]),
+                    200,
+                    [],
+                ];
+            }
+
+            if ($method === 'get' && str_contains($absUrl, '/v1/checkout/sessions/cs_test_stripe999')) {
+                return [
+                    json_encode([
+                        'id' => 'cs_test_stripe999',
+                        'object' => 'checkout.session',
+                        'payment_status' => 'paid',
+                        'payment_intent' => 'pi_test_778899',
+                        'amount_total' => 99900,
+                    ]),
+                    200,
+                    [],
+                ];
+            }
+
+            return [json_encode(['error' => ['message' => 'Unexpected request']]), 400, []];
+        }
+    };
+
+    ApiRequestor::setHttpClient($fakeStripeClient);
+
+    try {
+        $this->actingAs($owner)
+            ->post("/billing/checkout/{$proPlan->id}", ['payment_method' => 'stripe'])
+            ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_stripe999');
+
+        $tx = PaymentTransaction::withoutGlobalScopes()->where('tenant_id', $tenant->id)->firstOrFail();
+        expect($tx->gateway)->toBe('stripe')
+            ->and($tx->gateway_session_id)->toBe('cs_test_stripe999');
+
+        // Tampered session_id rejected
+        $this->actingAs($owner)
+            ->get("/billing/stripe/callback/{$tx->merchant_invoice}?session_id=cs_wrong")
+            ->assertRedirect("/billing/checkout/{$proPlan->id}");
+
+        expect($tenant->fresh()->currentPlan()->slug)->toBe('free');
+
+        // Valid session verified via Stripe SDK activates subscription
+        $this->actingAs($owner)
+            ->get("/billing/stripe/callback/{$tx->merchant_invoice}?session_id=cs_test_stripe999")
+            ->assertRedirect('/billing');
+
+        expect($tx->fresh()->status)->toBe('paid')
+            ->and($tx->fresh()->transaction_id)->toBe('pi_test_778899')
+            ->and($tenant->fresh()->currentPlan()->slug)->toBe('pro');
+
+        $activeSub = Subscription::withoutGlobalScopes()
+            ->where('tenant_id', $tenant->id)
+            ->where('status', 'active')
+            ->firstOrFail();
+
+        expect($activeSub->payment_reference)->toBe('STRIPE-pi_test_778899');
+    } finally {
+        ApiRequestor::setHttpClient(null);
+    }
 });

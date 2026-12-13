@@ -76,6 +76,64 @@
                 </div>
             @endforeach
         </div>
+
+        @if ($transactions->isNotEmpty())
+            <section class="space-y-4">
+                <h2 class="text-xl font-semibold text-ink">{{ __('Recent payment transactions') }}</h2>
+
+                <div class="hidden sm:block">
+                    <x-table :headers="[
+                        __('Invoice'),
+                        __('Plan'),
+                        __('Gateway'),
+                        ['label' => __('Amount'), 'align' => 'right'],
+                        __('Reference'),
+                        __('Status'),
+                        __('Date'),
+                    ]">
+                        @foreach ($transactions as $tx)
+                            @php
+                                $txBadge = match ($tx->status) {
+                                    'paid' => 'delivered',
+                                    'failed', 'cancelled' => 'danger',
+                                    default => 'pending',
+                                };
+                            @endphp
+                            <tr class="h-[52px] hover:bg-surface">
+                                <td class="py-3 px-2 font-medium text-ink tabular-nums">{{ $tx->merchant_invoice }}</td>
+                                <td class="py-3 px-2">{{ $tx->plan?->name ?? '—' }}</td>
+                                <td class="py-3 px-2 capitalize">{{ $tx->gateway }}</td>
+                                <td class="py-3 px-2 text-right font-medium"><x-money :amount="$tx->amount_bdt" /></td>
+                                <td class="py-3 px-2 text-xs text-muted tabular-nums">{{ $tx->transaction_id ?? '—' }}</td>
+                                <td class="py-3 px-2"><x-badge :status="$txBadge" :label="ucfirst($tx->status)" /></td>
+                                <td class="py-3 px-2 text-xs text-muted whitespace-nowrap">{{ $tx->created_at->format('d M Y') }}</td>
+                            </tr>
+                        @endforeach
+                    </x-table>
+                </div>
+
+                <div class="sm:hidden divide-y divide-line border-t border-b border-line">
+                    @foreach ($transactions as $tx)
+                        @php
+                            $txBadge = match ($tx->status) {
+                                'paid' => 'delivered',
+                                'failed', 'cancelled' => 'danger',
+                                default => 'pending',
+                            };
+                        @endphp
+                        <div class="py-3.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-semibold text-ink tabular-nums">{{ $tx->merchant_invoice }}</span>
+                                <x-badge :status="$txBadge" :label="ucfirst($tx->status)" />
+                            </div>
+                            <p class="text-xs text-muted">
+                                {{ $tx->plan?->name ?? '—' }} &middot; {{ ucfirst($tx->gateway) }} &middot; <x-money :amount="$tx->amount_bdt" />
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </div>
 
     <x-product-tour

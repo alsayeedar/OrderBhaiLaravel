@@ -144,4 +144,13 @@ return [
         'sync_title' => 'Manual shipment sync',
         'sync_body' => 'Run courier sync manually whenever you want to pull updated delivery statuses immediately.',
     ],
+
+    'admin_payments' => [
+        'kpis_title' => 'Payment metrics',
+        'kpis_body' => 'Track total collected subscription revenue alongside paid, pending, and failed checkout counts.',
+        'tabs_title' => 'Credentials & transactions',
+        'tabs_body' => 'Configure bKash and Stripe API credentials or inspect every checkout transaction attempt.',
+        'forms_title' => 'Encrypted gateway keys',
+        'forms_body' => 'Store bKash Tokenized Checkout and Stripe keys securely—existing saved keys remain unchanged when left blank.',
+    ],
 ];

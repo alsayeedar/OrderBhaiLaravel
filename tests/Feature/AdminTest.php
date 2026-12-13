@@ -150,6 +150,7 @@ test('super admin can manage plans, view subscriptions, search users, and monito
     $this->actingAs($admin)->get('/admin/tenants')->assertOk()->assertSee('admin-tenants-filters');
     $this->actingAs($admin)->get('/admin/plans')->assertOk()->assertSee('admin-plans-tabs');
     $this->actingAs($admin)->get('/admin/subscriptions')->assertOk()->assertSee('admin-subs-kpis');
+    $this->actingAs($admin)->get('/admin/payments')->assertOk()->assertSee('admin-payments-kpis');
     $this->actingAs($admin)->get('/admin/users')->assertOk()->assertSee('admin-users-kpis');
     $this->actingAs($admin)->get('/admin/system')->assertOk()->assertSee('admin-system-kpis');
 });

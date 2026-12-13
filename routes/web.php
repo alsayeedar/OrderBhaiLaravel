@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminPlanController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminSystemController;
@@ -130,6 +131,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
         Route::get('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->name('billing.checkout');
         Route::post('/billing/checkout/{plan}', [BillingController::class, 'processCheckout'])->name('billing.checkout.process');
+        Route::get('/billing/stripe/callback/{transaction:merchant_invoice}', [BillingController::class, 'stripeCallback'])->name('billing.stripe.callback');
+        Route::get('/billing/stripe/cancel/{transaction:merchant_invoice}', [BillingController::class, 'stripeCancel'])->name('billing.stripe.cancel');
+        Route::get('/billing/bkash/callback/{transaction:merchant_invoice}', [BillingController::class, 'bkashCallback'])->name('billing.bkash.callback');
     });
 });
 
@@ -150,6 +154,9 @@ Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->gro
 
     Route::get('/subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
     Route::post('/subscriptions/expire', [AdminSubscriptionController::class, 'expire'])->name('subscriptions.expire');
+
+    Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+    Route::put('/payments', [AdminPaymentController::class, 'update'])->name('payments.update');
 
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
 

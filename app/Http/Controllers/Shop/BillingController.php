@@ -259,10 +259,27 @@ class BillingController extends Controller
             ->withErrors(['payment' => __('Stripe payment was cancelled.')]);
     }
 
-    public function bkashCallback(Request $request, PaymentTransaction $transaction): RedirectResponse
+    public function bkashCallback(Request $request): RedirectResponse
     {
         $tenant = $request->user()->tenant;
-        abort_unless($transaction->gateway === 'bkash', 404);
+        $paymentId = (string) $request->query('paymentID', '');
+
+        if ($paymentId === '') {
+            return redirect()
+                ->route('billing.index')
+                ->withErrors(['payment' => __('Invalid bKash payment reference.')]);
+        }
+
+        $transaction = PaymentTransaction::query()
+            ->where('gateway', 'bkash')
+            ->where('gateway_session_id', $paymentId)
+            ->first();
+
+        if (! $transaction) {
+            return redirect()
+                ->route('billing.index')
+                ->withErrors(['payment' => __('bKash payment transaction was not found for this shop.')]);
+        }
 
         if ($transaction->status === 'paid') {
             return redirect()
@@ -271,7 +288,6 @@ class BillingController extends Controller
         }
 
         $status = strtolower((string) $request->query('status', ''));
-        $paymentId = (string) $request->query('paymentID', '');
 
         if ($status !== 'success') {
             if ($transaction->status === 'pending') {
@@ -288,12 +304,6 @@ class BillingController extends Controller
             return redirect()
                 ->route('billing.checkout', $transaction->plan_id)
                 ->withErrors(['payment' => $msg]);
-        }
-
-        if ($paymentId === '' || $transaction->gateway_session_id !== $paymentId) {
-            return redirect()
-                ->route('billing.checkout', $transaction->plan_id)
-                ->withErrors(['payment' => __('Invalid bKash payment reference.')]);
         }
 
         $setting = $this->paymentManager->settingFor('bkash');

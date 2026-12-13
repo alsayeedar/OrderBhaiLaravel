@@ -37,6 +37,7 @@ class AdminPaymentController extends Controller
             'bkash' => $bkash,
             'stripe' => $stripe,
             'mockActive' => $mock ? $mock->is_active : true,
+            'defaultBkashCallbackUrl' => rtrim((string) config('app.url'), '/').route('billing.bkash.callback', [], false),
             'transactions' => $transactions,
             'totalPaidRevenue' => $totalPaidRevenue,
             'paidCount' => $paidCount,
@@ -65,6 +66,9 @@ class AdminPaymentController extends Controller
             if (filled($validated['bkash_password'] ?? null)) {
                 $bkash->password = trim((string) $validated['bkash_password']);
             }
+            $bkash->callback_url = filled($validated['bkash_callback_url'] ?? null)
+                ? trim((string) $validated['bkash_callback_url'])
+                : null;
             $bkash->save();
 
             $stripe = PaymentSetting::query()->firstOrNew(['gateway' => 'stripe']);

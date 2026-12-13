@@ -127,6 +127,7 @@ test('super admin can configure encrypted bKash and Stripe credentials while reg
         'bkash_app_secret' => 'bkash-secret-5678',
         'bkash_username' => 'sandboxUser99',
         'bkash_password' => 'sandboxPass88',
+        'bkash_callback_url' => 'https://merchant.example.com/billing/bkash/callback',
         'stripe_active' => '1',
         'stripe_sandbox' => '1',
         'stripe_public_key' => 'pk_test_1111abcd',
@@ -139,6 +140,7 @@ test('super admin can configure encrypted bKash and Stripe credentials while reg
 
     expect($bkash->is_active)->toBeTrue()
         ->and($bkash->public_key)->toBe('bkash-key-1234')
+        ->and($bkash->callback_url)->toBe('https://merchant.example.com/billing/bkash/callback')
         ->and($stripe->is_active)->toBeTrue()
         ->and($stripe->secret_key)->toBe('sk_test_2222wxyz');
 
@@ -224,14 +226,28 @@ test('shop owner can upgrade plan via bKash checkout callback and tenant isolati
         ->and($tx->gateway_session_id)->toBe('TR0011TESTBKASH')
         ->and($tx->status)->toBe('pending');
 
-    // Foreign tenant cannot hit callback
+    Http::assertSent(function ($request) {
+        if (! str_contains($request->url(), '/tokenized/checkout/create')) {
+            return false;
+        }
+
+        $callbackUrl = (string) ($request->data()['callbackURL'] ?? '');
+
+        return str_starts_with($callbackUrl, 'https://')
+            && str_ends_with($callbackUrl, '/billing/bkash/callback');
+    });
+
+    // Foreign tenant cannot hit callback for another tenant's paymentID
     $this->actingAs($otherOwner)
-        ->get("/billing/bkash/callback/{$tx->merchant_invoice}?paymentID=TR0011TESTBKASH&status=success")
-        ->assertNotFound();
+        ->get('/billing/bkash/callback?paymentID=TR0011TESTBKASH&status=success')
+        ->assertRedirect('/billing')
+        ->assertSessionHasErrors('payment');
+
+    expect($tenant->fresh()->currentPlan()->slug)->toBe('free');
 
     // Cancelled callback rejects cleanly
     $this->actingAs($owner)
-        ->get("/billing/bkash/callback/{$tx->merchant_invoice}?paymentID=TR0011TESTBKASH&status=cancel")
+        ->get('/billing/bkash/callback?paymentID=TR0011TESTBKASH&status=cancel')
         ->assertRedirect("/billing/checkout/{$basicPlan->id}");
 
     expect($tx->fresh()->status)->toBe('cancelled')
@@ -241,7 +257,7 @@ test('shop owner can upgrade plan via bKash checkout callback and tenant isolati
     $tx->update(['status' => 'pending']);
 
     $this->actingAs($owner)
-        ->get("/billing/bkash/callback/{$tx->merchant_invoice}?paymentID=TR0011TESTBKASH&status=success")
+        ->get('/billing/bkash/callback?paymentID=TR0011TESTBKASH&status=success')
         ->assertRedirect('/billing');
 
     expect($tx->fresh()->status)->toBe('paid')
@@ -348,4 +364,50 @@ test('shop owner can upgrade plan via Stripe checkout session and callback verif
     } finally {
         ApiRequestor::setHttpClient(null);
     }
+});
+
+test('bKash checkout uses admin callback_url override when configured', function () {
+    $freePlan = Plan::query()->where('slug', 'free')->firstOrFail();
+    $basicPlan = Plan::query()->where('slug', 'basic')->firstOrFail();
+
+    PaymentSetting::query()->create([
+        'gateway' => 'bkash',
+        'is_active' => true,
+        'is_sandbox' => true,
+        'public_key' => 'app_key_test',
+        'secret_key' => 'app_secret_test',
+        'username' => 'merchant_user',
+        'password' => 'merchant_pass',
+        'callback_url' => 'https://custom.orderbhai.test/billing/bkash/callback',
+    ]);
+    PaymentSetting::query()->create(['gateway' => 'mock', 'is_active' => false]);
+
+    $tenant = Tenant::factory()->create();
+    Subscription::withoutGlobalScopes()->create([
+        'tenant_id' => $tenant->id,
+        'plan_id' => $freePlan->id,
+        'starts_on' => now('Asia/Dhaka')->toDateString(),
+        'status' => 'active',
+    ]);
+    $owner = User::factory()->forTenant($tenant, UserRole::Owner)->create();
+
+    Http::fake([
+        '*/tokenized/checkout/token/grant' => Http::response([
+            'id_token' => 'bkash-token-override',
+        ], 200),
+        '*/tokenized/checkout/create' => Http::response([
+            'paymentID' => 'TR0022CUSTOMCB',
+            'bkashURL' => 'https://sandbox.payment.bkash.com/redirect/TR0022CUSTOMCB',
+            'statusCode' => '0000',
+        ], 200),
+    ]);
+
+    $this->actingAs($owner)
+        ->post("/billing/checkout/{$basicPlan->id}", ['payment_method' => 'bkash'])
+        ->assertRedirect('https://sandbox.payment.bkash.com/redirect/TR0022CUSTOMCB');
+
+    Http::assertSent(function ($request) {
+        return str_contains($request->url(), '/tokenized/checkout/create')
+            && ($request->data()['callbackURL'] ?? null) === 'https://custom.orderbhai.test/billing/bkash/callback';
+    });
 });

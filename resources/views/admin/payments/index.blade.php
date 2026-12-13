@@ -1,6 +1,6 @@
 @php
     $initialTab = session('active_tab', request()->query('tab', 'gateways'));
-    if ($errors->hasAny(['bkash_active', 'stripe_active', 'bkash_app_key', 'bkash_app_secret', 'bkash_username', 'bkash_password', 'stripe_public_key', 'stripe_secret_key'])) {
+    if ($errors->hasAny(['bkash_active', 'stripe_active', 'bkash_app_key', 'bkash_app_secret', 'bkash_username', 'bkash_password', 'bkash_callback_url', 'stripe_public_key', 'stripe_secret_key'])) {
         $initialTab = 'gateways';
     }
     if (! in_array($initialTab, ['gateways', 'transactions'], true)) {
@@ -138,6 +138,23 @@
                             />
                             <x-field-error :messages="$errors->get('bkash_password')" />
                         </div>
+                    </div>
+
+                    <div>
+                        <x-label for="bkash_callback_url" :value="__('Callback URL (optional)')" />
+                        <x-input
+                            id="bkash_callback_url"
+                            name="bkash_callback_url"
+                            type="url"
+                            :value="old('bkash_callback_url', $bkash?->callback_url)"
+                            :placeholder="$defaultBkashCallbackUrl"
+                            :error="$errors->has('bkash_callback_url')"
+                        />
+                        <p class="mt-1 text-xs text-muted">
+                            {{ __('Register this HTTPS callback URL in your bKash portal:') }}
+                            <code class="text-ink">{{ $defaultBkashCallbackUrl }}</code>
+                        </p>
+                        <x-field-error :messages="$errors->get('bkash_callback_url')" />
                     </div>
                 </section>
 

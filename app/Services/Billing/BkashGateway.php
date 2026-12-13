@@ -58,6 +58,7 @@ class BkashGateway
         PaymentTransaction $transaction,
     ): array {
         $token = $this->grantToken($setting);
+        $callbackUrl = $this->resolveCallbackUrl($setting);
 
         $response = Http::timeout(20)
             ->withHeaders([
@@ -68,7 +69,7 @@ class BkashGateway
             ->post($this->baseUrl($setting).'/tokenized/checkout/create', [
                 'mode' => '0011',
                 'payerReference' => (string) $tenant->id,
-                'callbackURL' => route('billing.bkash.callback', ['transaction' => $transaction->merchant_invoice]),
+                'callbackURL' => $callbackUrl,
                 'amount' => number_format((float) $plan->price_bdt, 2, '.', ''),
                 'currency' => 'BDT',
                 'intent' => 'sale',
@@ -82,7 +83,7 @@ class BkashGateway
         $data = $response->json() ?? [];
         if (($data['statusCode'] ?? null) !== '0000' || empty($data['bkashURL']) || empty($data['paymentID'])) {
             $msg = (string) ($data['statusMessage'] ?? 'Unable to initialize bKash payment.');
-            throw new RuntimeException("bKash payment initialization failed: {$msg}");
+            throw new RuntimeException("bKash payment initialization failed: {$msg} (Callback URL used: {$callbackUrl})");
         }
 
         return [
@@ -90,6 +91,32 @@ class BkashGateway
             'redirect_url' => (string) $data['bkashURL'],
             'raw' => $data,
         ];
+    }
+
+    public function resolveCallbackUrl(PaymentSetting $setting): string
+    {
+        if (filled($setting->callback_url)) {
+            return trim((string) $setting->callback_url);
+        }
+
+        $routePath = route('billing.bkash.callback', [], false);
+        $currentHost = request()->getHost();
+        $isLocalHost = in_array($currentHost, ['localhost', '127.0.0.1', '::1'], true);
+
+        if (request()->isSecure() && ! $isLocalHost) {
+            return request()->getSchemeAndHttpHost().$routePath;
+        }
+
+        $appUrl = rtrim((string) config('app.url'), '/');
+        if ($appUrl !== '' && ! str_contains($appUrl, 'localhost') && ! str_contains($appUrl, '127.0.0.1')) {
+            if (str_starts_with($appUrl, 'http://')) {
+                $appUrl = 'https://'.substr($appUrl, 7);
+            }
+
+            return $appUrl.$routePath;
+        }
+
+        return route('billing.bkash.callback');
     }
 
     /**

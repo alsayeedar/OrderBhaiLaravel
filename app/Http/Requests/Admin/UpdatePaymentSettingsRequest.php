@@ -22,6 +22,7 @@ class UpdatePaymentSettingsRequest extends FormRequest
             'bkash_app_secret' => ['nullable', 'string', 'max:500'],
             'bkash_username' => ['nullable', 'string', 'max:255'],
             'bkash_password' => ['nullable', 'string', 'max:500'],
+            'bkash_callback_url' => ['nullable', 'url', 'max:255'],
 
             'stripe_active' => ['sometimes', 'boolean'],
             'stripe_sandbox' => ['sometimes', 'boolean'],

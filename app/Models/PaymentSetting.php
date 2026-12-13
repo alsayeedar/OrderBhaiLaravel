@@ -15,6 +15,7 @@ class PaymentSetting extends Model
         'username',
         'password',
         'webhook_secret',
+        'callback_url',
     ];
 
     protected $hidden = [
@@ -23,6 +24,7 @@ class PaymentSetting extends Model
         'username',
         'password',
         'webhook_secret',
+        'callback_url',
     ];
 
     protected function casts(): array

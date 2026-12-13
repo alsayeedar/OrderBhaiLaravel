@@ -133,7 +133,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::post('/billing/checkout/{plan}', [BillingController::class, 'processCheckout'])->name('billing.checkout.process');
         Route::get('/billing/stripe/callback/{transaction:merchant_invoice}', [BillingController::class, 'stripeCallback'])->name('billing.stripe.callback');
         Route::get('/billing/stripe/cancel/{transaction:merchant_invoice}', [BillingController::class, 'stripeCancel'])->name('billing.stripe.cancel');
-        Route::get('/billing/bkash/callback/{transaction:merchant_invoice}', [BillingController::class, 'bkashCallback'])->name('billing.bkash.callback');
+        Route::get('/billing/bkash/callback', [BillingController::class, 'bkashCallback'])->name('billing.bkash.callback');
     });
 });
 

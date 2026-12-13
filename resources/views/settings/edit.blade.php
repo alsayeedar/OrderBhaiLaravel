@@ -251,7 +251,8 @@
                                 type="button"
                                 variant="secondary"
                                 class="min-h-[36px] px-3 text-xs"
-                                @click="navigator.clipboard?.writeText(@js($storefrontUrl)); copied = true; setTimeout(() => copied = false, 2000)"
+                                :data-copy-url="$storefrontUrl"
+                                @click="navigator.clipboard?.writeText($el.dataset.copyUrl); copied = true; setTimeout(() => copied = false, 2000)"
                             >
                                 <span x-show="!copied">{{ __('Copy link') }}</span>
                                 <span x-show="copied" x-cloak>{{ __('Copied') }}</span>

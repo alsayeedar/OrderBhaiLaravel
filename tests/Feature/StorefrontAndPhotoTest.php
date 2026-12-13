@@ -123,6 +123,12 @@ test('free plan owners cannot enable storefront while basic and pro owners can t
     expect($basicTenant->storefront_enabled)->toBeTrue()
         ->and($basicTenant->storefront_tagline)->toBe('Fast COD across BD')
         ->and($basicTenant->storefront_delivery_inside_dhaka)->toBe('65.00');
+
+    $this->actingAs($basicOwner)
+        ->get('/settings?tab=storefront')
+        ->assertOk()
+        ->assertSee('data-copy-url="' . route('storefront.show', $basicTenant) . '"', false)
+        ->assertDontSee('@js(', false);
 });
 
 test('public storefront returns 404 when plan lacks feature, toggle is disabled, or shop is suspended', function () {

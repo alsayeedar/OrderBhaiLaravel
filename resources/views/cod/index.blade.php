@@ -27,6 +27,42 @@
             </div>
         </div>
 
+        <section class="space-y-4">
+            <div class="flex flex-wrap justify-between gap-2">
+                <h2 class="text-lg font-semibold">Outstanding by courier</h2>
+                <strong>Total outstanding · <x-money :amount="$outstanding" /></strong>
+            </div>
+            <p class="text-sm text-muted">All dates · Pending plus short payments, after courier fees. Excess payments do not offset other parcels.</p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-right whitespace-nowrap">
+                    <thead><tr class="border-b border-line">
+                        <th class="py-3 text-left">Courier</th>
+                        @foreach (['Gross COD','Fees','Received','Pending','Short','Outstanding'] as $heading)
+                            <th class="pl-4">{{ $heading }}</th>
+                        @endforeach
+                    </tr></thead>
+                    <tbody>
+                        @forelse ($byCourier as $row)
+                            <tr class="border-b border-line">
+                                <th class="text-left py-3">{{ $row->courier_name === 'redx' ? 'RedX' : ucfirst($row->courier_name) }}</th>
+                                @foreach ([$row->gross,$row->fees,$row->received,$row->pending,$row->shortfall,$row->pending + $row->shortfall] as $amount)
+                                    <td class="pl-4"><x-money :amount="$amount" /></td>
+                                @endforeach
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="py-3 text-left">No settlements yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <h3 class="font-medium">Outstanding by age since delivery</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                @foreach ($aging as $range => $amount)
+                    <div><span class="block text-muted">{{ $range }}</span><x-money :amount="$amount" /></div>
+                @endforeach
+            </div>
+        </section>
+
         <!-- Filters -->
         <form data-tour="cod-filters" method="GET" action="{{ route('cod.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
             <div>

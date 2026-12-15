@@ -20,6 +20,22 @@ abstract class MerchantCourierDriver implements CourierDriver
 
     abstract protected function status(string $trackingCode): mixed;
 
+    protected function options(array $rows, string $id, string $name): array
+    {
+        return collect($rows)->filter(fn ($row) => is_numeric($row[$id] ?? null) && filled($row[$name] ?? null))
+            ->map(fn ($row) => ['id' => (int) $row[$id], 'name' => $row[$name]])
+            ->sortBy('name')->values()->all();
+    }
+
+    protected function amount(mixed $amount): float
+    {
+        if (! is_numeric($amount) || $amount < 0) {
+            throw new RuntimeException('Price unavailable.');
+        }
+
+        return (float) $amount;
+    }
+
     protected function http(string $url): PendingRequest
     {
         return Http::baseUrl($url)->acceptJson()->asJson()->withoutRedirecting()->connectTimeout(3)->timeout(10);

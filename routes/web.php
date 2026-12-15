@@ -14,6 +14,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\StorefrontController;
 use App\Http\Controllers\Shop\BillingController;
 use App\Http\Controllers\Shop\CodController;
+use App\Http\Controllers\Shop\CourierController;
 use App\Http\Controllers\Shop\CustomerController;
 use App\Http\Controllers\Shop\OrderController;
 use App\Http\Controllers\Shop\ProductController;
@@ -96,6 +97,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     });
     Route::middleware('role:owner,manager')->group(function () {
+        Route::get('/orders/batch', [CourierController::class, 'batch'])->name('orders.batch');
+        Route::get('/orders/{order}/courier-lookup', [CourierController::class, 'lookup'])->middleware('throttle:90,1')->name('orders.lookup');
+        Route::post('/orders/{order}/refresh-tracking', [CourierController::class, 'refresh'])->middleware('throttle:15,1')->name('orders.refresh');
         Route::post('/orders/{order}/dispatch', [OrderController::class, 'dispatchCourier'])->name('orders.dispatch');
         Route::post('/orders/{order}/mark-delivered', [OrderController::class, 'markDelivered'])->name('orders.mark-delivered');
         Route::post('/orders/{order}/mark-returned', [OrderController::class, 'markReturned'])->name('orders.mark-returned');
@@ -125,6 +129,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
             ->middleware('throttle:30,1')
             ->name('settings.slug.check');
         Route::put('/settings/slug', [SettingsController::class, 'updateSlug'])->name('settings.slug.update');
+        Route::post('/settings/couriers/{provider}/test', [CourierController::class, 'connection'])->whereIn('provider', ['steadfast', 'pathao', 'redx'])->middleware('throttle:10,1')->name('settings.couriers.test');
         Route::put('/settings/couriers', [SettingsController::class, 'updateCouriers'])->name('settings.couriers.update');
         Route::put('/settings/storefront', [SettingsController::class, 'updateStorefront'])->name('settings.storefront.update');
 

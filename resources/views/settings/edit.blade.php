@@ -423,6 +423,18 @@
             </form>
         </section>
 
+        <section x-show="tab === 'couriers'" x-cloak class="mt-4 max-w-xl space-y-3">
+            <h3 class="font-medium">Test saved credentials</h3>
+            <div class="flex gap-3 flex-wrap">
+                @foreach (['steadfast' => 'Steadfast', 'pathao' => 'Pathao', 'redx' => 'RedX'] as $key => $label)
+                    <form method="POST" action="{{ route('settings.couriers.test', $key) }}">
+                        @csrf
+                        <x-button variant="secondary" type="submit">Test {{ $label }}</x-button>
+                    </form>
+                @endforeach
+            </div>
+        </section>
+
         <!-- Language tab -->
         <section x-show="tab === 'language'" x-cloak class="mt-6 max-w-xl border border-line rounded-md p-6">
             <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Language') }}</h2>

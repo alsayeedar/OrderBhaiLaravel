@@ -6,6 +6,7 @@ use App\Enums\SettlementStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\RecordCodPaymentRequest;
 use App\Models\CodSettlement;
+use App\Services\CodReport;
 use App\Services\CodSettlementService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,7 @@ class CodController extends Controller
 
     public function __construct(private readonly CodSettlementService $codService) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, CodReport $report): View
     {
         $this->authorize('viewAny', CodSettlement::class);
 
@@ -30,22 +31,6 @@ class CodController extends Controller
         if ($status !== 'all' && ! in_array($status, $validStatuses, true)) {
             $status = 'all';
         }
-
-        // Summary figures (for the whole tenant)
-        $allPending = CodSettlement::query()
-            ->where('status', SettlementStatus::Pending->value)
-            ->get(['status', 'expected_amount', 'courier_fee', 'created_at']);
-
-        $totalPending = $allPending->sum(fn ($s) => (float) $s->expected_amount - (float) $s->courier_fee);
-
-        $oldestPendingDays = $allPending->isEmpty()
-            ? null
-            : $allPending->max(fn (CodSettlement $s) => $s->pendingDays());
-
-        $totalShort = CodSettlement::query()
-            ->where('status', SettlementStatus::Short->value)
-            ->get(['expected_amount', 'courier_fee', 'received_amount'])
-            ->sum(fn ($s) => max(0, ((float) $s->expected_amount - (float) $s->courier_fee) - (float) $s->received_amount));
 
         $monthStart = now('Asia/Dhaka')->startOfMonth()->toDateString();
         $monthEnd = now('Asia/Dhaka')->endOfMonth()->toDateString();
@@ -71,10 +56,10 @@ class CodController extends Controller
             'from' => $from,
             'to' => $to,
             'statuses' => SettlementStatus::cases(),
-            'totalPending' => $totalPending,
-            'totalShort' => $totalShort,
+            ...$report->summary($request->user()->tenant),
+
             'totalSettledThisMonth' => $totalSettledThisMonth,
-            'oldestPendingDays' => $oldestPendingDays,
+
         ]);
     }
 

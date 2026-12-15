@@ -76,6 +76,11 @@ final class SteadfastCourierDriver implements CourierDriver
         };
     }
 
+    public function checkConnection(): bool
+    {
+        return is_numeric($this->client($this->setting->tenant_id)->get('get_balance')->throw()->json('current_balance'));
+    }
+
     private function client(int $tenantId): PendingRequest
     {
         if ($this->setting->tenant_id !== $tenantId || blank($this->setting->api_key) || blank($this->setting->secret_key)) {

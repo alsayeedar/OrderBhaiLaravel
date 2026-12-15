@@ -14,6 +14,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Courier\DTOs\ShipmentResult;
 use App\Services\Courier\MockCourierDriver;
+use App\Services\DashboardService;
 use App\Services\OrderService;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Support\Facades\DB;
@@ -386,3 +387,62 @@ test('disabled and rejected merchant bookings never ship the order', function (s
     Http::assertSentCount(1);
     expect($order->refresh()->status)->toBe(OrderStatus::Confirmed)->and($order->shipment)->toBeNull();
 })->with(['pathao', 'redx']);
+
+test('courier tools return destinations and quotes without booking', function (string $provider) {
+    [$tenant, $owner, , $order] = setupShopForCourier();
+    config(["orderbhai.{$provider}_enabled" => true]);
+    $this->actingAs($owner)->put('/settings/couriers', [
+        'default_courier' => $provider, $provider => merchantProfile($provider),
+    ])->assertSessionHasNoErrors();
+    Http::preventStrayRequests();
+    Http::fake([
+        '*/issue-token' => Http::response(['access_token' => 'demo']),
+        '*/pickup/stores' => Http::response(['pickup_stores' => [['id' => 55, 'area_id' => 3]]]),
+        '*/stores' => Http::response(['data' => ['data' => []]]),
+        '*/areas' => Http::response(['areas' => [['id' => 4, 'name' => 'Mirpur']]]),
+        '*/city-list' => Http::response(['data' => ['data' => [['city_id' => 1, 'city_name' => 'Dhaka']]]]),
+        '*/cities/1/zone-list' => Http::response(['data' => ['data' => [['zone_id' => 2, 'zone_name' => 'North']]]]),
+        '*/zones/2/area-list' => Http::response(['data' => ['data' => [['area_id' => 4, 'area_name' => 'Mirpur']]]]),
+        '*/merchant/price-plan' => Http::response(['data' => ['final_price' => 80]]),
+        '*/charge/charge_calculator*' => Http::response(['deliveryCharge' => 60, 'codCharge' => 25]),
+    ]);
+    $this->post("/settings/couriers/{$provider}/test")->assertSessionHas('toast', ucfirst($provider).' connection successful.');
+    $this->get('/orders/batch')->assertOk()->assertSee('Estimate delivery charge');
+    $lookup = "/orders/{$order->id}/courier-lookup?provider={$provider}&level=";
+    if ($provider === 'pathao') {
+        $this->getJson($lookup.'city')->assertJsonPath('options.0.name', 'Dhaka');
+        $this->getJson($lookup.'zone&parent=1')->assertJsonPath('options.0.id', 2);
+    }
+    $this->getJson($lookup.'area&parent=2')->assertJsonPath('options.0.name', 'Mirpur');
+    $this->getJson($lookup.'quote&area_id=4&city_id=1&zone_id=2&weight_g=750')
+        ->assertJsonPath('amount', $provider === 'pathao' ? 80 : 85);
+    expect($order->refresh()->shipment)->toBeNull();
+    $this->actingAs(User::factory()->forTenant($tenant, UserRole::Staff)->create())
+        ->getJson($lookup.'area&parent=2')->assertForbidden();
+})->with(['pathao', 'redx']);
+
+test('batch dispatch returns a tracking code and refresh syncs delivery', function () {
+    [$tenant, $owner, , $order] = setupShopForCourier();
+    $this->actingAs($owner)->get('/orders/batch')->assertOk()->assertSee($order->order_number);
+    $this->postJson("/orders/{$order->id}/dispatch", ['courier' => 'mock'])->assertOk()->assertJsonStructure(['tracking']);
+    $order->refresh()->shipment->update(['courier_response' => ['simulated' => 'delivered']]);
+    $this->post("/orders/{$order->id}/refresh-tracking")->assertSessionHasNoErrors();
+    expect($order->refresh()->status)->toBe(OrderStatus::Delivered);
+});
+
+test('COD balances include shortfalls without offsetting them against excess receipts', function () {
+    [$tenant, $owner, , $order] = setupShopForCourier();
+    $service = app(OrderService::class);
+    $delivered = $service->transition($service->dispatch($order, $owner, 'mock'), OrderStatus::Delivered, $owner);
+    $settlement = $delivered->shipment->codSettlement;
+    $settlement->forceFill([
+        'status' => 'short', 'courier_fee' => '70.50', 'received_amount' => '2200',
+        'created_at' => now('Asia/Dhaka')->subDays(15)->startOfDay()->setTimezone(config('app.timezone')),
+    ])->save();
+    $this->actingAs($owner)->get('/cod')->assertOk()->assertViewHas('outstanding', 229.50)
+        ->assertViewHas('aging', fn ($aging) => $aging['15+ days'] === 229.50);
+    $metrics = app(DashboardService::class)->metrics($tenant);
+    expect($metrics['outstandingCod'])->toBe(229.50)->and($metrics['agedCodCount'])->toBe(1);
+    $settlement->update(['status' => 'excess', 'received_amount' => '2600']);
+    expect(app(DashboardService::class)->metrics($tenant)['outstandingCod'])->toBe(0.0);
+});

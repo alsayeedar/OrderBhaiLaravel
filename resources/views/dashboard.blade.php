@@ -52,10 +52,10 @@
                 </div>
                 <div class="p-5">
                     <x-stat
-                        :label="__('Pending COD')"
-                        :helper="$metrics['agedCodCount'] > 0 ? __(':count aged > 7 days', ['count' => $metrics['agedCodCount']]) : __('All settlements on track')"
+                        :label="__('Outstanding COD')"
+                        :helper="$metrics['agedCodCount'] > 0 ? __(':count aged > 7 days', ['count' => $metrics['agedCodCount']]) : __('Pending and short payments')"
                     >
-                        <x-slot:value><x-money :amount="$metrics['pendingCod']" /></x-slot:value>
+                        <x-slot:value><x-money :amount="$metrics['outstandingCod']" /></x-slot:value>
                     </x-stat>
                 </div>
                 <div class="p-5 border-l border-line xl:border-l-0">

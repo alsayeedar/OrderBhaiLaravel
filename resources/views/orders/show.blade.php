@@ -141,7 +141,7 @@
 
                         @if ($canUseCourier)
                             <form method="POST" action="{{ route('orders.dispatch', $order) }}" class="flex flex-col gap-3 max-w-md"
-                                x-data="{ courier: @js(array_key_exists($defaultCourier, $availableDrivers) ? $defaultCourier : 'mock') }">
+                                x-data="{ selected: true, courier: @js(array_key_exists($defaultCourier, $availableDrivers) ? $defaultCourier : 'mock') }">
                                 @csrf
                                 <div class="flex-1">
                                     <x-label for="dispatch-courier" :value="__('Courier')" />
@@ -152,19 +152,7 @@
                                     </x-select>
                                 </div>
                                 @if (isset($availableDrivers['pathao']) || isset($availableDrivers['redx']))
-                                    <fieldset x-show="courier !== 'mock'" x-bind:disabled="courier === 'mock'" x-cloak class="space-y-3">
-                                        <p class="text-sm text-muted">Use the destination IDs from your courier portal. Submitting books a real parcel.</p>
-                                        @foreach (isset($availableDrivers['pathao'])
-                                            ? ['weight_g' => 'Weight in grams (500–10,000)', 'city_id' => 'Pathao city ID', 'zone_id' => 'Pathao zone ID', 'area_id' => 'Pathao area ID (optional)']
-                                            : ['weight_g' => 'Weight in grams', 'area_id' => 'RedX area ID', 'area_name' => 'RedX area name', 'declared_value' => 'Declared parcel value (BDT)'] as $field => $label)
-                                            <div>
-                                                <x-label for="dispatch-{{ $field }}" :value="$label" />
-                                                <x-input id="dispatch-{{ $field }}" name="{{ $field }}" :value="old($field)"
-                                                    :type="$field === 'area_name' ? 'text' : 'number'" :step="$field === 'declared_value' ? '0.01' : null" />
-                                                <x-field-error :messages="$errors->get($field)" />
-                                            </div>
-                                        @endforeach
-                                    </fieldset>
+                                    @include('orders.parcel')
                                 @endif
                                 <x-button type="submit" :full-mobile="true">{{ __('Send to courier') }}</x-button>
                             </form>
@@ -207,6 +195,12 @@
 
                         @if ($order->status === \App\Enums\OrderStatus::Shipped && auth()->user()->can('markDelivered', $order))
                             <div class="pt-2 flex flex-wrap items-center gap-3">
+                                @if ($order->shipment->courier_name !== 'mock')
+                                    <form method="POST" action="{{ route('orders.refresh', $order) }}">
+                                        @csrf
+                                        <x-button type="submit" variant="secondary">Refresh tracking</x-button>
+                                    </form>
+                                @endif
                                 @if ($order->shipment->courier_name === 'mock')
                                     <form method="POST" action="{{ route('orders.simulate', $order) }}">
                                         @csrf

@@ -14,6 +14,7 @@ use App\Services\OrderService;
 use App\Services\PlanLimiter;
 use App\Support\Phone;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -230,7 +231,7 @@ class OrderController extends Controller
         ]);
     }
 
-    public function dispatchCourier(Request $request, Order $order): RedirectResponse
+    public function dispatchCourier(Request $request, Order $order): RedirectResponse|JsonResponse
     {
         $this->authorize('dispatch', $order);
 
@@ -261,6 +262,10 @@ class OrderController extends Controller
             $courier,
             $parcel,
         );
+
+        if ($request->expectsJson()) {
+            return response()->json(['tracking' => $order->shipment->tracking_code]);
+        }
 
         return redirect()
             ->route('orders.show', $order)

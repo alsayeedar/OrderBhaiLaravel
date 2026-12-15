@@ -38,19 +38,12 @@ class DashboardService
             ->whereBetween('delivered_at', [$monthStart, $monthEnd])
             ->sum('total_amount');
 
-        $allPendingSettlements = CodSettlement::withoutGlobalScopes()
+        $report = app(CodReport::class)->summary($tenant);
+        $pendingSettlements = CodSettlement::withoutGlobalScopes()
             ->with('shipment.order.customer')
             ->where('tenant_id', $tenant->id)
             ->where('status', SettlementStatus::Pending->value)
-            ->orderBy('created_at')
-            ->get();
-
-        $pendingCod = (float) $allPendingSettlements
-            ->sum(fn ($s) => (float) $s->expected_amount - (float) $s->courier_fee);
-
-        $agedCodCount = $allPendingSettlements
-            ->filter(fn (CodSettlement $s) => $s->isAged())
-            ->count();
+            ->oldest()->limit(5)->get();
 
         $lowStockQuery = Product::withoutGlobalScopes()
             ->where('tenant_id', $tenant->id)
@@ -104,11 +97,13 @@ class DashboardService
         return [
             'ordersToday' => $ordersToday,
             'salesThisMonth' => $salesThisMonth,
-            'pendingCod' => $pendingCod,
-            'agedCodCount' => $agedCodCount,
+            'pendingCod' => $report['totalPending'],
+            'outstandingCod' => $report['outstanding'],
+            'shortCod' => $report['totalShort'],
+            'agedCodCount' => $report['agedCount'],
             'lowStockCount' => $lowStockCount,
             'lowStockProducts' => $lowStockProducts,
-            'pendingSettlements' => $allPendingSettlements->take(5),
+            'pendingSettlements' => $pendingSettlements,
             'deliverySuccessRate' => $deliverySuccessRate,
             'returnRate' => $returnRate,
             'delivered30' => $delivered30,

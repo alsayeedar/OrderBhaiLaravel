@@ -8,7 +8,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use RuntimeException;
 
-final class PathaoCourierDriver extends MerchantCourierDriver
+final class PathaoCourierDriver extends MerchantCourierDriver implements DestinationCourier
 {
     public function name(): string
     {
@@ -42,6 +42,37 @@ final class PathaoCourierDriver extends MerchantCourierDriver
                 Cache::forget($key);
             }
         });
+    }
+
+    public function checkConnection(): bool
+    {
+        return is_array($this->client()->get('stores')->throw()->json('data'));
+    }
+
+    public function destinations(string $level, ?int $parent): array
+    {
+        $endpoint = match ($level) {
+            'city' => 'countries/1/city-list',
+            'zone' => "cities/{$parent}/zone-list",
+            'area' => "zones/{$parent}/area-list",
+        };
+        $data = $this->client()->get($endpoint)->throw()->json('data');
+
+        return $this->options($data['data'] ?? $data, $level.'_id', $level.'_name');
+    }
+
+    public function quote(array $parcel, string $cod): float
+    {
+        $price = $this->client()->post('merchant/price-plan', [
+            'store_id' => (int) $this->setting->profile['store_id'],
+            'recipient_city' => (int) $parcel['city_id'],
+            'recipient_zone' => (int) $parcel['zone_id'],
+            'item_type' => 2,
+            'delivery_type' => 48,
+            'item_weight' => $parcel['weight_g'] / 1000,
+        ])->throw()->json('data');
+
+        return $this->amount($price['final_price'] ?? null);
     }
 
     protected function book(Order $order, string $invoice): mixed

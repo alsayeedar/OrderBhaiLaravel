@@ -5,14 +5,14 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mt-6 max-w-lg space-y-6">
+    <div class="mt-6 max-w-xl space-y-6">
         @if ($customer->isHighRisk())
             <x-notice variant="important" :title="__('This customer has returned :count orders.', ['count' => $customer->returned_count])">
                 {{ __('Confirm payment before shipping.') }}
             </x-notice>
         @endif
 
-        <form method="POST" action="{{ route('customers.update', $customer) }}" class="space-y-4">
+        <form method="POST" action="{{ route('customers.update', $customer) }}" class="app-card space-y-4">
             @csrf
             @method('PUT')
 

@@ -65,7 +65,7 @@
                 @endif
             </x-empty-state>
         @else
-            <div data-tour="products-list" class="space-y-6">
+            <div data-tour="products-list" class="app-card space-y-5">
             <!-- Desktop table -->
             <div class="hidden sm:block">
                 <x-table :headers="[
@@ -77,18 +77,18 @@
                     __('Actions'),
                 ]">
                     @foreach ($products as $product)
-                        <tr class="h-[52px] hover:bg-surface">
-                            <td class="py-3 px-2 font-medium text-ink">
+                        <tr class="h-[52px] hover:bg-mist/40">
+                            <td class="py-3 px-2 font-medium text-wizard">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-md border border-line bg-surface overflow-hidden flex items-center justify-center shrink-0">
+                                    <div class="w-10 h-10 rounded-[10px] border border-wizard/25 bg-mist overflow-hidden flex items-center justify-center shrink-0">
                                         @if ($product->photoUrl())
                                             <img src="{{ $product->photoUrl() }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
                                         @else
-                                            <span class="text-xs font-medium text-muted">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($product->name, 0, 2)) }}</span>
+                                            <span class="font-mono text-xs font-medium text-wizard/60">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($product->name, 0, 2)) }}</span>
                                         @endif
                                     </div>
                                     <div class="min-w-0">
-                                        <span class="font-medium text-ink">{{ $product->name }}</span>
+                                        <span class="font-medium text-wizard">{{ $product->name }}</span>
                                         @if ($product->stock_qty <= 0)
                                             <x-badge status="danger" :label="__('Out of stock')" class="ml-2" />
                                         @elseif ($product->isLowStock())
@@ -97,13 +97,11 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-3 px-2 text-muted">{{ $product->sku }}</td>
+                            <td class="py-3 px-2 font-mono text-xs text-wizard/65">{{ $product->sku }}</td>
                             <td class="py-3 px-2 text-right"><x-money :amount="$product->price" /></td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $product->stock_qty }}</td>
                             <td class="py-3 px-2">
-                                <span class="text-sm {{ $product->is_active ? 'text-ink font-medium' : 'text-muted' }}">
-                                    {{ $product->is_active ? __('Active') : __('Inactive') }}
-                                </span>
+                                <x-badge :status="$product->is_active ? 'delivered' : 'cancelled'" :label="$product->is_active ? __('Active') : __('Inactive')" />
                             </td>
                             <td class="py-3 px-2">
                                 <div class="flex flex-wrap items-center gap-3">

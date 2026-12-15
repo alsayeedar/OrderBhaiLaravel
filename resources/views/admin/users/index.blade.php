@@ -2,14 +2,14 @@
     <x-page-header :title="__('Platform users')" :subtitle="__('Read-only directory of shop owners and staff across all workspaces')" />
 
     <div class="mt-6 space-y-6">
-        <div data-tour="admin-users-kpis" class="grid grid-cols-1 sm:grid-cols-3 border border-line rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
-            <div class="p-5">
-                <x-stat :label="__('Total shop users')" :value="$totalUsers" />
+        <div data-tour="admin-users-kpis" class="grid gap-5 sm:grid-cols-3">
+            <div class="app-card-dark">
+                <x-stat :dark="true" :label="__('Total shop users')" :value="$totalUsers" />
             </div>
-            <div class="p-5">
+            <div class="app-card">
                 <x-stat :label="__('Shop owners')" :value="$ownersCount" />
             </div>
-            <div class="p-5">
+            <div class="app-card">
                 <x-stat :label="__('Managers, staff & packers')" :value="$teamStaffCount" />
             </div>
         </div>
@@ -41,16 +41,17 @@
         @if ($users->isEmpty())
             <x-empty-state :message="__('No users match this filter.')" />
         @else
+            <div class="app-card space-y-5">
             <div class="hidden sm:block">
                 <x-table :headers="[__('User'), __('Email'), __('Role'), __('Shop'), __('Shop status'), __('Joined')]">
                     @foreach ($users as $user)
-                        <tr class="h-[52px] hover:bg-surface">
-                            <td class="py-3 px-2 font-medium text-ink">{{ $user->name }}</td>
-                            <td class="py-3 px-2 text-muted">{{ $user->email }}</td>
+                        <tr class="h-[52px] hover:bg-mist/40">
+                            <td class="py-3 px-2 font-medium text-wizard">{{ $user->name }}</td>
+                            <td class="py-3 px-2 text-wizard/70">{{ $user->email }}</td>
                             <td class="py-3 px-2">{{ $user->role?->label() ?? '—' }}</td>
                             <td class="py-3 px-2">
                                 @if ($user->tenant)
-                                    <a href="{{ route('admin.tenants.show', $user->tenant) }}" class="underline underline-offset-[3px]">
+                                    <a href="{{ route('admin.tenants.show', $user->tenant) }}" class="underline underline-offset-4">
                                         {{ $user->tenant->shop_name }}
                                     </a>
                                 @else
@@ -59,25 +60,25 @@
                             </td>
                             <td class="py-3 px-2">
                                 @if ($user->tenant)
-                                    <x-badge :status="$user->tenant->status === 'active' ? 'confirmed' : 'returned'" :label="ucfirst($user->tenant->status)" />
+                                    <x-badge :status="$user->tenant->status === 'active' ? 'delivered' : 'suspended'" :label="ucfirst($user->tenant->status)" />
                                 @endif
                             </td>
-                            <td class="py-3 px-2 text-muted whitespace-nowrap">{{ $user->created_at->format('d M Y') }}</td>
+                            <td class="py-3 px-2 font-mono text-xs text-wizard/65 whitespace-nowrap">{{ $user->created_at->format('d M Y') }}</td>
                         </tr>
                     @endforeach
                 </x-table>
             </div>
 
-            <div class="sm:hidden divide-y divide-line border-t border-b border-line">
+            <div class="sm:hidden divide-y divide-wizard/10">
                 @foreach ($users as $user)
                     <div class="py-4 space-y-1">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-ink">{{ $user->name }}</span>
-                            <span class="text-xs text-muted">{{ $user->role?->label() }}</span>
+                            <span class="font-semibold text-wizard">{{ $user->name }}</span>
+                            <span class="font-mono text-xs text-wizard/65">{{ $user->role?->label() }}</span>
                         </div>
-                        <p class="text-xs text-muted">{{ $user->email }}</p>
+                        <p class="text-xs text-wizard/65">{{ $user->email }}</p>
                         @if ($user->tenant)
-                            <p class="text-xs text-ink">{{ $user->tenant->shop_name }} ({{ ucfirst($user->tenant->status) }})</p>
+                            <p class="text-xs text-wizard">{{ $user->tenant->shop_name }} ({{ ucfirst($user->tenant->status) }})</p>
                         @endif
                     </div>
                 @endforeach
@@ -85,6 +86,7 @@
 
             <div>
                 {{ $users->links() }}
+            </div>
             </div>
         @endif
     </div>

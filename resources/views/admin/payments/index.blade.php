@@ -12,31 +12,31 @@
     <x-page-header :title="__('Payment gateways')" :subtitle="__('Configure bKash and Stripe credentials for subscription upgrades and review platform payment attempts')" />
 
     <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
-        <div data-tour="admin-payments-kpis" class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
-            <div class="p-5">
-                <x-stat :label="__('Collected revenue')">
+        <div data-tour="admin-payments-kpis" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="app-card-dark">
+                <x-stat :dark="true" :label="__('Collected revenue')">
                     <x-slot:value><x-money :amount="$totalPaidRevenue" /></x-slot:value>
                 </x-stat>
             </div>
-            <div class="p-5 border-l border-line xl:border-l-0">
+            <div class="app-card">
                 <x-stat :label="__('Paid checkouts')" :value="$paidCount" />
             </div>
-            <div class="p-5">
+            <div class="app-card">
                 <x-stat :label="__('Pending checkouts')" :value="$pendingCount" />
             </div>
-            <div class="p-5 border-l border-line xl:border-l-0">
+            <div class="app-card">
                 <x-stat :label="__('Failed / cancelled')" :value="$failedCount" />
             </div>
         </div>
 
-        <div data-tour="admin-payments-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Payments sections') }}">
+        <div data-tour="admin-payments-tabs" class="app-tab-bar" role="tablist" aria-label="{{ __('Payments sections') }}">
             <button
                 type="button"
                 role="tab"
                 :aria-selected="(tab === 'gateways').toString()"
                 @click="tab = 'gateways'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'gateways' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'gateways' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Gateway credentials') }}
             </button>
@@ -45,8 +45,8 @@
                 role="tab"
                 :aria-selected="(tab === 'transactions').toString()"
                 @click="tab = 'transactions'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'transactions' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'transactions' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Transactions') }} ({{ $transactions->total() }})
             </button>
@@ -59,11 +59,11 @@
 
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
                 <!-- bKash card -->
-                <section class="border border-line rounded-md p-6 space-y-4">
-                    <div class="flex items-center justify-between gap-2 border-b border-line pb-3">
+                <section class="app-card space-y-4">
+                    <div class="flex items-center justify-between gap-2 border-b border-wizard/15 pb-3">
                         <div>
-                            <h2 class="text-lg font-semibold text-ink">{{ __('bKash Tokenized Checkout') }}</h2>
-                            <p class="text-xs text-muted">{{ __('Accept mobile wallet payments in BDT from Bangladeshi shop owners.') }}</p>
+                            <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('bKash') }}</span> {{ __('Tokenized Checkout') }}</h2>
+                            <p class="text-xs text-wizard/70 mt-1">{{ __('Accept mobile wallet payments in BDT from Bangladeshi shop owners.') }}</p>
                         </div>
                         <x-badge
                             :status="$bkash?->is_active && $bkash->isConfigured() ? 'delivered' : 'cancelled'"
@@ -159,11 +159,11 @@
                 </section>
 
                 <!-- Stripe card -->
-                <section class="border border-line rounded-md p-6 space-y-4">
-                    <div class="flex items-center justify-between gap-2 border-b border-line pb-3">
+                <section class="app-card space-y-4">
+                    <div class="flex items-center justify-between gap-2 border-b border-wizard/15 pb-3">
                         <div>
-                            <h2 class="text-lg font-semibold text-ink">{{ __('Stripe Checkout') }}</h2>
-                            <p class="text-xs text-muted">{{ __('Accept Visa, Mastercard, and digital wallets via Stripe Checkout Sessions.') }}</p>
+                            <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Stripe') }}</span> {{ __('Checkout') }}</h2>
+                            <p class="text-xs text-wizard/70 mt-1">{{ __('Accept Visa, Mastercard, and digital wallets via Stripe Checkout Sessions.') }}</p>
                         </div>
                         <x-badge
                             :status="$stripe?->is_active && $stripe->isConfigured() ? 'delivered' : 'cancelled'"
@@ -229,15 +229,15 @@
             </div>
 
             <!-- Mock Sandbox option -->
-            <section class="border border-line rounded-md p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <section class="app-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-base font-semibold text-ink">{{ __('Mock Sandbox Checkout') }}</h2>
-                    <p class="text-xs text-muted">{{ __('Allow instant simulated plan upgrades during testing and demos. Disable when accepting real payments only.') }}</p>
+                    <h2 class="text-base font-semibold text-wizard">{{ __('Mock Sandbox Checkout') }}</h2>
+                    <p class="text-xs text-wizard/70">{{ __('Allow instant simulated plan upgrades during testing and demos. Disable when accepting real payments only.') }}</p>
                 </div>
 
                 <label for="mock_active" class="inline-flex items-center gap-2 cursor-pointer shrink-0">
                     <input id="mock_active" name="mock_active" type="checkbox" value="1" class="ob-checkbox" @checked(old('mock_active', $mockActive))>
-                    <span class="text-sm font-medium text-ink">{{ __('Allow Sandbox option') }}</span>
+                    <span class="text-sm font-medium text-wizard">{{ __('Allow Sandbox option') }}</span>
                 </label>
             </section>
 
@@ -247,7 +247,7 @@
         </form>
 
         <!-- Transactions ledger -->
-        <div x-show="tab === 'transactions'" x-cloak class="space-y-6">
+        <div x-show="tab === 'transactions'" x-cloak class="app-card space-y-5">
             @if ($transactions->isEmpty())
                 <x-empty-state :message="__('No plan payment transactions recorded yet.')" />
             @else

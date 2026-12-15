@@ -12,14 +12,14 @@
     <x-page-header :title="__('Subscription plans')" :subtitle="__('Manage pricing, monthly order limits, user seats, and feature gates.')" />
 
     <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
-        <div data-tour="admin-plans-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Plans sections') }}">
+        <div data-tour="admin-plans-tabs" class="app-tab-bar" role="tablist" aria-label="{{ __('Plans sections') }}">
             <button
                 type="button"
                 role="tab"
                 :aria-selected="(tab === 'plans').toString()"
                 @click="tab = 'plans'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'plans' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'plans' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('All plans') }} ({{ $plans->count() }})
             </button>
@@ -28,15 +28,15 @@
                 role="tab"
                 :aria-selected="(tab === 'create').toString()"
                 @click="tab = 'create'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'create' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'create' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Create plan') }}
             </button>
         </div>
 
         <!-- Plans list -->
-        <div data-tour="admin-plans-list" x-show="tab === 'plans'">
+        <div data-tour="admin-plans-list" x-show="tab === 'plans'" class="app-card">
             <div class="hidden sm:block">
                 <x-table :headers="[
                     __('Plan'),
@@ -50,16 +50,16 @@
                     __('Actions'),
                 ]">
                     @foreach ($plans as $plan)
-                        <tr class="h-[52px] hover:bg-surface">
-                            <td class="py-3 px-2 font-medium text-ink">
+                        <tr class="h-[52px] hover:bg-mist/40">
+                            <td class="py-3 px-2 font-medium text-wizard">
                                 {{ $plan->name }}
-                                <span class="block text-xs text-muted">{{ $plan->slug }}</span>
+                                <span class="block font-mono text-xs text-wizard/60">{{ $plan->slug }}</span>
                             </td>
                             <td class="py-3 px-2 text-right font-medium"><x-money :amount="$plan->price_bdt" /></td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $plan->order_limit ?? __('Unlimited') }}</td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $plan->product_limit ?? __('Unlimited') }}</td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $plan->user_limit }}</td>
-                            <td class="py-3 px-2 text-xs text-muted">
+                            <td class="py-3 px-2 text-xs text-wizard/70">
                                 {{ $plan->hasFeature('courier') ? __('Courier') : __('No courier') }}
                                 &middot;
                                 {{ $plan->hasFeature('reports') ? __('Reports') : __('No reports') }}
@@ -68,7 +68,7 @@
                             </td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $plan->active_shops_count }}</td>
                             <td class="py-3 px-2">
-                                <x-badge :status="$plan->is_active ? 'confirmed' : 'cancelled'" :label="$plan->is_active ? __('Active') : __('Inactive')" />
+                                <x-badge :status="$plan->is_active ? 'delivered' : 'cancelled'" :label="$plan->is_active ? __('Active') : __('Inactive')" />
                             </td>
                             <td class="py-3 px-2">
                                 <div class="flex items-center gap-3">
@@ -113,8 +113,8 @@
         </div>
 
         <!-- Create plan tab -->
-        <section x-show="tab === 'create'" x-cloak class="max-w-xl border border-line rounded-md p-6">
-            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Create plan') }}</h2>
+        <section x-show="tab === 'create'" x-cloak class="max-w-xl app-card">
+            <h2 class="text-lg font-medium text-wizard mb-4"><span class="wz-hl">{{ __('Create plan') }}</span></h2>
 
             <form method="POST" action="{{ route('admin.plans.store') }}" class="space-y-4">
                 @csrf

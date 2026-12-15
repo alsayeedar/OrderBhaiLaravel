@@ -20,12 +20,12 @@
     <x-label for="photo" :value="__('Product photo (optional)')" />
 
     <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-        <div class="w-20 h-20 rounded-md border border-line bg-surface flex items-center justify-center overflow-hidden shrink-0">
+        <div class="w-20 h-20 rounded-[14px] border-[1.5px] border-wizard/30 bg-mist flex items-center justify-center overflow-hidden shrink-0">
             <template x-if="previewUrl && !removed">
                 <img :src="previewUrl" alt="{{ __('Product photo preview') }}" class="w-full h-full object-cover">
             </template>
             <template x-if="!previewUrl || removed">
-                <span class="text-xs text-muted px-2 text-center">{{ __('No photo') }}</span>
+                <span class="font-mono text-xs text-wizard/60 px-2 text-center">{{ __('No photo') }}</span>
             </template>
         </div>
 
@@ -36,7 +36,7 @@
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 @change="onFileChange($event)"
-                class="block w-full text-sm text-ink file:mr-3 file:py-2 file:px-3 file:rounded-md file:border file:border-ink file:text-xs file:font-medium file:bg-paper file:text-ink hover:file:bg-ink hover:file:text-paper cursor-pointer"
+                class="block w-full text-sm text-wizard file:mr-3 file:py-2 file:px-3.5 file:rounded-[10px] file:border-[1.5px] file:border-wizard file:font-mono file:text-xs file:bg-white file:text-wizard hover:file:bg-lime cursor-pointer"
             >
             <p class="text-xs text-muted">{{ __('JPG, PNG, or WEBP up to 2 MB. Shown in orders and your public storefront.') }}</p>
 

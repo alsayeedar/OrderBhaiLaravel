@@ -19,18 +19,18 @@
             <p class="font-semibold text-ink">{{ $availableDrivers[$defaultCourier] ?? __('Mock Courier (Demo)') }}</p>
 
             @foreach ($orders as $order)
-                <form class="border border-line p-4 rounded-md space-y-3" method="POST" action="{{ route('orders.dispatch', $order) }}"
+                <form class="app-card space-y-3" method="POST" action="{{ route('orders.dispatch', $order) }}"
                     x-data="{ selected: false, result: '', done: false }" @submit.prevent
                     @book="result = $event.detail.message; done = $event.detail.ok; if (done) { selected = false; count-- }">
                     @csrf
                     <input type="hidden" name="courier" value="{{ $defaultCourier }}">
                     <label class="flex gap-3 items-center cursor-pointer">
                         <input type="checkbox" class="ob-checkbox" x-model="selected" :disabled="busy || done" @change="count += $event.target.checked ? 1 : -1">
-                        <span class="font-medium text-ink">
+                        <span class="font-medium text-wizard">
                             {{ $order->order_number }} · {{ $order->customer?->name }} · <x-money :amount="$order->cod_amount" />
                         </span>
                     </label>
-                    <p class="text-sm text-muted">{{ $order->customer?->address }}</p>
+                    <p class="text-sm text-wizard/70">{{ $order->customer?->address }}</p>
                     @if (in_array($defaultCourier, ['pathao', 'redx'], true))
                         <div x-show="selected" x-cloak>
                             @include('orders.parcel', ['batch' => true])

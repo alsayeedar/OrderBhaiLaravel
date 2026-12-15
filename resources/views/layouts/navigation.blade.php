@@ -35,24 +35,38 @@
     }
 
     $usedOrders = ($tenant && ! $user?->is_super_admin) ? $limiter->ordersUsedThisMonth($tenant) : 0;
+    $orderLimit = ($tenant && ! $user?->is_super_admin) ? $limiter->orderLimit($tenant) : null;
+    $planPct = ($orderLimit && $orderLimit > 0) ? min(100, (int) round(($usedOrders / $orderLimit) * 100)) : 34;
     $planLine = $plan
         ? ($plan->order_limit !== null
-            ? __(':plan plan, :used of :limit orders this month', ['plan' => $plan->name, 'used' => $usedOrders, 'limit' => $plan->order_limit])
-            : __(':plan plan, :used orders this month', ['plan' => $plan->name, 'used' => $usedOrders]))
+            ? __(':used of :limit orders this month', ['used' => $usedOrders, 'limit' => $plan->order_limit])
+            : __(':used orders this month', ['used' => $usedOrders]))
         : __('Free plan');
+    $homeRoute = $user?->is_super_admin ? route('admin.dashboard') : route('dashboard');
 @endphp
 
 <!-- Mobile top bar -->
-<header class="lg:hidden sticky top-0 z-30 bg-paper border-b border-line px-4 h-14 flex items-center justify-between">
-    <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="flex items-center shrink-0" aria-label="{{ config('app.name', 'OrderBhai') }}">
-        <img
-            src="{{ asset('images/orderbhai.gif') }}"
-            alt="{{ config('app.name', 'OrderBhai') }}"
-            class="h-10 sm:h-11 w-auto -ml-2 block"
+<header class="lg:hidden sticky top-0 z-30 bg-white border-b border-wizard/15 px-5 py-3.5 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+        <button
+            type="button"
+            @click="mobileMenuOpen = !mobileMenuOpen"
+            class="wz-btn-line px-3 py-1.5 text-xs"
+            :aria-expanded="mobileMenuOpen.toString()"
+            aria-label="{{ __('Toggle navigation menu') }}"
         >
-    </a>
+            <span x-show="!mobileMenuOpen">{{ __('Menu') }}</span>
+            <span x-show="mobileMenuOpen" x-cloak>{{ __('Close') }}</span>
+        </button>
 
-    <div class="flex items-center gap-2">
+        <a href="{{ $homeRoute }}" class="flex items-center gap-2 text-lg font-semibold text-wizard truncate">
+            <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true" class="shrink-0">
+                <path d="M11 0c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C6 10 10 6 11 0z" fill="#1b1b1b" />
+            </svg>{{ config('app.name', 'OrderBhai') }}
+        </a>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
         <button
             type="button"
             x-data="{ hasTour: false }"
@@ -60,106 +74,127 @@
             x-show="hasTour"
             x-cloak
             @click="mobileMenuOpen = false; $dispatch('start-product-tour')"
-            class="btn-secondary min-h-[38px] px-2.5 text-xs"
+            class="wz-btn-line px-2.5 py-1.5 text-xs"
         >
             {{ __('tour.button') }}
         </button>
 
-        <button
-            type="button"
-            @click="mobileMenuOpen = !mobileMenuOpen"
-            class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 border border-ink rounded-md text-sm font-medium text-ink bg-paper"
-            :aria-expanded="mobileMenuOpen.toString()"
-            aria-label="{{ __('Toggle navigation menu') }}"
-        >
-            <span x-show="!mobileMenuOpen">{{ __('Menu') }}</span>
-            <span x-show="mobileMenuOpen" x-cloak>{{ __('Close') }}</span>
-        </button>
+        @if ($user && ! $user->is_super_admin && $user->hasRole('owner', 'manager', 'staff'))
+            <a href="{{ route('orders.create') }}" class="btn-primary min-h-[36px] px-3 py-1.5 text-xs">+ {{ __('New') }}</a>
+        @endif
     </div>
 </header>
 
-<!-- Mobile full-width white panel -->
+<!-- Mobile full-width drawer -->
 <div
     x-show="mobileMenuOpen"
     x-cloak
-    class="lg:hidden fixed inset-x-0 top-14 bottom-0 z-20 bg-paper border-t border-line flex flex-col justify-between p-4 overflow-y-auto"
+    class="lg:hidden fixed inset-x-0 top-[62px] bottom-0 z-30 bg-white border-t border-wizard/15 flex flex-col justify-between p-5 overflow-y-auto"
 >
     <nav class="space-y-1" aria-label="{{ __('Main navigation') }}">
-        @foreach ($navItems as $item)
+        @foreach ($navItems as $idx => $item)
             <a
                 href="{{ route($item['route']) }}"
-                class="flex items-center h-11 px-3 rounded-md text-base transition-colors duration-120 {{ $item['active'] ? 'bg-ink text-paper font-medium' : 'text-ink hover:bg-surface' }}"
+                @if ($item['active']) aria-current="page" @endif
+                class="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-base font-medium transition {{ $item['active'] ? 'bg-wizard text-white' : 'text-wizard hover:bg-mist' }}"
             >
-                {{ $item['label'] }}
+                <span class="font-mono text-xs {{ $item['active'] ? 'text-lime' : 'text-wizard/50' }}">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                <span>{{ $item['label'] }}</span>
             </a>
         @endforeach
     </nav>
 
-    <div class="pt-4 border-t border-line space-y-3">
+    <div class="pt-5 mt-6 space-y-4">
         @if ($user && ! $user->is_super_admin)
-            <p class="text-xs text-muted">{{ $planLine }}</p>
-        @endif
-        @if ($user)
-            <div class="text-sm font-medium text-ink">
-                {{ $user->name }}
-                @if ($user->role)
-                    <span class="text-xs font-normal text-muted">({{ $user->role->label() }})</span>
-                @endif
+            <div class="rounded-[18px] border-[1.5px] border-b-[5px] border-wizard p-4">
+                <p class="text-sm font-semibold"><span class="wz-hl">{{ __(':plan plan', ['plan' => $plan?->name ?? 'Free']) }}</span></p>
+                <p class="mt-3 font-mono text-xs">{{ $planLine }}</p>
+                <div class="mt-2 h-2 rounded-full bg-mist overflow-hidden">
+                    <div class="h-2 rounded-full bg-wizard" style="width: {{ $planPct }}%"></div>
+                </div>
+                <p class="mt-2 font-mono text-xs text-wizard/60">
+                    {{ $orderLimit !== null ? __(':count limit / month', ['count' => $orderLimit]) : __('Unlimited orders') }}
+                </p>
             </div>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('profile.edit') }}" class="btn-tertiary min-h-[44px]">{{ __('Profile') }}</a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn-tertiary min-h-[44px]">{{ __('Log out') }}</button>
-                </form>
+        @endif
+
+        @if ($user)
+            <div class="flex items-center justify-between gap-3 border-t border-wizard/15 pt-4">
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-wizard">{{ $user->name }}</p>
+                    <p class="truncate font-mono text-xs text-wizard/60">
+                        {{ $user->is_super_admin ? __('Super admin') : (($user->role?->label() ?? '') . ($tenant ? ' · '.$tenant->shop_name : '')) }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="{{ route('profile.edit') }}" class="font-mono text-xs underline underline-offset-4">{{ __('Profile') }}</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="font-mono text-xs underline underline-offset-4 cursor-pointer">{{ __('Log out') }}</button>
+                    </form>
+                </div>
             </div>
         @endif
     </div>
 </div>
 
-<!-- Desktop fixed left sidebar (272px) -->
-<aside class="hidden lg:flex lg:flex-col lg:justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:w-[272px] bg-paper border-r border-line">
-    <div class="flex flex-col flex-1 min-h-0">
-        <div class="h-14 px-4 flex items-center border-b border-line shrink-0">
-            <a href="{{ $user?->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="flex items-center shrink-0" aria-label="{{ config('app.name', 'OrderBhai') }}">
-                <img
-                    src="{{ asset('images/orderbhai.gif') }}"
-                    alt="{{ config('app.name', 'OrderBhai') }}"
-                    class="h-11 w-auto block"
-                >
+<!-- Desktop sticky sidebar (260px) -->
+<aside class="hidden border-r border-wizard/15 bg-white p-5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col" aria-label="{{ __('Sidebar') }}">
+    <a href="{{ $homeRoute }}" class="flex items-center gap-2 px-1 pb-6 pt-1 text-lg font-semibold text-wizard shrink-0">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path d="M11 0c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C6 10 10 6 11 0z" fill="#1b1b1b" />
+        </svg>{{ config('app.name', 'OrderBhai') }}
+    </a>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto pr-1" aria-label="{{ __('Main navigation') }}">
+        @foreach ($navItems as $idx => $item)
+            <a
+                href="{{ route($item['route']) }}"
+                @if ($item['active']) aria-current="page" @endif
+                class="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[0.95rem] font-medium transition {{ $item['active'] ? 'bg-wizard text-white' : 'text-wizard hover:bg-mist' }}"
+            >
+                <span class="font-mono text-xs {{ $item['active'] ? 'text-lime' : 'text-wizard/50' }}">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                <span>{{ $item['label'] }}</span>
             </a>
-        </div>
+        @endforeach
+    </nav>
 
-        <nav class="p-4 space-y-1 overflow-y-auto" aria-label="{{ __('Main navigation') }}">
-            @foreach ($navItems as $item)
-                <a
-                    href="{{ route($item['route']) }}"
-                    class="flex items-center h-10 px-3 rounded-md text-base transition-colors duration-120 {{ $item['active'] ? 'bg-ink text-paper font-medium' : 'text-ink hover:bg-surface' }}"
-                >
-                    {{ $item['label'] }}
-                </a>
-            @endforeach
-        </nav>
-    </div>
-
-    <div class="p-4 shrink-0">
-        <div class="pt-4 border-t border-line px-3 space-y-2">
-            @if ($user && ! $user->is_super_admin)
-                <p class="text-xs text-muted">{{ $planLine }}</p>
-            @endif
-            @if ($user)
-                <p class="text-sm font-medium text-ink truncate">{{ $user->name }}</p>
-                @if ($user->role)
-                    <p class="text-xs text-muted">{{ $user->role->label() }}</p>
+    @if ($user && ! $user->is_super_admin)
+        <div class="mt-5 rounded-[18px] border-[1.5px] border-b-[5px] border-wizard p-4 shrink-0">
+            <p class="text-sm font-semibold"><span class="wz-hl">{{ __(':plan plan', ['plan' => $plan?->name ?? 'Free']) }}</span></p>
+            <p class="mt-3 font-mono text-xs">{{ $planLine }}</p>
+            <div class="mt-2 h-2 rounded-full bg-mist overflow-hidden">
+                <div class="h-2 rounded-full bg-wizard" style="width: {{ $planPct }}%"></div>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-2 font-mono text-xs text-wizard/65">
+                <span>{{ $orderLimit !== null ? __(':count / month', ['count' => $orderLimit]) : __('Unlimited orders') }}</span>
+                @if ($user->isOwner())
+                    <a href="{{ route('billing.index') }}" class="underline underline-offset-4 text-wizard hover:font-bold">{{ __('Plans') }}</a>
                 @endif
-                <div class="flex items-center gap-4">
-                    <a href="{{ route('profile.edit') }}" class="btn-tertiary">{{ __('Profile') }}</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn-tertiary">{{ __('Log out') }}</button>
-                    </form>
-                </div>
-            @endif
+            </div>
         </div>
-    </div>
+    @elseif ($user?->is_super_admin)
+        <div class="mt-5 rounded-[18px] border-[1.5px] border-b-[5px] border-wizard p-4 shrink-0">
+            <p class="text-sm font-semibold"><span class="wz-hl">{{ __('Platform Admin') }}</span></p>
+            <p class="mt-2.5 font-mono text-xs text-wizard/75">{{ __('SaaS tenants, plans, payments & system health.') }}</p>
+        </div>
+    @endif
+
+    @if ($user)
+        <div class="mt-5 flex items-center justify-between gap-3 border-t border-wizard/15 pt-4 shrink-0">
+            <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-wizard">{{ $user->name }}</p>
+                <p class="truncate font-mono text-xs text-wizard/60">
+                    {{ $user->is_super_admin ? __('Super admin') : ($user->role?->label() ?? '') }}
+                </p>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+                <a href="{{ route('profile.edit') }}" class="font-mono text-xs underline underline-offset-4 hover:font-bold">{{ __('Profile') }}</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="font-mono text-xs underline underline-offset-4 hover:font-bold cursor-pointer">{{ __('Log out') }}</button>
+                </form>
+            </div>
+        </div>
+    @endif
 </aside>

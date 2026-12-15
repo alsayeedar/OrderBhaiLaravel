@@ -19,14 +19,14 @@
     <x-page-header :title="__('Settings')" :subtitle="__('Shop profile, public storefront, courier credentials, and interface language.')" />
 
     <div class="mt-6" x-data="{ tab: @js($initialTab), copied: false }">
-        <div data-tour="settings-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Settings sections') }}">
+        <div data-tour="settings-tabs" class="app-tab-bar" role="tablist" aria-label="{{ __('Settings sections') }}">
             <button
                 type="button"
                 role="tab"
                 :aria-selected="(tab === 'profile').toString()"
                 @click="tab = 'profile'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'profile' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'profile' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Shop profile') }}
             </button>
@@ -35,8 +35,8 @@
                 role="tab"
                 :aria-selected="(tab === 'slug').toString()"
                 @click="tab = 'slug'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'slug' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'slug' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Store URL slug') }}
             </button>
@@ -45,8 +45,8 @@
                 role="tab"
                 :aria-selected="(tab === 'storefront').toString()"
                 @click="tab = 'storefront'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'storefront' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'storefront' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Storefront') }}
             </button>
@@ -55,8 +55,8 @@
                 role="tab"
                 :aria-selected="(tab === 'couriers').toString()"
                 @click="tab = 'couriers'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'couriers' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'couriers' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Couriers') }}
             </button>
@@ -65,16 +65,16 @@
                 role="tab"
                 :aria-selected="(tab === 'language').toString()"
                 @click="tab = 'language'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'language' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'language' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Language') }}
             </button>
         </div>
 
         <!-- Shop profile tab -->
-        <section data-tour="settings-panel" x-show="tab === 'profile'" class="mt-6 max-w-xl border border-line rounded-md p-6">
-            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Shop profile') }}</h2>
+        <section data-tour="settings-panel" x-show="tab === 'profile'" class="mt-6 max-w-xl app-card">
+            <h2 class="text-lg font-medium text-wizard mb-4"><span class="wz-hl">{{ __('Shop profile') }}</span></h2>
 
             <form method="POST" action="{{ route('settings.update') }}" class="space-y-4">
                 @csrf
@@ -140,11 +140,11 @@
                     }
                 }
             }"
-            class="mt-6 max-w-xl border border-line rounded-md p-6 space-y-4"
+            class="mt-6 max-w-xl app-card space-y-4"
         >
                 <div>
-                    <h2 class="text-lg font-semibold text-ink">{{ __('Store URL slug') }}</h2>
-                    <p class="text-xs text-muted mt-0.5">{{ __('Customize your public /shop/ link. Can be changed once a month.') }}</p>
+                    <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Store URL slug') }}</span></h2>
+                    <p class="text-xs text-wizard/70 mt-1">{{ __('Customize your public /shop/ link. Can be changed once a month.') }}</p>
                 </div>
 
                 @if (! $canChangeSlug && $nextSlugChangeDate)
@@ -217,11 +217,11 @@
             </section>
 
         <!-- Storefront tab -->
-        <section x-show="tab === 'storefront'" x-cloak class="mt-6 max-w-xl border border-line rounded-md p-6 space-y-5">
+        <section x-show="tab === 'storefront'" x-cloak class="mt-6 max-w-xl app-card space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-lg font-semibold text-ink">{{ __('Public storefront') }}</h2>
-                    <p class="text-xs text-muted">{{ __('Let customers browse active products with photos and place direct COD orders.') }}</p>
+                    <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Public storefront') }}</span></h2>
+                    <p class="text-xs text-wizard/70 mt-1">{{ __('Let customers browse active products with photos and place direct COD orders.') }}</p>
                 </div>
                 <x-badge
                     :status="$canUseStorefront && $tenant->storefront_enabled ? 'delivered' : 'cancelled'"
@@ -237,15 +237,15 @@
                     </a>
                 </x-notice>
             @else
-                <div class="border border-line bg-surface p-3 rounded-md space-y-2">
+                <div class="border-[1.5px] border-wizard/20 bg-mist p-3.5 rounded-[14px] space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-medium text-muted">{{ __('Your public shop link') }}</p>
-                        <button type="button" @click="tab = 'slug'" class="text-xs underline underline-offset-[3px] text-ink hover:font-medium cursor-pointer">
+                        <p class="font-mono text-xs text-wizard/70">{{ __('Your public shop link') }}</p>
+                        <button type="button" @click="tab = 'slug'" class="font-mono text-xs underline underline-offset-4 text-wizard hover:font-bold cursor-pointer">
                             {{ __('Customize link') }}
                         </button>
                     </div>
                     <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <code class="flex-1 text-xs text-ink bg-paper border border-line rounded-md px-3 py-2 truncate">{{ $storefrontUrl }}</code>
+                        <code class="flex-1 text-xs text-wizard bg-white border-[1.5px] border-wizard/25 rounded-[10px] px-3 py-2 truncate">{{ $storefrontUrl }}</code>
                         <div class="flex items-center gap-2 shrink-0">
                             <x-button
                                 type="button"
@@ -344,8 +344,8 @@
         </section>
 
         <!-- Couriers tab -->
-        <section x-show="tab === 'couriers'" x-cloak class="mt-6 max-w-xl border border-line rounded-md p-6">
-            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Couriers') }}</h2>
+        <section x-show="tab === 'couriers'" x-cloak class="mt-6 max-w-xl app-card">
+            <h2 class="text-lg font-medium text-wizard mb-4"><span class="wz-hl">{{ __('Couriers') }}</span></h2>
 
             <form method="POST" action="{{ route('settings.couriers.update') }}" class="space-y-4">
                 @csrf
@@ -423,8 +423,8 @@
             </form>
         </section>
 
-        <section x-show="tab === 'couriers'" x-cloak class="mt-4 max-w-xl border border-line rounded-md p-6 space-y-3">
-            <h3 class="text-sm font-medium text-ink">{{ __('Test saved credentials') }}</h3>
+        <section x-show="tab === 'couriers'" x-cloak class="mt-4 max-w-xl app-card space-y-3">
+            <h3 class="text-sm font-medium text-wizard">{{ __('Test saved credentials') }}</h3>
             <div class="flex gap-3 flex-wrap">
                 @foreach (['steadfast' => 'Steadfast', 'pathao' => 'Pathao', 'redx' => 'RedX'] as $key => $label)
                     <form method="POST" action="{{ route('settings.couriers.test', $key) }}">
@@ -436,8 +436,8 @@
         </section>
 
         <!-- Language tab -->
-        <section x-show="tab === 'language'" x-cloak class="mt-6 max-w-xl border border-line rounded-md p-6">
-            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Language') }}</h2>
+        <section x-show="tab === 'language'" x-cloak class="mt-6 max-w-xl app-card">
+            <h2 class="text-lg font-medium text-wizard mb-4"><span class="wz-hl">{{ __('Language') }}</span></h2>
 
             <form method="POST" action="{{ route('locale.update') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
                 @csrf

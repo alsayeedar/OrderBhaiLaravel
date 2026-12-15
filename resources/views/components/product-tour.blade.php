@@ -43,7 +43,7 @@
 
             <!-- Highlight border around active target -->
             <div
-                class="fixed z-40 pointer-events-none border-2 border-ink rounded-md transition-all duration-150"
+                class="fixed z-40 pointer-events-none border-2 border-lime rounded-[16px] transition-all duration-150"
                 :style="`top: ${rect.top}px; left: ${rect.left}px; width: ${rect.width}px; height: ${rect.height}px;`"
                 aria-hidden="true"
             ></div>
@@ -53,26 +53,26 @@
                 role="dialog"
                 aria-modal="true"
                 :aria-label="currentStep().title"
-                class="fixed z-50 bg-paper text-ink border-2 border-ink rounded-md p-5 inset-x-4 bottom-4 sm:inset-auto sm:w-[360px] space-y-4"
+                class="fixed z-50 bg-white text-wizard border-[1.5px] border-b-[6px] border-wizard rounded-[22px] p-5 inset-x-4 bottom-4 sm:inset-auto sm:w-[360px] space-y-4"
                 :style="desktopCardStyle"
             >
                 <div class="flex items-center justify-between gap-3">
                     <span
-                        class="text-xs font-medium text-muted tabular-nums"
+                        class="rounded-full bg-lime px-2.5 py-0.5 font-mono text-xs font-bold text-wizard tabular-nums"
                         x-text="`${stepIndex + 1} / ${availableSteps.length}`"
                     ></span>
                     <button
                         type="button"
                         @click="finish()"
-                        class="text-xs text-muted hover:text-ink underline underline-offset-[3px] cursor-pointer"
+                        class="font-mono text-xs text-wizard/70 hover:text-wizard underline underline-offset-4 cursor-pointer"
                     >
                         {{ __('tour.skip') }}
                     </button>
                 </div>
 
                 <div class="space-y-1.5">
-                    <h3 class="text-base font-semibold text-ink" x-text="currentStep().title"></h3>
-                    <p class="text-sm text-muted leading-relaxed" x-text="currentStep().body"></p>
+                    <h3 class="text-base font-semibold text-wizard" x-text="currentStep().title"></h3>
+                    <p class="text-sm text-wizard/80 leading-relaxed" x-text="currentStep().body"></p>
                 </div>
 
                 <div class="flex items-center justify-between gap-3 pt-1">

@@ -2,14 +2,15 @@
     'label',
     'value',
     'helper' => null,
+    'dark' => false,
 ])
 
-<div {{ $attributes->merge(['class' => 'py-2']) }}>
-    <p class="text-sm font-medium text-muted">{{ $label }}</p>
-    <p class="mt-1 text-[32px] leading-[40px] font-semibold tracking-tight text-ink tabular-nums">
+<div {{ $attributes->merge(['class' => 'py-1']) }}>
+    <p class="font-mono text-xs {{ $dark ? 'text-white/65' : 'text-wizard/65' }}">{{ $label }}</p>
+    <p class="mt-2.5 text-3xl sm:text-4xl leading-none font-medium tracking-[-0.02em] tabular-nums {{ $dark ? 'text-lime' : 'text-wizard' }}">
         {{ $value }}
     </p>
     @if ($helper)
-        <p class="mt-1 text-xs text-muted">{{ $helper }}</p>
+        <p class="mt-2.5 text-sm {{ $dark ? 'text-white/75' : 'text-wizard/75' }}">{{ $helper }}</p>
     @endif
 </div>

@@ -43,7 +43,7 @@
         @if ($tenants->isEmpty())
             <x-empty-state :message="__('No shops match this filter.')" />
         @else
-            <div data-tour="admin-tenants-list" class="space-y-6">
+            <div data-tour="admin-tenants-list" class="app-card space-y-5">
             <div class="hidden sm:block">
                 <x-table :headers="[
                     __('Shop'),
@@ -56,23 +56,23 @@
                     __('Action'),
                 ]">
                     @foreach ($tenants as $tenant)
-                        <tr class="h-[52px] hover:bg-surface">
-                            <td class="py-3 px-2 font-medium text-ink">
-                                <a href="{{ route('admin.tenants.show', $tenant) }}" class="underline underline-offset-[3px]">
+                        <tr class="h-[52px] hover:bg-mist/40">
+                            <td class="py-3 px-2 font-medium text-wizard">
+                                <a href="{{ route('admin.tenants.show', $tenant) }}" class="underline underline-offset-4">
                                     {{ $tenant->shop_name }}
                                 </a>
-                                <div class="text-xs text-muted">{{ $tenant->slug }} @if($tenant->owner_phone) &middot; {{ $tenant->owner_phone }} @endif</div>
+                                <div class="font-mono text-xs text-wizard/60">{{ $tenant->slug }} @if($tenant->owner_phone) &middot; {{ $tenant->owner_phone }} @endif</div>
                             </td>
                             <td class="py-3 px-2">
                                 <span class="badge badge-confirmed">{{ $tenant->currentPlan()?->name ?? __('None') }}</span>
                             </td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $tenant->month_orders_count }}</td>
-                            <td class="py-3 px-2 text-right tabular-nums text-muted">{{ $tenant->orders_count }}</td>
+                            <td class="py-3 px-2 text-right tabular-nums text-wizard/70">{{ $tenant->orders_count }}</td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $tenant->users_count }}</td>
                             <td class="py-3 px-2">
-                                <x-badge :status="$tenant->status === 'active' ? 'confirmed' : 'returned'" :label="ucfirst($tenant->status)" />
+                                <x-badge :status="$tenant->status === 'active' ? 'delivered' : 'suspended'" :label="ucfirst($tenant->status)" />
                             </td>
-                            <td class="py-3 px-2 text-muted whitespace-nowrap">{{ $tenant->created_at->format('d M Y') }}</td>
+                            <td class="py-3 px-2 font-mono text-xs text-wizard/65 whitespace-nowrap">{{ $tenant->created_at->format('d M Y') }}</td>
                             <td class="py-3 px-2">
                                 <a href="{{ route('admin.tenants.show', $tenant) }}" class="btn-tertiary min-h-0">{{ __('Manage') }}</a>
                             </td>
@@ -81,14 +81,14 @@
                 </x-table>
             </div>
 
-            <div class="sm:hidden divide-y divide-line border-t border-b border-line">
+            <div class="sm:hidden divide-y divide-wizard/10">
                 @foreach ($tenants as $tenant)
                     <a href="{{ route('admin.tenants.show', $tenant) }}" class="block py-4 space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-ink">{{ $tenant->shop_name }}</span>
-                            <x-badge :status="$tenant->status === 'active' ? 'confirmed' : 'returned'" :label="ucfirst($tenant->status)" />
+                            <span class="font-semibold text-wizard">{{ $tenant->shop_name }}</span>
+                            <x-badge :status="$tenant->status === 'active' ? 'delivered' : 'suspended'" :label="ucfirst($tenant->status)" />
                         </div>
-                        <p class="text-sm text-muted">
+                        <p class="text-sm text-wizard/70">
                             {{ $tenant->currentPlan()?->name ?? __('None') }} &middot; {{ $tenant->month_orders_count }} {{ __('this month') }} &middot; {{ $tenant->users_count }} {{ __('users') }}
                         </p>
                     </a>

@@ -5,7 +5,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mt-6 max-w-lg">
+    <div class="mt-6 max-w-xl app-card">
         <form method="POST" action="{{ route('customers.store') }}" class="space-y-4">
             @csrf
 

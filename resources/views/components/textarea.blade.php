@@ -12,5 +12,5 @@
     rows="{{ $rows }}"
     @disabled($disabled)
     @if ($error) aria-invalid="true" @endif
-    {{ $attributes->merge(['class' => trim("block w-full px-3 py-2 bg-paper text-ink border border-line-strong rounded-md text-sm placeholder:text-muted focus:border-2 focus:border-ink focus:px-[11px] focus:py-[7px] focus:ring-0 focus:outline-none {$errorClass}")]) }}
+    {{ $attributes->merge(['class' => trim("block w-full px-3.5 py-2.5 bg-white text-wizard border-[1.5px] border-wizard rounded-[10px] text-sm placeholder:text-wizard/45 focus:bg-lime/15 focus:border-wizard focus:ring-0 focus:outline-none {$errorClass}")]) }}
 >{{ $slot }}</textarea>

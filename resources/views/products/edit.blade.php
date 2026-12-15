@@ -13,14 +13,14 @@
     </x-page-header>
 
     <div class="mt-6" x-data="{ tab: @js($initialTab) }">
-        <div class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Product actions') }}">
+        <div class="app-tab-bar" role="tablist" aria-label="{{ __('Product actions') }}">
             <button
                 type="button"
                 role="tab"
                 :aria-selected="(tab === 'details').toString()"
                 @click="tab = 'details'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'details' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'details' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Product details') }}
             </button>
@@ -29,14 +29,14 @@
                 role="tab"
                 :aria-selected="(tab === 'delete').toString()"
                 @click="tab = 'delete'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'delete' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'delete' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Delete product') }}
             </button>
         </div>
 
-        <div x-show="tab === 'details'" class="mt-6 max-w-xl border border-line rounded-md p-6">
+        <div x-show="tab === 'details'" class="mt-6 max-w-xl app-card">
             <form method="POST" action="{{ route('products.update', $product) }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 @method('PUT')
@@ -88,9 +88,9 @@
             </form>
         </div>
 
-        <section x-show="tab === 'delete'" x-cloak class="mt-6 max-w-xl border border-ink rounded-md p-6 space-y-4">
-            <h2 class="text-lg font-semibold text-ink">{{ __('Delete product') }}</h2>
-            <p class="text-sm text-muted">{{ __('Existing orders keep their product snapshot, while new orders can no longer select this product.') }}</p>
+        <section x-show="tab === 'delete'" x-cloak class="mt-6 max-w-xl app-card space-y-4">
+            <h2 class="text-lg font-medium text-wizard">{{ __('Delete product') }}</h2>
+            <p class="text-sm text-wizard/75">{{ __('Existing orders keep their product snapshot, while new orders can no longer select this product.') }}</p>
 
             <x-button type="button" variant="destructive" @click="$dispatch('open-modal', 'delete-product')">
                 {{ __('Delete product') }}

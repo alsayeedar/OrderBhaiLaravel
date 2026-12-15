@@ -48,14 +48,14 @@
 
     <div
         x-on:click.stop
-        class="relative z-10 w-full max-w-[480px] bg-paper text-ink border border-ink rounded-md p-6"
+        class="relative z-10 w-full max-w-[480px] bg-white text-wizard border-[1.5px] border-b-[6px] border-wizard rounded-[22px] p-6"
     >
         @if ($title)
-            <h2 class="text-xl font-semibold text-ink mb-2">{{ $title }}</h2>
+            <h2 class="text-xl font-medium text-wizard mb-2"><span class="wz-hl">{{ $title }}</span></h2>
         @endif
 
         @if ($description)
-            <p class="text-sm text-ink mb-4">{{ $description }}</p>
+            <p class="text-sm text-wizard/80 mb-4">{{ $description }}</p>
         @endif
 
         {{ $slot }}

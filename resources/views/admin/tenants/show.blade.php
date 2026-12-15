@@ -11,51 +11,51 @@
 <x-app-layout :title="$tenant->shop_name">
     <x-page-header :title="$tenant->shop_name" :subtitle="$tenant->slug">
         <x-slot:actions>
-            <x-badge :status="$tenant->status === 'active' ? 'confirmed' : 'returned'" :label="ucfirst($tenant->status)" />
+            <x-badge :status="$tenant->status === 'active' ? 'delivered' : 'suspended'" :label="ucfirst($tenant->status)" />
             <x-button variant="secondary" :href="route('admin.tenants.index')">{{ __('Back to shops') }}</x-button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
         <!-- Usage & read-only metrics -->
-        <div data-tour="admin-tenant-metrics" class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
-            <div class="p-5">
+        <div data-tour="admin-tenant-metrics" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="app-card">
                 <x-stat
                     :label="__('Current plan')"
                     :value="$currentPlan?->name ?? __('None')"
                     :helper="$currentSubscription?->ends_on ? __('Ends :date', ['date' => $currentSubscription->ends_on->format('d M Y')]) : __('No expiry date')"
                 />
             </div>
-            <div class="p-5 border-l border-line xl:border-l-0">
+            <div class="app-card">
                 <x-stat
                     :label="__('Monthly orders')"
                     :value="$orderLimit !== null ? __(':used / :limit', ['used' => $ordersUsed, 'limit' => $orderLimit]) : __(':used (Unlimited)', ['used' => $ordersUsed])"
                     :helper="__(':total lifetime orders', ['total' => $totalOrders])"
                 />
             </div>
-            <div class="p-5">
+            <div class="app-card">
                 <x-stat
                     :label="__('Team members')"
                     :value="__(':used / :limit', ['used' => $userCount, 'limit' => $userLimit])"
                     :helper="__(':delivered delivered orders', ['delivered' => $deliveredOrders])"
                 />
             </div>
-            <div class="p-5 border-l border-line xl:border-l-0">
-                <x-stat :label="__('Pending COD')">
+            <div class="app-card-dark">
+                <x-stat :dark="true" :label="__('Pending COD')">
                     <x-slot:value><x-money :amount="$pendingCod" /></x-slot:value>
                     <x-slot:helper>{{ __('Awaiting courier settlement') }}</x-slot:helper>
                 </x-stat>
             </div>
         </div>
 
-        <div data-tour="admin-tenant-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Shop management sections') }}">
+        <div data-tour="admin-tenant-tabs" class="app-tab-bar" role="tablist" aria-label="{{ __('Shop management sections') }}">
             <button
                 type="button"
                 role="tab"
                 :aria-selected="(tab === 'overview').toString()"
                 @click="tab = 'overview'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'overview' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'overview' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Overview') }}
             </button>
@@ -64,8 +64,8 @@
                 role="tab"
                 :aria-selected="(tab === 'plan').toString()"
                 @click="tab = 'plan'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'plan' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'plan' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Change plan') }}
             </button>
@@ -74,23 +74,23 @@
                 role="tab"
                 :aria-selected="(tab === 'access').toString()"
                 @click="tab = 'access'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'access' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'access' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Workspace access') }}
             </button>
         </div>
 
         <!-- Overview tab -->
-        <div data-tour="admin-tenant-quotas" x-show="tab === 'overview'" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <section class="xl:col-span-6 border border-line rounded-md p-6 space-y-4">
-                <h2 class="text-lg font-semibold text-ink">{{ __('Quota utilization') }}</h2>
+        <div data-tour="admin-tenant-quotas" x-show="tab === 'overview'" class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <section class="xl:col-span-6 app-card space-y-4">
+                <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Quota') }}</span> {{ __('utilization') }}</h2>
 
                 <div class="space-y-4">
                     <div class="space-y-1.5">
                         <div class="flex justify-between text-sm">
-                            <span class="text-muted">{{ __('Monthly orders') }}</span>
-                            <span class="font-medium text-ink tabular-nums">
+                            <span class="text-wizard/70">{{ __('Monthly orders') }}</span>
+                            <span class="font-medium text-wizard tabular-nums">
                                 {{ $orderLimit !== null ? "{$ordersUsed} / {$orderLimit}" : "{$ordersUsed} / ∞" }}
                             </span>
                         </div>
@@ -98,16 +98,16 @@
                             @php
                                 $orderPct = min(100, round(($ordersUsed / $orderLimit) * 100));
                             @endphp
-                            <div class="w-full h-2.5 bg-surface border border-line rounded overflow-hidden">
-                                <div class="h-full bg-ink" style="width: {{ $orderPct }}%"></div>
+                            <div class="w-full h-2.5 bg-mist rounded-full overflow-hidden">
+                                <div class="h-full rounded-full bg-wizard" style="width: {{ $orderPct }}%"></div>
                             </div>
                         @endif
                     </div>
 
                     <div class="space-y-1.5">
                         <div class="flex justify-between text-sm">
-                            <span class="text-muted">{{ __('Products') }}</span>
-                            <span class="font-medium text-ink tabular-nums">
+                            <span class="text-wizard/70">{{ __('Products') }}</span>
+                            <span class="font-medium text-wizard tabular-nums">
                                 {{ $productLimit !== null ? "{$productCount} / {$productLimit}" : "{$productCount} / ∞" }}
                             </span>
                         </div>
@@ -115,54 +115,54 @@
                             @php
                                 $productPct = min(100, round(($productCount / $productLimit) * 100));
                             @endphp
-                            <div class="w-full h-2.5 bg-surface border border-line rounded overflow-hidden">
-                                <div class="h-full bg-ink" style="width: {{ $productPct }}%"></div>
+                            <div class="w-full h-2.5 bg-mist rounded-full overflow-hidden">
+                                <div class="h-full rounded-full bg-lime outline outline-1 outline-wizard" style="width: {{ $productPct }}%"></div>
                             </div>
                         @endif
                     </div>
 
                     <div class="space-y-1.5">
                         <div class="flex justify-between text-sm">
-                            <span class="text-muted">{{ __('Team seats') }}</span>
-                            <span class="font-medium text-ink tabular-nums">{{ $userCount }} / {{ $userLimit }}</span>
+                            <span class="text-wizard/70">{{ __('Team seats') }}</span>
+                            <span class="font-medium text-wizard tabular-nums">{{ $userCount }} / {{ $userLimit }}</span>
                         </div>
                         @php
                             $userPct = $userLimit > 0 ? min(100, round(($userCount / $userLimit) * 100)) : 100;
                         @endphp
-                        <div class="w-full h-2.5 bg-surface border border-line rounded overflow-hidden">
-                            <div class="h-full bg-ink" style="width: {{ $userPct }}%"></div>
+                        <div class="w-full h-2.5 bg-mist rounded-full overflow-hidden">
+                            <div class="h-full rounded-full bg-wizard" style="width: {{ $userPct }}%"></div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section class="xl:col-span-6 border border-line rounded-md p-6 space-y-3 text-sm">
-                <h2 class="text-lg font-semibold text-ink">{{ __('Shop profile') }}</h2>
-                <dl class="divide-y divide-line border-t border-b border-line">
+            <section class="xl:col-span-6 app-card space-y-3 text-sm">
+                <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Shop') }}</span> {{ __('profile') }}</h2>
+                <dl class="divide-y divide-wizard/10 border-t border-b border-wizard/10">
                     <div class="py-3 flex justify-between gap-4">
-                        <dt class="text-muted">{{ __('Owner phone') }}</dt>
-                        <dd class="font-medium text-ink tabular-nums">{{ $tenant->owner_phone ?? '—' }}</dd>
+                        <dt class="text-wizard/70">{{ __('Owner phone') }}</dt>
+                        <dd class="font-medium text-wizard tabular-nums">{{ $tenant->owner_phone ?? '—' }}</dd>
                     </div>
                     <div class="py-3 flex justify-between gap-4">
-                        <dt class="text-muted">{{ __('Address') }}</dt>
-                        <dd class="text-ink text-right">{{ $tenant->address ?? '—' }}</dd>
+                        <dt class="text-wizard/70">{{ __('Address') }}</dt>
+                        <dd class="text-wizard text-right">{{ $tenant->address ?? '—' }}</dd>
                     </div>
                     <div class="py-3 flex justify-between gap-4">
-                        <dt class="text-muted">{{ __('Joined') }}</dt>
-                        <dd class="text-ink">{{ $tenant->created_at->format('d M Y') }}</dd>
+                        <dt class="text-wizard/70">{{ __('Joined') }}</dt>
+                        <dd class="text-wizard">{{ $tenant->created_at->format('d M Y') }}</dd>
                     </div>
                     <div class="py-3 flex justify-between gap-4">
-                        <dt class="text-muted">{{ __('Subscription ref') }}</dt>
-                        <dd class="text-ink tabular-nums">{{ $currentSubscription?->payment_reference ?? '—' }}</dd>
+                        <dt class="text-wizard/70">{{ __('Subscription ref') }}</dt>
+                        <dd class="font-mono text-xs text-wizard tabular-nums">{{ $currentSubscription?->payment_reference ?? '—' }}</dd>
                     </div>
                 </dl>
             </section>
         </div>
 
         <!-- Change plan tab -->
-        <section x-show="tab === 'plan'" x-cloak class="max-w-xl border border-line rounded-md p-6 space-y-4">
-            <h2 class="text-lg font-semibold text-ink">{{ __('Change plan') }}</h2>
-            <p class="text-sm text-muted">{{ __('Cancels the active subscription and activates the selected plan immediately.') }}</p>
+        <section x-show="tab === 'plan'" x-cloak class="max-w-xl app-card space-y-4">
+            <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Change plan') }}</span></h2>
+            <p class="text-sm text-wizard/75">{{ __('Cancels the active subscription and activates the selected plan immediately.') }}</p>
 
             <form method="POST" action="{{ route('admin.tenants.plan', $tenant) }}" class="space-y-4">
                 @csrf
@@ -181,8 +181,8 @@
         </section>
 
         <!-- Workspace access tab -->
-        <section x-show="tab === 'access'" x-cloak class="max-w-xl border border-ink rounded-md p-6 space-y-4">
-            <h2 class="text-lg font-semibold text-ink">{{ __('Workspace access') }}</h2>
+        <section x-show="tab === 'access'" x-cloak class="max-w-xl app-card space-y-4">
+            <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Workspace access') }}</span></h2>
 
             @if ($tenant->status === 'active')
                 <p class="text-sm text-muted">{{ __('Suspending logs out all users of this shop and prevents login until reactivated.') }}</p>

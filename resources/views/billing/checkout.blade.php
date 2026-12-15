@@ -11,7 +11,7 @@
 
     <div
         x-data="{ method: @js($selectedGateway ?? '') }"
-        class="mt-6 max-w-lg border border-line rounded-md p-6 space-y-6"
+        class="mt-6 max-w-lg app-card space-y-6"
     >
         @error('payment')
             <x-notice variant="critical" :title="__('Payment could not be completed')">
@@ -74,8 +74,8 @@
                         @foreach ($gateways as $key => $gateway)
                             <label
                                 for="gateway-{{ $key }}"
-                                class="flex items-start gap-3 p-3.5 border rounded-md cursor-pointer transition-colors duration-120"
-                                :class="method === @js($key) ? 'border-ink bg-surface' : 'border-line bg-paper hover:border-line-strong'"
+                                class="flex items-start gap-3 p-3.5 border-[1.5px] rounded-[14px] cursor-pointer transition"
+                                :class="method === @js($key) ? 'border-wizard bg-lime/25' : 'border-wizard/25 bg-white hover:border-wizard'"
                             >
                                 <input
                                     id="gateway-{{ $key }}"

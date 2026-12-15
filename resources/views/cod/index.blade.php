@@ -2,24 +2,24 @@
     <x-page-header :title="__('COD reconciliation')" :subtitle="__('Expected vs. received cash from couriers.')" />
 
     <div class="mt-6 space-y-8">
-        <!-- Summary strip -->
-        <div data-tour="cod-summary" class="grid grid-cols-2 lg:grid-cols-4 border-b border-line divide-y lg:divide-y-0 lg:divide-x divide-line">
-            <div class="pr-4 py-2">
+        <!-- Summary KPI cards -->
+        <div data-tour="cod-summary" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="app-card">
                 <x-stat :label="__('Total pending')">
                     <x-slot:value><x-money :amount="$totalPending" /></x-slot:value>
                 </x-stat>
             </div>
-            <div class="pl-4 lg:px-4 py-2">
-                <x-stat :label="__('Total short')">
+            <div class="app-card-dark">
+                <x-stat :dark="true" :label="__('Total short')">
                     <x-slot:value><x-money :amount="$totalShort" /></x-slot:value>
                 </x-stat>
             </div>
-            <div class="pr-4 lg:px-4 py-2">
+            <div class="app-card">
                 <x-stat :label="__('Settled this month')">
                     <x-slot:value><x-money :amount="$totalSettledThisMonth" /></x-slot:value>
                 </x-stat>
             </div>
-            <div class="pl-4 lg:pl-4 py-2">
+            <div class="app-card">
                 <x-stat
                     :label="__('Oldest pending')"
                     :value="$oldestPendingDays !== null ? __(':days d', ['days' => $oldestPendingDays]) : __('None')"
@@ -27,38 +27,41 @@
             </div>
         </div>
 
-        <section class="border border-line rounded-md p-6 space-y-4">
+        <section class="app-card space-y-4">
             <div class="flex flex-wrap justify-between gap-2">
-                <h2 class="text-lg font-semibold text-ink">{{ __('Outstanding by courier') }}</h2>
-                <strong class="text-ink tabular-nums">{{ __('Total outstanding') }} · <x-money :amount="$outstanding" /></strong>
+                <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Outstanding') }}</span> {{ __('by courier') }}</h2>
+                <strong class="text-wizard tabular-nums">{{ __('Total outstanding') }} · <x-money :amount="$outstanding" /></strong>
             </div>
-            <p class="text-sm text-muted">{{ __('All dates · Pending plus short payments, after courier fees. Excess payments do not offset other parcels.') }}</p>
+            <p class="text-sm text-wizard/70">{{ __('All dates · Pending plus short payments, after courier fees. Excess payments do not offset other parcels.') }}</p>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-right whitespace-nowrap">
-                    <thead><tr class="border-b border-line text-muted font-medium">
-                        <th class="py-3 text-left">{{ __('Courier') }}</th>
+                    <thead><tr class="border-b border-wizard/15 font-mono text-xs text-wizard/65 font-normal">
+                        <th class="py-3 text-left font-normal">{{ __('Courier') }}</th>
                         @foreach ([__('Gross COD'), __('Fees'), __('Received'), __('Pending'), __('Short'), __('Outstanding')] as $heading)
-                            <th class="py-3 pl-4">{{ $heading }}</th>
+                            <th class="py-3 pl-4 font-normal">{{ $heading }}</th>
                         @endforeach
                     </tr></thead>
-                    <tbody>
+                    <tbody class="divide-y divide-wizard/10">
                         @forelse ($byCourier as $row)
-                            <tr class="border-b border-line">
-                                <th class="text-left py-3 font-medium text-ink">{{ $row->courier_name === 'redx' ? 'RedX' : ucfirst($row->courier_name) }}</th>
+                            <tr class="hover:bg-mist/40">
+                                <th class="text-left py-3 font-medium text-wizard">{{ $row->courier_name === 'redx' ? 'RedX' : ucfirst($row->courier_name) }}</th>
                                 @foreach ([$row->gross,$row->fees,$row->received,$row->pending,$row->shortfall,$row->pending + $row->shortfall] as $amount)
                                     <td class="py-3 pl-4 tabular-nums"><x-money :amount="$amount" /></td>
                                 @endforeach
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="py-3 text-left text-muted">{{ __('No settlements yet.') }}</td></tr>
+                            <tr><td colspan="7" class="py-3 text-left text-wizard/65">{{ __('No settlements yet.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-            <h3 class="text-sm font-medium text-ink pt-2">{{ __('Outstanding by age since delivery') }}</h3>
+            <h3 class="font-mono text-xs text-wizard/70 pt-2">{{ __('Outstanding by age since delivery') }}</h3>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                 @foreach ($aging as $range => $amount)
-                    <div><span class="block text-muted">{{ __($range) }}</span><span class="font-medium tabular-nums"><x-money :amount="$amount" /></span></div>
+                    <div class="rounded-[14px] bg-mist px-4 py-3">
+                        <span class="block font-mono text-xs text-wizard/65">{{ __($range) }}</span>
+                        <span class="font-medium tabular-nums text-base text-wizard"><x-money :amount="$amount" /></span>
+                    </div>
                 @endforeach
             </div>
         </section>
@@ -96,6 +99,7 @@
             <x-empty-state :message="__('No COD settlements found for this filter.')" />
         @else
             <!-- Desktop table -->
+            <div class="app-card space-y-5">
             <div class="hidden sm:block">
                 <x-table :headers="[
                     __('Order'),
@@ -184,6 +188,7 @@
 
             <div>
                 {{ $settlements->links() }}
+            </div>
             </div>
 
             <!-- Modals for recording payments -->

@@ -5,7 +5,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mt-6 max-w-lg space-y-6">
+    <div class="mt-6 max-w-xl space-y-6">
         @if (! $canAddProduct || $errors->has('plan_limit'))
             <x-notice variant="critical" :title="__('Product limit reached.')">
                 {{ $errors->first('plan_limit') ?: __('You have used :used of :limit products on your :plan plan.', [
@@ -21,7 +21,7 @@
             </x-notice>
         @endif
 
-        <form method="POST" action="{{ route('products.store') }}" enctype="multipart/form-data" class="space-y-4">
+        <form method="POST" action="{{ route('products.store') }}" enctype="multipart/form-data" class="app-card space-y-4">
             @csrf
 
             <div>

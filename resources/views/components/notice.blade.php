@@ -5,14 +5,14 @@
 
 @php
     $variantClasses = match ($variant) {
-        'important' => 'border border-danger-line bg-danger-soft text-ink rounded-md',
-        'critical' => 'border border-danger bg-danger-soft text-ink rounded-md',
-        default => 'border border-ink bg-paper text-ink rounded-md',
+        'important' => 'border-[1.5px] border-danger-line bg-danger-soft text-wizard rounded-[16px]',
+        'critical' => 'border-[1.5px] border-danger bg-danger-soft text-wizard rounded-[16px]',
+        default => 'border-[1.5px] border-b-[4px] border-wizard bg-lime/20 text-wizard rounded-[16px]',
     };
 
     $titleClasses = match ($variant) {
         'important', 'critical' => 'text-danger',
-        default => 'text-ink',
+        default => 'text-wizard',
     };
 @endphp
 

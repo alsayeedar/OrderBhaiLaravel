@@ -14,40 +14,41 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mt-6 space-y-8">
+    <div class="mt-6 space-y-6">
         @if ($suspendedTenants > 0)
             <x-notice variant="important" :title="__(':count suspended shop(s) on the platform.', ['count' => $suspendedTenants])">
-                <a href="{{ route('admin.tenants.index', ['status' => 'suspended']) }}" class="underline underline-offset-[3px] font-medium">
+                <a href="{{ route('admin.tenants.index', ['status' => 'suspended']) }}" class="underline underline-offset-4 font-medium">
                     {{ __('Review suspended shops') }}
                 </a>
             </x-notice>
         @endif
 
-        <!-- Headline KPI strip -->
-        <div data-tour="admin-kpis" class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
-            <div class="p-5">
+        <!-- Headline KPI cards -->
+        <section data-tour="admin-kpis" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Key numbers') }}">
+            <div class="app-card">
                 <x-stat
                     :label="__('Total shops')"
                     :value="$totalTenants"
                     :helper="__(':active active · :suspended suspended', ['active' => $activeTenants, 'suspended' => $suspendedTenants])"
                 />
             </div>
-            <div class="p-5 border-l border-line xl:border-l-0">
+            <div class="app-card">
                 <x-stat
                     :label="__('Orders this month')"
                     :value="$ordersThisMonth"
                     :helper="__(':today created today', ['today' => $ordersToday])"
                 />
             </div>
-            <div class="p-5">
+            <div class="app-card-dark">
                 <x-stat
+                    :dark="true"
                     :label="__('Est. monthly revenue')"
                     :helper="__(':paid active paid subscriptions', ['paid' => $paidTenantsCount])"
                 >
                     <x-slot:value><x-money :amount="$estimatedMonthlyRevenue" /></x-slot:value>
                 </x-stat>
             </div>
-            <div class="p-5 border-l border-line xl:border-l-0">
+            <div class="app-card">
                 <x-stat
                     :label="__('Platform GMV (month)')"
                     :helper="__('Pending COD across shops: :cod', ['cod' => '৳ ' . number_format($platformPendingCod, 0)])"
@@ -55,34 +56,38 @@
                     <x-slot:value><x-money :amount="$platformGmvThisMonth" /></x-slot:value>
                 </x-stat>
             </div>
-        </div>
+        </section>
 
         <!-- Quick admin modules strip -->
-        <div data-tour="admin-modules" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <a href="{{ route('admin.plans.index') }}" class="border border-line rounded-md p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
-                <p class="text-sm font-semibold text-ink">{{ __('Manage plans') }}</p>
-                <p class="text-xs text-muted mt-1">{{ __('Pricing, order limits & features') }}</p>
+        <section data-tour="admin-modules" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <a href="{{ route('admin.plans.index') }}" class="app-card p-5 hover:bg-mist/40 transition block">
+                <span class="font-mono text-xs text-wizard/50">01</span>
+                <p class="mt-1 text-base font-medium text-wizard">{{ __('Manage plans') }}</p>
+                <p class="text-xs text-wizard/70 mt-1">{{ __('Pricing, order limits & features') }}</p>
             </a>
-            <a href="{{ route('admin.subscriptions.index') }}" class="border border-line rounded-md p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
-                <p class="text-sm font-semibold text-ink">{{ __('Subscriptions ledger') }}</p>
-                <p class="text-xs text-muted mt-1">{{ __('Renewals, refs & expiry checks') }}</p>
+            <a href="{{ route('admin.subscriptions.index') }}" class="app-card p-5 hover:bg-mist/40 transition block">
+                <span class="font-mono text-xs text-wizard/50">02</span>
+                <p class="mt-1 text-base font-medium text-wizard">{{ __('Subscriptions ledger') }}</p>
+                <p class="text-xs text-wizard/70 mt-1">{{ __('Renewals, refs & expiry checks') }}</p>
             </a>
-            <a href="{{ route('admin.users.index') }}" class="border border-line rounded-md p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
-                <p class="text-sm font-semibold text-ink">{{ __('Platform users') }}</p>
-                <p class="text-xs text-muted mt-1">{{ __('Search owners & team staff') }}</p>
+            <a href="{{ route('admin.users.index') }}" class="app-card p-5 hover:bg-mist/40 transition block">
+                <span class="font-mono text-xs text-wizard/50">03</span>
+                <p class="mt-1 text-base font-medium text-wizard">{{ __('Platform users') }}</p>
+                <p class="text-xs text-wizard/70 mt-1">{{ __('Search owners & team staff') }}</p>
             </a>
-            <a href="{{ route('admin.system.index') }}" class="border border-line rounded-md p-4 hover:border-ink hover:bg-surface transition-colors duration-120 block">
-                <p class="text-sm font-semibold text-ink">{{ __('System & sync') }}</p>
-                <p class="text-xs text-muted mt-1">{{ __('Shipment sync & queue health') }}</p>
+            <a href="{{ route('admin.system.index') }}" class="app-card p-5 hover:bg-mist/40 transition block">
+                <span class="font-mono text-xs text-wizard/50">04</span>
+                <p class="mt-1 text-base font-medium text-wizard">{{ __('System & sync') }}</p>
+                <p class="text-xs text-wizard/70 mt-1">{{ __('Shipment sync & queue health') }}</p>
             </a>
-        </div>
+        </section>
 
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
             <!-- Plan breakdown -->
-            <section data-tour="admin-plans" class="xl:col-span-5 border border-line rounded-md p-6 space-y-4">
-                <h2 class="text-lg font-semibold text-ink">{{ __('Active subscriptions by plan') }}</h2>
+            <div data-tour="admin-plans" class="xl:col-span-5 app-card space-y-4">
+                <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Active subscriptions by plan') }}</span></h2>
 
-                <div class="divide-y divide-line border-t border-b border-line">
+                <div class="divide-y divide-wizard/10 border-t border-b border-wizard/10">
                     @foreach ($planBreakdown as $plan)
                         @php
                             $share = $totalActiveSubscriptions > 0
@@ -92,35 +97,35 @@
                         @endphp
                         <div class="py-4 space-y-2">
                             <div class="flex items-center justify-between text-sm">
-                                <span class="font-semibold text-ink">
+                                <span class="font-semibold text-wizard">
                                     {{ $plan->name }}
-                                    <span class="text-xs font-normal text-muted ml-1">
+                                    <span class="font-mono text-xs font-normal text-wizard/65 ml-1">
                                         (<x-money :amount="$plan->price_bdt" />/mo)
                                     </span>
                                 </span>
-                                <span class="tabular-nums font-medium text-ink">
+                                <span class="tabular-nums font-medium text-wizard">
                                     {{ __(':count shops', ['count' => $plan->active_count]) }}
                                 </span>
                             </div>
 
-                            <div class="w-full h-2 bg-surface border border-line rounded overflow-hidden">
-                                <div class="h-full bg-ink" style="width: {{ $share }}%"></div>
+                            <div class="w-full h-2.5 bg-mist rounded-full overflow-hidden">
+                                <div class="h-full rounded-full {{ $plan->slug === 'basic' ? 'bg-lime outline outline-1 outline-wizard' : 'bg-wizard' }}" style="width: {{ $share }}%"></div>
                             </div>
 
-                            <div class="flex items-center justify-between text-xs text-muted">
+                            <div class="flex items-center justify-between font-mono text-xs text-wizard/65">
                                 <span>{{ __(':pct% of active shops', ['pct' => $share]) }}</span>
                                 <span>{{ __('Revenue:') }} <x-money :amount="$planRevenue" /></span>
                             </div>
                         </div>
                     @endforeach
                 </div>
-            </section>
+            </div>
 
             <!-- Recent shops -->
-            <section class="xl:col-span-7 border border-line rounded-md p-6 space-y-4">
+            <div class="xl:col-span-7 app-card space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-semibold text-ink">{{ __('Recently registered shops') }}</h2>
-                    <a href="{{ route('admin.tenants.index') }}" class="btn-tertiary min-h-0">{{ __('All shops') }}</a>
+                    <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Recently registered shops') }}</span></h2>
+                    <a href="{{ route('admin.tenants.index') }}" class="font-mono text-xs underline underline-offset-4">{{ __('All shops') }}</a>
                 </div>
 
                 @if ($recentTenants->isEmpty())
@@ -128,18 +133,18 @@
                 @else
                     <x-table :headers="[__('Shop'), __('Plan'), ['label' => __('Users'), 'align' => 'right'], ['label' => __('Orders'), 'align' => 'right'], __('Status'), __('Action')]">
                         @foreach ($recentTenants as $tenant)
-                            <tr class="h-[52px] hover:bg-surface">
-                                <td class="py-3 px-2 font-medium text-ink">
-                                    <a href="{{ route('admin.tenants.show', $tenant) }}" class="underline underline-offset-[3px]">
+                            <tr class="h-[52px] hover:bg-mist/40">
+                                <td class="py-3 px-2 font-medium text-wizard">
+                                    <a href="{{ route('admin.tenants.show', $tenant) }}" class="underline underline-offset-4">
                                         {{ $tenant->shop_name }}
                                     </a>
-                                    <div class="text-xs text-muted">{{ $tenant->slug }}</div>
+                                    <div class="font-mono text-xs text-wizard/60">{{ $tenant->slug }}</div>
                                 </td>
                                 <td class="py-3 px-2">{{ $tenant->currentPlan()?->name ?? __('None') }}</td>
                                 <td class="py-3 px-2 text-right tabular-nums">{{ $tenant->users_count }}</td>
                                 <td class="py-3 px-2 text-right tabular-nums">{{ $tenant->orders_count }}</td>
                                 <td class="py-3 px-2">
-                                    <x-badge :status="$tenant->status === 'active' ? 'confirmed' : 'returned'" :label="ucfirst($tenant->status)" />
+                                    <x-badge :status="$tenant->status === 'active' ? 'delivered' : 'suspended'" :label="ucfirst($tenant->status)" />
                                 </td>
                                 <td class="py-3 px-2">
                                     <a href="{{ route('admin.tenants.show', $tenant) }}" class="btn-tertiary min-h-0">{{ __('Manage') }}</a>
@@ -148,8 +153,8 @@
                         @endforeach
                     </x-table>
                 @endif
-            </section>
-        </div>
+            </div>
+        </section>
     </div>
 
     <x-product-tour

@@ -63,32 +63,32 @@
             </x-notice>
         @endif
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div class="lg:col-span-8 space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 space-y-6">
                 <!-- Customer -->
-                <section class="pb-6 border-b border-line space-y-2">
+                <section class="app-card space-y-2">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="text-xl font-semibold text-ink">{{ __('Customer') }}</h2>
+                        <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Customer') }}</span></h2>
                         @if ($order->isStorefront())
                             <x-badge status="confirmed" :label="__('Storefront')" />
                         @endif
                     </div>
-                    <p class="text-base font-medium text-ink">
+                    <p class="text-base font-medium text-wizard pt-1">
                         {{ $order->customer->name }}
                         @if ($order->customer?->isHighRisk())
                             <x-badge status="risk" :label="__('High risk')" class="ml-2" />
                         @endif
-                        <span class="ml-2 text-sm font-normal text-muted tabular-nums">{{ $order->customer->phone }}</span>
+                        <span class="ml-2 font-mono text-sm font-normal text-wizard/70 tabular-nums">{{ $order->customer->phone }}</span>
                     </p>
-                    <p class="text-sm text-muted">{{ $order->customer->address }}</p>
+                    <p class="text-sm text-wizard/75">{{ $order->customer->address }}</p>
                     @if ($order->notes)
-                        <p class="pt-2 text-sm text-ink"><span class="font-medium">{{ __('Notes:') }}</span> {{ $order->notes }}</p>
+                        <p class="pt-2 text-sm text-wizard"><span class="font-medium">{{ __('Notes:') }}</span> {{ $order->notes }}</p>
                     @endif
                 </section>
 
                 <!-- Items -->
-                <section class="pb-6 border-b border-line space-y-4">
-                    <h2 class="text-xl font-semibold text-ink">{{ __('Items') }}</h2>
+                <section class="app-card space-y-4">
+                    <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Items') }}</span></h2>
 
                     <x-table :headers="[
                         __('Product'),
@@ -108,27 +108,27 @@
 
                     <dl class="max-w-xs ml-auto space-y-2 text-sm pt-2">
                         <div class="flex justify-between">
-                            <dt class="text-muted">{{ __('Subtotal') }}</dt>
+                            <dt class="text-wizard/65">{{ __('Subtotal') }}</dt>
                             <dd class="tabular-nums"><x-money :amount="$order->subtotal" /></dd>
                         </div>
                         <div class="flex justify-between">
-                            <dt class="text-muted">{{ __('Delivery charge') }}</dt>
+                            <dt class="text-wizard/65">{{ __('Delivery charge') }}</dt>
                             <dd class="tabular-nums"><x-money :amount="$order->delivery_charge" /></dd>
                         </div>
                         <div class="flex justify-between">
-                            <dt class="text-muted">{{ __('Discount') }}</dt>
+                            <dt class="text-wizard/65">{{ __('Discount') }}</dt>
                             <dd class="tabular-nums"><x-money :amount="$order->discount" /></dd>
                         </div>
-                        <div class="flex justify-between pt-2 border-t border-line font-semibold">
+                        <div class="flex justify-between pt-2 border-t border-wizard/15 font-semibold">
                             <dt>{{ __('Total') }}</dt>
                             <dd class="tabular-nums"><x-money :amount="$order->total_amount" /></dd>
                         </div>
                         <div class="flex justify-between">
-                            <dt class="text-muted">{{ __('Advance paid') }}</dt>
+                            <dt class="text-wizard/65">{{ __('Advance paid') }}</dt>
                             <dd class="tabular-nums"><x-money :amount="$order->advance_paid" /></dd>
                         </div>
-                        <div class="flex justify-between pt-2 border-t border-ink text-base font-semibold">
-                            <dt>{{ __('To collect (COD)') }}</dt>
+                        <div class="flex justify-between pt-2 border-t-[1.5px] border-wizard text-base font-semibold">
+                            <dt><span class="wz-hl">{{ __('To collect (COD)') }}</span></dt>
                             <dd class="tabular-nums"><x-money :amount="$order->cod_amount" /></dd>
                         </div>
                     </dl>
@@ -136,8 +136,8 @@
 
                 <!-- Courier dispatch / Shipment -->
                 @can('dispatch', $order)
-                    <section class="pb-6 border-b border-line space-y-4">
-                        <h2 class="text-xl font-semibold text-ink">{{ __('Courier dispatch') }}</h2>
+                    <section class="app-card space-y-4">
+                        <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Courier dispatch') }}</span></h2>
 
                         @if ($canUseCourier)
                             <form method="POST" action="{{ route('orders.dispatch', $order) }}" class="flex flex-col gap-3 max-w-md"
@@ -168,28 +168,28 @@
                 @endcan
 
                 @if ($order->shipment)
-                    <section class="pb-6 border-b border-line space-y-4">
+                    <section class="app-card space-y-4">
                         <div class="flex items-center justify-between gap-4">
-                            <h2 class="text-xl font-semibold text-ink">{{ __('Shipment') }}</h2>
+                            <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Shipment') }}</span></h2>
                             <x-badge :status="$order->shipment->delivery_status" :label="$order->shipment->delivery_status->label()" />
                         </div>
 
                         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                             <div>
-                                <dt class="text-muted">{{ __('Courier') }}</dt>
-                                <dd class="font-medium text-ink capitalize">{{ $order->shipment->courier_name }}</dd>
+                                <dt class="app-lbl">{{ __('Courier') }}</dt>
+                                <dd class="font-medium text-wizard capitalize mt-1">{{ $order->shipment->courier_name }}</dd>
                             </div>
                             <div>
-                                <dt class="text-muted">{{ __('Tracking code') }}</dt>
-                                <dd class="font-medium text-ink tabular-nums">{{ $order->shipment->tracking_code }}</dd>
+                                <dt class="app-lbl">{{ __('Tracking code') }}</dt>
+                                <dd class="font-medium text-wizard tabular-nums mt-1">{{ $order->shipment->tracking_code }}</dd>
                             </div>
                             <div>
-                                <dt class="text-muted">{{ __('Dispatched') }}</dt>
-                                <dd class="text-ink">{{ $order->shipment->dispatched_at->format('d M Y, g:i A') }}</dd>
+                                <dt class="app-lbl">{{ __('Dispatched') }}</dt>
+                                <dd class="text-wizard mt-1">{{ $order->shipment->dispatched_at->format('d M Y, g:i A') }}</dd>
                             </div>
                             <div>
-                                <dt class="text-muted">{{ __('Last synced') }}</dt>
-                                <dd class="text-ink">{{ $order->shipment->last_synced_at?->format('d M Y, g:i A') ?? __('Not synced yet') }}</dd>
+                                <dt class="app-lbl">{{ __('Last synced') }}</dt>
+                                <dd class="text-wizard mt-1">{{ $order->shipment->last_synced_at?->format('d M Y, g:i A') ?? __('Not synced yet') }}</dd>
                             </div>
                         </dl>
 
@@ -231,24 +231,24 @@
                     @php
                         $settlement = $order->shipment->codSettlement;
                     @endphp
-                    <section class="pb-6 border-b border-line space-y-3">
+                    <section class="app-card space-y-3">
                         <div class="flex items-center justify-between gap-4">
-                            <h2 class="text-xl font-semibold text-ink">{{ __('COD settlement') }}</h2>
+                            <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('COD settlement') }}</span></h2>
                             <x-badge :status="$settlement->status" />
                         </div>
 
                         <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                             <div>
-                                <dt class="text-muted">{{ __('Expected') }}</dt>
-                                <dd class="font-medium text-ink"><x-money :amount="$settlement->expected_amount" /></dd>
+                                <dt class="app-lbl">{{ __('Expected') }}</dt>
+                                <dd class="font-medium text-wizard mt-1"><x-money :amount="$settlement->expected_amount" /></dd>
                             </div>
                             <div>
-                                <dt class="text-muted">{{ __('Courier fee') }}</dt>
-                                <dd class="text-ink"><x-money :amount="$settlement->courier_fee" /></dd>
+                                <dt class="app-lbl">{{ __('Courier fee') }}</dt>
+                                <dd class="text-wizard mt-1"><x-money :amount="$settlement->courier_fee" /></dd>
                             </div>
                             <div>
-                                <dt class="text-muted">{{ __('Received') }}</dt>
-                                <dd class="font-medium text-ink"><x-money :amount="$settlement->received_amount" /></dd>
+                                <dt class="app-lbl">{{ __('Received') }}</dt>
+                                <dd class="font-medium text-wizard mt-1"><x-money :amount="$settlement->received_amount" /></dd>
                             </div>
                         </dl>
 
@@ -262,29 +262,29 @@
 
                 <!-- Packing status -->
                 @if ($order->packed_at)
-                    <section class="pb-6 border-b border-line">
-                        <h2 class="text-xl font-semibold text-ink mb-2">{{ __('Packing') }}</h2>
-                        <p class="text-sm text-ink">{{ __('Packed on :date', ['date' => $order->packed_at->format('d M Y, g:i A')]) }}</p>
+                    <section class="app-card">
+                        <h2 class="text-lg font-medium text-wizard mb-2"><span class="wz-hl">{{ __('Packing') }}</span></h2>
+                        <p class="text-sm text-wizard">{{ __('Packed on :date', ['date' => $order->packed_at->format('d M Y, g:i A')]) }}</p>
                     </section>
                 @endif
             </div>
 
             <!-- Timeline -->
             <div class="lg:col-span-4">
-                <section class="border border-line rounded-md p-6">
-                    <h2 class="text-xl font-semibold text-ink mb-4">{{ __('Timeline') }}</h2>
+                <section class="app-card">
+                    <h2 class="text-lg font-medium text-wizard mb-4"><span class="wz-hl">{{ __('Timeline') }}</span></h2>
 
-                    <ol class="relative border-l border-ink ml-1.5 space-y-5">
+                    <ol class="relative border-l-[1.5px] border-wizard ml-2 space-y-5">
                         @foreach ($order->statusHistories as $entry)
                             <li class="pl-5 relative">
-                                <span class="absolute -left-[4.5px] top-1.5 w-2 h-2 bg-ink"></span>
-                                <p class="text-sm font-medium text-ink">
+                                <span class="absolute -left-[5.5px] top-1.5 w-2.5 h-2.5 rounded-full bg-lime border border-wizard"></span>
+                                <p class="text-sm font-medium text-wizard">
                                     {{ $entry->to_status->label() }}
                                 </p>
                                 @if ($entry->note)
-                                    <p class="text-xs text-muted mt-0.5">{{ $entry->note }}</p>
+                                    <p class="text-xs text-wizard/70 mt-0.5">{{ $entry->note }}</p>
                                 @endif
-                                <p class="text-xs text-muted mt-1">
+                                <p class="font-mono text-xs text-wizard/60 mt-1">
                                     {{ $entry->created_at->format('d M Y, g:i A') }}
                                     &middot;
                                     {{ $entry->changedBy?->name ?? ($order->isStorefront() ? __('Customer (Storefront)') : __('System')) }}

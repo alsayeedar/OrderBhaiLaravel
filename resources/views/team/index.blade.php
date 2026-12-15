@@ -34,14 +34,14 @@
             </x-notice>
         @endif
 
-        <div data-tour="team-tabs" class="flex flex-wrap items-center gap-6 border-b border-line" role="tablist" aria-label="{{ __('Team sections') }}">
+        <div data-tour="team-tabs" class="app-tab-bar" role="tablist" aria-label="{{ __('Team sections') }}">
             <button
                 type="button"
                 role="tab"
                 :aria-selected="(tab === 'members').toString()"
                 @click="tab = 'members'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'members' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'members' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Team members') }} ({{ $members->count() }})
             </button>
@@ -50,15 +50,15 @@
                 role="tab"
                 :aria-selected="(tab === 'add').toString()"
                 @click="tab = 'add'"
-                class="pb-3 -mb-px text-sm transition-colors duration-120 min-h-[44px] sm:min-h-0"
-                :class="tab === 'add' ? 'border-b-2 border-ink font-semibold text-ink' : 'text-muted hover:text-ink'"
+                class="app-tab"
+                :class="tab === 'add' ? 'app-tab-on' : 'app-tab-off'"
             >
                 {{ __('Add team member') }}
             </button>
         </div>
 
         <!-- Members tab -->
-        <div x-show="tab === 'members'">
+        <div x-show="tab === 'members'" class="app-card">
             <!-- Desktop table -->
             <div class="hidden sm:block">
                 <x-table :headers="[__('Name'), __('Email'), __('Role'), __('Actions')]">
@@ -160,8 +160,8 @@
         </div>
 
         <!-- Add member tab -->
-        <section x-show="tab === 'add'" x-cloak class="max-w-xl border border-line rounded-md p-6">
-            <h2 class="text-lg font-semibold text-ink mb-4">{{ __('Add team member') }}</h2>
+        <section x-show="tab === 'add'" x-cloak class="max-w-xl app-card">
+            <h2 class="text-lg font-medium text-wizard mb-4"><span class="wz-hl">{{ __('Add team member') }}</span></h2>
 
             <form method="POST" action="{{ route('team.store') }}" class="space-y-4">
                 @csrf

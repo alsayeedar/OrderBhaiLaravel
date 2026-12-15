@@ -74,8 +74,8 @@
             </x-notice>
         @enderror
 
-        <section data-tour="order-form-customer" class="space-y-4">
-            <h2 class="text-xl font-semibold text-ink border-b border-line pb-2">{{ __('Customer') }}</h2>
+        <section data-tour="order-form-customer" class="app-card space-y-4">
+            <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Customer') }}</span></h2>
 
             <div>
                 <x-label for="customer_phone" :value="__('Phone number')" />
@@ -130,9 +130,9 @@
             </div>
         </section>
 
-        <section data-tour="order-form-items" class="space-y-4">
-            <div class="flex items-center justify-between border-b border-line pb-2">
-                <h2 class="text-xl font-semibold text-ink">{{ __('Items') }}</h2>
+        <section data-tour="order-form-items" class="app-card space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Items') }}</span></h2>
             </div>
 
             <x-field-error :messages="$errors->get('items')" />
@@ -299,8 +299,8 @@
             </div>
         </section>
 
-        <section class="space-y-4">
-            <h2 class="text-xl font-semibold text-ink border-b border-line pb-2">{{ __('Charges and notes') }}</h2>
+        <section class="app-card space-y-4">
+            <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Charges and notes') }}</span></h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -342,23 +342,23 @@
 
     <!-- Right column: Summary -->
     <div class="lg:col-span-5">
-        <div data-tour="order-form-summary" class="border border-line rounded-md p-6 space-y-4 lg:sticky lg:top-8">
-            <h2 class="text-xl font-semibold text-ink border-b border-line pb-2">{{ __('Summary') }}</h2>
+        <div data-tour="order-form-summary" class="app-card space-y-4 lg:sticky lg:top-24">
+            <h2 class="text-lg font-medium text-wizard border-b border-wizard/15 pb-3"><span class="wz-hl">{{ __('Summary') }}</span></h2>
 
             <dl class="space-y-3 text-sm">
                 <div class="flex items-center justify-between">
-                    <dt class="text-muted">{{ __('Subtotal') }}</dt>
+                    <dt class="text-wizard/65">{{ __('Subtotal') }}</dt>
                     <dd class="font-medium tabular-nums" x-text="formatMoney(subtotal)"></dd>
                 </div>
                 <div class="flex items-center justify-between">
-                    <dt class="text-muted">{{ __('Delivery charge') }}</dt>
+                    <dt class="text-wizard/65">{{ __('Delivery charge') }}</dt>
                     <dd class="font-medium tabular-nums" x-text="formatMoney(safeNumber(deliveryCharge))"></dd>
                 </div>
                 <div class="flex items-center justify-between">
-                    <dt class="text-muted">{{ __('Discount') }}</dt>
+                    <dt class="text-wizard/65">{{ __('Discount') }}</dt>
                     <dd class="font-medium tabular-nums" x-text="formatMoney(safeNumber(discount))"></dd>
                 </div>
-                <div class="flex items-center justify-between pt-3 border-t border-line text-base font-semibold">
+                <div class="flex items-center justify-between pt-3 border-t border-wizard/15 text-base font-semibold">
                     <dt>{{ __('Total') }}</dt>
                     <dd class="tabular-nums" x-text="formatMoney(totalAmount)"></dd>
                 </div>
@@ -378,9 +378,9 @@
                 <x-field-error :messages="$errors->get('advance_paid')" />
             </div>
 
-            <div class="pt-3 border-t border-ink flex items-center justify-between">
-                <span class="text-sm font-medium text-ink">{{ __('To collect (COD)') }}</span>
-                <span class="text-2xl font-semibold text-ink tabular-nums" x-text="formatMoney(codAmount)"></span>
+            <div class="pt-3 border-t-[1.5px] border-wizard flex items-center justify-between">
+                <span class="text-sm font-medium text-wizard"><span class="wz-hl">{{ __('To collect (COD)') }}</span></span>
+                <span class="text-2xl font-medium text-wizard tabular-nums" x-text="formatMoney(codAmount)"></span>
             </div>
 
             <div class="pt-2">

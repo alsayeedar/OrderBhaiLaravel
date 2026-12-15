@@ -9,17 +9,17 @@
     </x-page-header>
 
     <div class="mt-6 space-y-6">
-        <div data-tour="admin-subs-kpis" class="grid grid-cols-2 xl:grid-cols-4 border border-line rounded-md overflow-hidden divide-y xl:divide-y-0 xl:divide-x divide-line">
-            <div class="p-5">
+        <div data-tour="admin-subs-kpis" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="app-card">
                 <x-stat :label="__('Active subscriptions')" :value="$activeCount" />
             </div>
-            <div class="p-5 border-l border-line xl:border-l-0">
-                <x-stat :label="__('Active paid')" :value="$activePaidCount" />
+            <div class="app-card-dark">
+                <x-stat :dark="true" :label="__('Active paid')" :value="$activePaidCount" />
             </div>
-            <div class="p-5">
+            <div class="app-card">
                 <x-stat :label="__('Expiring in 7 days')" :value="$expiringSoonCount" />
             </div>
-            <div class="p-5 border-l border-line xl:border-l-0">
+            <div class="app-card">
                 <x-stat :label="__('Expired / cancelled')" :value="$endedCount" />
             </div>
         </div>
@@ -58,7 +58,7 @@
         @if ($subscriptions->isEmpty())
             <x-empty-state :message="__('No subscriptions match this filter.')" />
         @else
-            <div data-tour="admin-subs-list" class="space-y-6">
+            <div data-tour="admin-subs-list" class="app-card space-y-5">
             <div class="hidden sm:block">
                 <x-table :headers="[__('Shop'), __('Plan'), ['label' => __('Price'), 'align' => 'right'], __('Period'), __('Reference'), __('Status')]">
                     @foreach ($subscriptions as $subscription)
@@ -67,15 +67,15 @@
                                 && $subscription->ends_on !== null
                                 && $subscription->ends_on->lte(now('Asia/Dhaka')->addDays(7));
                             $badgeStatus = match ($subscription->status) {
-                                'active' => 'confirmed',
+                                'active' => 'delivered',
                                 'expired' => 'returned',
                                 default => 'cancelled',
                             };
                         @endphp
-                        <tr class="h-[52px] hover:bg-surface">
-                            <td class="py-3 px-2 font-medium text-ink">
+                        <tr class="h-[52px] hover:bg-mist/40">
+                            <td class="py-3 px-2 font-medium text-wizard">
                                 @if ($subscription->tenant)
-                                    <a href="{{ route('admin.tenants.show', $subscription->tenant) }}" class="underline underline-offset-[3px]">
+                                    <a href="{{ route('admin.tenants.show', $subscription->tenant) }}" class="underline underline-offset-4">
                                         {{ $subscription->tenant->shop_name }}
                                     </a>
                                 @else
@@ -84,15 +84,15 @@
                             </td>
                             <td class="py-3 px-2">{{ $subscription->plan?->name ?? '—' }}</td>
                             <td class="py-3 px-2 text-right"><x-money :amount="$subscription->plan?->price_bdt ?? 0" /></td>
-                            <td class="py-3 px-2 text-sm text-muted whitespace-nowrap">
+                            <td class="py-3 px-2 text-sm text-wizard/70 whitespace-nowrap">
                                 {{ $subscription->starts_on->format('d M Y') }}
                                 &ndash;
                                 {{ $subscription->ends_on?->format('d M Y') ?? __('Ongoing') }}
                                 @if ($expiringSoon)
-                                    <span class="ml-1.5 text-xs font-semibold text-ink">{{ __('Expiring soon') }}</span>
+                                    <span class="ml-1.5 badge badge-danger">{{ __('Expiring soon') }}</span>
                                 @endif
                             </td>
-                            <td class="py-3 px-2 text-xs text-muted tabular-nums">{{ $subscription->payment_reference ?? '—' }}</td>
+                            <td class="py-3 px-2 font-mono text-xs text-wizard/65 tabular-nums">{{ $subscription->payment_reference ?? '—' }}</td>
                             <td class="py-3 px-2">
                                 <x-badge :status="$badgeStatus" :label="ucfirst($subscription->status)" />
                             </td>
@@ -101,14 +101,14 @@
                 </x-table>
             </div>
 
-            <div class="sm:hidden divide-y divide-line border-t border-b border-line">
+            <div class="sm:hidden divide-y divide-wizard/10">
                 @foreach ($subscriptions as $subscription)
                     <div class="py-4 space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-ink">{{ $subscription->tenant?->shop_name ?? '—' }}</span>
-                            <span class="text-xs font-medium text-ink">{{ ucfirst($subscription->status) }}</span>
+                            <span class="font-semibold text-wizard">{{ $subscription->tenant?->shop_name ?? '—' }}</span>
+                            <span class="font-mono text-xs font-medium text-wizard">{{ ucfirst($subscription->status) }}</span>
                         </div>
-                        <p class="text-sm text-muted">
+                        <p class="text-sm text-wizard/70">
                             {{ $subscription->plan?->name }} &middot; {{ $subscription->starts_on->format('d M Y') }} – {{ $subscription->ends_on?->format('d M Y') ?? __('Ongoing') }}
                         </p>
                     </div>

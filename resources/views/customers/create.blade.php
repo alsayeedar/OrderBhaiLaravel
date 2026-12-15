@@ -1,11 +1,9 @@
 <x-app-layout :title="__('New customer')">
-    <x-page-header :title="__('New customer')">
-        <x-slot:actions>
-            <x-button variant="secondary" :href="route('customers.index')">{{ __('Back to customers') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+    <x-slot:actions>
+        <x-button variant="secondary" :href="route('customers.index')">{{ __('Back to customers') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 max-w-xl app-card">
+    <div class="max-w-xl app-card">
         <form method="POST" action="{{ route('customers.store') }}" class="space-y-4">
             @csrf
 

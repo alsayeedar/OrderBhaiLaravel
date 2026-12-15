@@ -7,14 +7,12 @@
     ];
 @endphp
 
-<x-app-layout :title="__('Platform Admin')">
-    <x-page-header :title="__('Platform Admin')" :subtitle="__('Platform-wide shops, orders, and subscription revenue')">
-        <x-slot:actions>
-            <x-button :href="route('admin.tenants.index')" :full-mobile="true" data-tour="admin-shops">{{ __('Manage shops') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+<x-app-layout :title="__('Platform Admin')" :subtitle="__('Platform-wide shops, orders, and subscription revenue')">
+    <x-slot:actions>
+        <x-button :href="route('admin.tenants.index')" :full-mobile="true" data-tour="admin-shops">{{ __('Manage shops') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 space-y-6">
+    <div class="space-y-6">
         @if ($suspendedTenants > 0)
             <x-notice variant="important" :title="__(':count suspended shop(s) on the platform.', ['count' => $suspendedTenants])">
                 <a href="{{ route('admin.tenants.index', ['status' => 'suspended']) }}" class="underline underline-offset-4 font-medium">

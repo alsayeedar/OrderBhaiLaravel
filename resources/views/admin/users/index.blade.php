@@ -1,7 +1,5 @@
-<x-app-layout :title="__('Platform users')">
-    <x-page-header :title="__('Platform users')" :subtitle="__('Read-only directory of shop owners and staff across all workspaces')" />
-
-    <div class="mt-6 space-y-6">
+<x-app-layout :title="__('Platform users')" :subtitle="__('Read-only directory of shop owners and staff across all workspaces')">
+    <div class="space-y-6">
         <div data-tour="admin-users-kpis" class="grid gap-5 sm:grid-cols-3">
             <div class="app-card-dark">
                 <x-stat :dark="true" :label="__('Total shop users')" :value="$totalUsers" />

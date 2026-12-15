@@ -29,50 +29,54 @@
                     $appPlan = $appTenant?->currentPlan();
                     $appLimiter = app(\App\Services\PlanLimiter::class);
                     $todayBangla = now('Asia/Dhaka')->format('l, j F Y');
+                    $topbarTitle = filled($title ?? null)
+                        ? $title
+                        : ($appUser?->is_super_admin ? __('Platform Admin') : ($appTenant?->shop_name ?? config('app.name', 'OrderBhai')));
+                    $topbarSubtitle = filled($subtitle ?? null)
+                        ? $subtitle
+                        : ($appUser?->is_super_admin
+                            ? __('Platform administration').' · '.$todayBangla
+                            : ($appTenant ? $appTenant->shop_name.' · '.$todayBangla : null));
                 @endphp
 
                 <!-- Desktop sticky workspace bar -->
                 <header class="hidden lg:flex sticky top-0 z-20 h-[76px] items-center justify-between gap-4 border-b border-wizard/15 bg-white px-8 shrink-0">
                     <div class="min-w-0">
                         <h1 class="text-xl font-medium leading-tight text-wizard truncate">
-                            {{ filled($title ?? null) ? $title : ($appUser?->is_super_admin ? __('Platform Admin') : ($appTenant?->shop_name ?? config('app.name', 'OrderBhai'))) }}
+                            {{ $topbarTitle }}
                         </h1>
-                        <p class="app-lbl truncate mt-0.5">
-                            @if ($appUser?->is_super_admin)
-                                {{ __('Platform administration') }} · {{ $todayBangla }}
-                            @elseif ($appTenant)
-                                {{ $appTenant->shop_name }} · {{ $todayBangla }}
-                            @endif
-                        </p>
+                        @if ($topbarSubtitle)
+                            <p class="app-lbl truncate mt-0.5">{{ $topbarSubtitle }}</p>
+                        @endif
                     </div>
 
                     <div class="flex items-center gap-3 shrink-0">
-                        @if ($appUser && ! $appUser->is_super_admin && $appUser->hasRole('owner', 'manager', 'staff', 'packer'))
-                            <form method="GET" action="{{ route('orders.index') }}" class="hidden xl:block">
-                                <label class="relative block">
-                                    <span class="sr-only">{{ __('Search orders') }}</span>
-                                    <input
-                                        type="search"
-                                        name="search"
-                                        value="{{ request()->routeIs('orders.index') ? request('search') : '' }}"
-                                        placeholder="{{ __('Search order, name or phone') }}"
-                                        class="w-64 rounded-[10px] border-[1.5px] border-wizard bg-white px-4 py-2 font-mono text-xs text-wizard placeholder:text-wizard/45 focus:bg-lime/15 focus:ring-0 focus:outline-none"
-                                    >
-                                </label>
-                            </form>
-                        @elseif ($appUser?->is_super_admin)
-                            <form method="GET" action="{{ route('admin.tenants.index') }}" class="hidden xl:block">
-                                <label class="relative block">
-                                    <span class="sr-only">{{ __('Search shops') }}</span>
-                                    <input
-                                        type="search"
-                                        name="search"
-                                        value="{{ request()->routeIs('admin.tenants.index') ? request('search') : '' }}"
-                                        placeholder="{{ __('Search shop name or slug') }}"
-                                        class="w-60 rounded-[10px] border-[1.5px] border-wizard bg-white px-4 py-2 font-mono text-xs text-wizard placeholder:text-wizard/45 focus:bg-lime/15 focus:ring-0 focus:outline-none"
-                                    >
-                                </label>
-                            </form>
+                        @if (request()->routeIs('dashboard', 'admin.dashboard'))
+                            @if ($appUser && ! $appUser->is_super_admin && $appUser->hasRole('owner', 'manager', 'staff', 'packer'))
+                                <form method="GET" action="{{ route('orders.index') }}" class="hidden xl:block">
+                                    <label class="relative block">
+                                        <span class="sr-only">{{ __('Search orders') }}</span>
+                                        <input
+                                            type="search"
+                                            name="search"
+                                            placeholder="{{ __('Search order, name or phone') }}"
+                                            class="w-60 rounded-[10px] border-[1.5px] border-wizard bg-white px-4 py-2 font-mono text-xs text-wizard placeholder:text-wizard/45 focus:bg-lime/15 focus:ring-0 focus:outline-none"
+                                        >
+                                    </label>
+                                </form>
+                            @elseif ($appUser?->is_super_admin)
+                                <form method="GET" action="{{ route('admin.tenants.index') }}" class="hidden xl:block">
+                                    <label class="relative block">
+                                        <span class="sr-only">{{ __('Search shops') }}</span>
+                                        <input
+                                            type="search"
+                                            name="search"
+                                            placeholder="{{ __('Search shop name or slug') }}"
+                                            class="w-60 rounded-[10px] border-[1.5px] border-wizard bg-white px-4 py-2 font-mono text-xs text-wizard placeholder:text-wizard/45 focus:bg-lime/15 focus:ring-0 focus:outline-none"
+                                        >
+                                    </label>
+                                </form>
+                            @endif
                         @endif
 
                         <button
@@ -107,19 +111,32 @@
                             </button>
                         </form>
 
-                        @if ($appUser && ! $appUser->is_super_admin && $appUser->hasRole('owner', 'manager', 'staff'))
-                            <a href="{{ route('orders.create') }}" class="btn-primary min-h-[38px] px-4 py-2 text-xs">
-                                + {{ __('New order') }}
-                            </a>
-                        @elseif ($appUser?->is_super_admin)
-                            <a href="{{ route('admin.tenants.index') }}" class="btn-primary min-h-[38px] px-4 py-2 text-xs">
-                                {{ __('Manage shops') }}
-                            </a>
-                        @endif
+                        @isset($actions)
+                            <div class="flex items-center gap-2.5 whitespace-nowrap">
+                                {{ $actions }}
+                            </div>
+                        @endisset
                     </div>
                 </header>
 
-                <main id="main-content" class="w-full flex-1 px-5 py-6 lg:px-8 lg:pt-3 lg:pb-8">
+                <main id="main-content" class="w-full flex-1 px-5 py-6 lg:px-8 lg:py-7">
+                    <!-- Mobile page header -->
+                    <div class="lg:hidden mb-6 pb-4 border-b border-wizard/15 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h1 class="text-2xl leading-tight font-medium tracking-[-0.02em] text-wizard">
+                                {{ $topbarTitle }}
+                            </h1>
+                            @if (filled($subtitle ?? null))
+                                <p class="mt-1 font-mono text-xs text-wizard/65">{{ $subtitle }}</p>
+                            @endif
+                        </div>
+                        @isset($actions)
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                {{ $actions }}
+                            </div>
+                        @endisset
+                    </div>
+
                     @if (config('orderbhai.demo_mode'))
                         <div class="mb-6">
                             <x-notice>

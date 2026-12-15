@@ -8,10 +8,8 @@
     }
 @endphp
 
-<x-app-layout :title="__('Payments')">
-    <x-page-header :title="__('Payment gateways')" :subtitle="__('Configure bKash and Stripe credentials for subscription upgrades and review platform payment attempts')" />
-
-    <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
+<x-app-layout :title="__('Payments')" :subtitle="__('Configure bKash and Stripe credentials for subscription upgrades and review platform payment attempts')">
+    <div class="space-y-6" x-data="{ tab: @js($initialTab) }">
         <div data-tour="admin-payments-kpis" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <div class="app-card-dark">
                 <x-stat :dark="true" :label="__('Collected revenue')">

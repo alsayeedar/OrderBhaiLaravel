@@ -5,10 +5,8 @@
     }
 @endphp
 
-<x-app-layout :title="__('System & sync')">
-    <x-page-header :title="__('System & sync monitor')" :subtitle="__('Courier sync health, scheduled jobs, and database queues')" />
-
-    <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
+<x-app-layout :title="__('System & sync')" :subtitle="__('Courier sync health, scheduled jobs, and database queues')">
+    <div class="space-y-6" x-data="{ tab: @js($initialTab) }">
         <div data-tour="admin-system-kpis" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <div class="app-card">
                 <x-stat :label="__('Total shipments')" :value="$totalShipments" />

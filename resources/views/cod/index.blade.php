@@ -1,7 +1,5 @@
-<x-app-layout :title="__('COD reconciliation')">
-    <x-page-header :title="__('COD reconciliation')" :subtitle="__('Expected vs. received cash from couriers.')" />
-
-    <div class="mt-6 space-y-8">
+<x-app-layout :title="__('COD reconciliation')" :subtitle="__('Expected vs. received cash from couriers.')">
+    <div class="space-y-8">
         <!-- Summary KPI cards -->
         <div data-tour="cod-summary" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <div class="app-card">

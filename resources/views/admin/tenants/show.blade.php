@@ -8,15 +8,13 @@
     }
 @endphp
 
-<x-app-layout :title="$tenant->shop_name">
-    <x-page-header :title="$tenant->shop_name" :subtitle="$tenant->slug">
-        <x-slot:actions>
-            <x-badge :status="$tenant->status === 'active' ? 'delivered' : 'suspended'" :label="ucfirst($tenant->status)" />
-            <x-button variant="secondary" :href="route('admin.tenants.index')">{{ __('Back to shops') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+<x-app-layout :title="$tenant->shop_name" :subtitle="$tenant->slug">
+    <x-slot:actions>
+        <x-badge :status="$tenant->status === 'active' ? 'delivered' : 'suspended'" :label="ucfirst($tenant->status)" />
+        <x-button variant="secondary" :href="route('admin.tenants.index')">{{ __('Back to shops') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
+    <div class="space-y-6" x-data="{ tab: @js($initialTab) }">
         <!-- Usage & read-only metrics -->
         <div data-tour="admin-tenant-metrics" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <div class="app-card">

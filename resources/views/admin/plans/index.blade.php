@@ -8,10 +8,8 @@
     }
 @endphp
 
-<x-app-layout :title="__('Plans')">
-    <x-page-header :title="__('Subscription plans')" :subtitle="__('Manage pricing, monthly order limits, user seats, and feature gates.')" />
-
-    <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
+<x-app-layout :title="__('Plans')" :subtitle="__('Manage pricing, monthly order limits, user seats, and feature gates.')">
+    <div class="space-y-6" x-data="{ tab: @js($initialTab) }">
         <div data-tour="admin-plans-tabs" class="app-tab-bar" role="tablist" aria-label="{{ __('Plans sections') }}">
             <button
                 type="button"

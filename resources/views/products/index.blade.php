@@ -1,36 +1,34 @@
-<x-app-layout :title="__('Products')">
-    <x-page-header
-        :title="__('Products')"
-        :subtitle="$productLimit !== null
-            ? __(':used of :limit products used on :plan plan.', ['used' => $productCount, 'limit' => $productLimit, 'plan' => $plan?->name ?? 'Free'])
-            : __(':used products · Unlimited on :plan plan.', ['used' => $productCount, 'plan' => $plan?->name ?? 'Pro'])"
-    >
-        @if (($canGenerateStorefrontLink && $shareableProducts->isNotEmpty()) || auth()->user()->can('create', \App\Models\Product::class))
-            <x-slot:actions>
-                @if ($canGenerateStorefrontLink && $shareableProducts->isNotEmpty())
-                    <x-button
-                        type="button"
-                        variant="secondary"
-                        x-data
-                        data-tour="products-order-link"
-                        @click="$dispatch('open-modal', 'order-link-builder')"
-                        :full-mobile="true"
-                    >
-                        {{ __('Create order link') }}
-                    </x-button>
+<x-app-layout
+    :title="__('Products')"
+    :subtitle="$productLimit !== null
+        ? __(':used of :limit products used on :plan plan.', ['used' => $productCount, 'limit' => $productLimit, 'plan' => $plan?->name ?? 'Free'])
+        : __(':used products · Unlimited on :plan plan.', ['used' => $productCount, 'plan' => $plan?->name ?? 'Pro'])"
+>
+    @if (($canGenerateStorefrontLink && $shareableProducts->isNotEmpty()) || auth()->user()->can('create', \App\Models\Product::class))
+        <x-slot:actions>
+            @if ($canGenerateStorefrontLink && $shareableProducts->isNotEmpty())
+                <x-button
+                    type="button"
+                    variant="secondary"
+                    x-data
+                    data-tour="products-order-link"
+                    @click="$dispatch('open-modal', 'order-link-builder')"
+                    :full-mobile="true"
+                >
+                    {{ __('Create order link') }}
+                </x-button>
+            @endif
+            @can('create', \App\Models\Product::class)
+                @if ($canAddProduct)
+                    <x-button :href="route('products.create')" :full-mobile="true">+ {{ __('New product') }}</x-button>
+                @else
+                    <x-button type="button" :disabled="true" :full-mobile="true">{{ __('Product limit reached') }}</x-button>
                 @endif
-                @can('create', \App\Models\Product::class)
-                    @if ($canAddProduct)
-                        <x-button :href="route('products.create')" :full-mobile="true">{{ __('New product') }}</x-button>
-                    @else
-                        <x-button type="button" :disabled="true" :full-mobile="true">{{ __('Product limit reached') }}</x-button>
-                    @endif
-                @endcan
-            </x-slot:actions>
-        @endif
-    </x-page-header>
+            @endcan
+        </x-slot:actions>
+    @endif
 
-    <div class="mt-6 space-y-6">
+    <div class="space-y-6">
         @if (! $canAddProduct && auth()->user()->can('create', \App\Models\Product::class))
             <x-notice variant="critical" :title="__('Product limit reached.')">
                 {{ __('You have reached :limit products on your :plan plan. Delete an unused product or upgrade to add more.', [

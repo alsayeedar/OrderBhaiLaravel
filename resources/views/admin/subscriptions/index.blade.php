@@ -1,14 +1,12 @@
-<x-app-layout :title="__('Subscriptions')">
-    <x-page-header :title="__('Subscriptions & billing ledger')" :subtitle="__('Platform-wide subscription history, renewals, and expiry checks')">
-        <x-slot:actions>
-            <form data-tour="admin-subs-expire" method="POST" action="{{ route('admin.subscriptions.expire') }}">
-                @csrf
-                <x-button type="submit" variant="secondary" :full-mobile="true">{{ __('Run expiry check') }}</x-button>
-            </form>
-        </x-slot:actions>
-    </x-page-header>
+<x-app-layout :title="__('Subscriptions')" :subtitle="__('Platform-wide subscription history, renewals, and expiry checks')">
+    <x-slot:actions>
+        <form data-tour="admin-subs-expire" method="POST" action="{{ route('admin.subscriptions.expire') }}">
+            @csrf
+            <x-button type="submit" variant="secondary" :full-mobile="true">{{ __('Run expiry check') }}</x-button>
+        </form>
+    </x-slot:actions>
 
-    <div class="mt-6 space-y-6">
+    <div class="space-y-6">
         <div data-tour="admin-subs-kpis" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <div class="app-card">
                 <x-stat :label="__('Active subscriptions')" :value="$activeCount" />

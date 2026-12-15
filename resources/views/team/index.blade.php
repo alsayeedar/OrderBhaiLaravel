@@ -8,17 +8,15 @@
     }
 @endphp
 
-<x-app-layout :title="__('Team')">
-    <x-page-header
-        :title="__('Team')"
-        :subtitle="__(':used of :limit team members on :plan plan', [
-            'used' => $userCount,
-            'limit' => $userLimit,
-            'plan' => $plan?->name ?? 'Free',
-        ])"
-    />
-
-    <div class="mt-6 space-y-6" x-data="{ tab: @js($initialTab) }">
+<x-app-layout
+    :title="__('Team')"
+    :subtitle="__(':used of :limit team members on :plan plan', [
+        'used' => $userCount,
+        'limit' => $userLimit,
+        'plan' => $plan?->name ?? 'Free',
+    ])"
+>
+    <div class="space-y-6" x-data="{ tab: @js($initialTab) }">
         @error('limit')
             <x-notice variant="important" :title="__('Team member limit reached.')">
                 {{ $message }}

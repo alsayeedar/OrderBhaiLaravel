@@ -1,11 +1,9 @@
 <x-app-layout :title="__('New order')">
-    <x-page-header :title="__('New order')">
-        <x-slot:actions>
-            <x-button variant="secondary" :href="route('orders.index')">{{ __('Back to orders') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+    <x-slot:actions>
+        <x-button variant="secondary" :href="route('orders.index')">{{ __('Back to orders') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 space-y-6">
+    <div class="space-y-6">
         @if (! $canCreateOrder)
             <x-notice variant="critical" :title="__('Monthly order limit reached.')">
                 {{ __('You have used :used of :limit orders on your :plan plan this month.', [

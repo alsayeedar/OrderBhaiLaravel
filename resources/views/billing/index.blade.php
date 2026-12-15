@@ -1,7 +1,5 @@
-<x-app-layout :title="__('Billing and plans')">
-    <x-page-header :title="__('Billing and plans')" :subtitle="__('Current usage and subscription plans.')" />
-
-    <div class="mt-6 space-y-6">
+<x-app-layout :title="__('Billing and plans')" :subtitle="__('Current usage and subscription plans.')">
+    <div class="space-y-6">
         <!-- Usage summary -->
         <div data-tour="billing-usage" class="grid gap-5 sm:grid-cols-3">
             <div class="app-card">

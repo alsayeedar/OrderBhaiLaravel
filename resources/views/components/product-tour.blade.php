@@ -129,11 +129,12 @@
                 }
             },
 
+            findTarget(target) {
+                return [...document.querySelectorAll(`[data-tour="${target}"]`)].find((el) => el.offsetParent !== null) || null;
+            },
+
             resolveSteps() {
-                this.availableSteps = this.rawSteps.filter((step) => {
-                    const el = document.querySelector(`[data-tour="${step.target}"]`);
-                    return Boolean(el && el.offsetParent !== null);
-                });
+                this.availableSteps = this.rawSteps.filter((step) => Boolean(this.findTarget(step.target)));
                 window.dispatchEvent(new CustomEvent('tour:ready', {
                     detail: { available: this.availableSteps.length > 0 },
                 }));
@@ -160,7 +161,7 @@
                     return;
                 }
 
-                const el = document.querySelector(`[data-tour="${step.target}"]`);
+                const el = this.findTarget(step.target);
                 if (!el) {
                     return;
                 }
@@ -174,7 +175,7 @@
             positionCurrent() {
                 const step = this.currentStep();
                 if (!step) return;
-                const el = document.querySelector(`[data-tour="${step.target}"]`);
+                const el = this.findTarget(step.target);
                 if (!el) return;
 
                 const r = el.getBoundingClientRect();

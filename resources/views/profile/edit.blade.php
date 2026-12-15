@@ -10,10 +10,8 @@
     }
 @endphp
 
-<x-app-layout :title="__('Profile')">
-    <x-page-header :title="__('Profile')" :subtitle="__('Manage your personal details, password, and account access.')" />
-
-    <div class="mt-6" x-data="{ tab: @js($initialTab) }">
+<x-app-layout :title="__('Profile')" :subtitle="__('Manage your personal details, password, and account access.')">
+    <div x-data="{ tab: @js($initialTab) }">
         <div class="app-tab-bar" role="tablist" aria-label="{{ __('Profile sections') }}">
             <button
                 type="button"

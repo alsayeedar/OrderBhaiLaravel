@@ -1,11 +1,9 @@
 <x-app-layout :title="__('Edit :name', ['name' => $customer->name])">
-    <x-page-header :title="__('Edit customer')">
-        <x-slot:actions>
-            <x-button variant="secondary" :href="route('customers.index')">{{ __('Back to customers') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+    <x-slot:actions>
+        <x-button variant="secondary" :href="route('customers.index')">{{ __('Back to customers') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 max-w-xl space-y-6">
+    <div class="max-w-xl space-y-6">
         @if ($customer->isHighRisk())
             <x-notice variant="important" :title="__('This customer has returned :count orders.', ['count' => $customer->returned_count])">
                 {{ __('Confirm payment before shipping.') }}

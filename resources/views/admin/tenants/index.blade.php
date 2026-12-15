@@ -1,11 +1,9 @@
-<x-app-layout :title="__('Shops')">
-    <x-page-header :title="__('Shops')" :subtitle="__('Search, filter, and manage seller workspaces')">
-        <x-slot:actions>
-            <x-button variant="secondary" :href="route('admin.dashboard')">{{ __('Platform overview') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+<x-app-layout :title="__('Shops')" :subtitle="__('Search, filter, and manage seller workspaces')">
+    <x-slot:actions>
+        <x-button variant="secondary" :href="route('admin.dashboard')">{{ __('Platform overview') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 space-y-6">
+    <div class="space-y-6">
         <!-- Search & filters -->
         <form data-tour="admin-tenants-filters" method="GET" action="{{ route('admin.tenants.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
             <div class="flex-1 max-w-sm">

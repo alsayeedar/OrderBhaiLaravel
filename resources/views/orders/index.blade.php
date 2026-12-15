@@ -1,16 +1,14 @@
 <x-app-layout :title="__('Orders')">
-    <x-page-header :title="__('Orders')">
-        @can('create', \App\Models\Order::class)
-            <x-slot:actions>
-                @if (auth()->user()->hasRole(\App\Enums\UserRole::Owner, \App\Enums\UserRole::Manager) && app(\App\Services\PlanLimiter::class)->hasFeature(auth()->user()->tenant, 'courier'))
-                    <x-button variant="secondary" :href="route('orders.batch')">{{ __('Bulk dispatch') }}</x-button>
-                @endif
-                <x-button :href="route('orders.create')" :full-mobile="true">{{ __('New order') }}</x-button>
-            </x-slot:actions>
-        @endcan
-    </x-page-header>
+    @can('create', \App\Models\Order::class)
+        <x-slot:actions>
+            @if (auth()->user()->hasRole(\App\Enums\UserRole::Owner, \App\Enums\UserRole::Manager) && app(\App\Services\PlanLimiter::class)->hasFeature(auth()->user()->tenant, 'courier'))
+                <x-button variant="secondary" :href="route('orders.batch')">{{ __('Bulk dispatch') }}</x-button>
+            @endif
+            <x-button :href="route('orders.create')" :full-mobile="true">+ {{ __('New order') }}</x-button>
+        </x-slot:actions>
+    @endcan
 
-    <div class="mt-6 space-y-6">
+    <div class="space-y-6">
         <!-- Status tabs -->
         <nav data-tour="orders-tabs" class="app-tab-bar" aria-label="{{ __('Order status filter') }}">
             <a

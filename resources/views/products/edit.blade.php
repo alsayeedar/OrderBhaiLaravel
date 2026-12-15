@@ -6,13 +6,11 @@
 @endphp
 
 <x-app-layout :title="__('Edit :name', ['name' => $product->name])">
-    <x-page-header :title="__('Edit product')">
-        <x-slot:actions>
-            <x-button variant="secondary" :href="route('products.index')">{{ __('Back to products') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+    <x-slot:actions>
+        <x-button variant="secondary" :href="route('products.index')">{{ __('Back to products') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6" x-data="{ tab: @js($initialTab) }">
+    <div x-data="{ tab: @js($initialTab) }">
         <div class="app-tab-bar" role="tablist" aria-label="{{ __('Product actions') }}">
             <button
                 type="button"

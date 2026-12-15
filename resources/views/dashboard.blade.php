@@ -16,22 +16,20 @@
         ];
 @endphp
 
-<x-app-layout :title="__('Dashboard')">
-    <x-page-header
-        :title="__('Dashboard')"
-        :subtitle="$tenant ? __(':shop · :plan plan', ['shop' => $tenant->shop_name, 'plan' => $plan?->name ?? 'Free']) : null"
-    >
-        <x-slot:actions>
-            @if (auth()->user()->hasRole('owner', 'manager'))
-                <x-button variant="secondary" :href="route('cod.index')" data-tour="store-cod">{{ __('COD reconciliation') }}</x-button>
-            @endif
-            @can('create', \App\Models\Order::class)
-                <x-button :href="route('orders.create')" :full-mobile="true" data-tour="store-new-order">+ {{ __('New order') }}</x-button>
-            @endcan
-        </x-slot:actions>
-    </x-page-header>
+<x-app-layout
+    :title="__('Dashboard')"
+    :subtitle="$tenant ? __(':shop · :plan plan', ['shop' => $tenant->shop_name, 'plan' => $plan?->name ?? 'Free']) : null"
+>
+    <x-slot:actions>
+        @if (auth()->user()->hasRole('owner', 'manager'))
+            <x-button variant="secondary" :href="route('cod.index')" data-tour="store-cod">{{ __('COD reconciliation') }}</x-button>
+        @endif
+        @can('create', \App\Models\Order::class)
+            <x-button :href="route('orders.create')" :full-mobile="true" data-tour="store-new-order">+ {{ __('New order') }}</x-button>
+        @endcan
+    </x-slot:actions>
 
-    <div class="mt-6 space-y-6">
+    <div class="space-y-6">
         @if (auth()->user()->hasRole('owner', 'manager') && isset($metrics))
             <!-- 4 Headline KPI cards -->
             <section data-tour="store-kpis" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Key numbers') }}">

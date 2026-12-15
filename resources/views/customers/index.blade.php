@@ -1,11 +1,9 @@
 <x-app-layout :title="__('Customers')">
-    <x-page-header :title="__('Customers')">
-        <x-slot:actions>
-            <x-button :href="route('customers.create')" :full-mobile="true" data-tour="customers-new">{{ __('New customer') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+    <x-slot:actions>
+        <x-button :href="route('customers.create')" :full-mobile="true" data-tour="customers-new">+ {{ __('New customer') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 space-y-6">
+    <div class="space-y-6">
         <form data-tour="customers-search" method="GET" action="{{ route('customers.index') }}" class="flex flex-col sm:flex-row gap-3 max-w-md">
             <label for="customer-search" class="sr-only">{{ __('Search customers') }}</label>
             <x-input id="customer-search" name="search" type="search" :value="$search" placeholder="{{ __('Search by name or phone') }}" />

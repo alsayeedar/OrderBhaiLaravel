@@ -1,8 +1,11 @@
 <x-app-layout :title="$order->order_number">
-    <x-page-header :title="$order->order_number">
-        <x-slot:actions>
-            <x-badge :status="$order->status" />
+    <x-slot:actions>
+        <x-badge :status="$order->status" />
+        <x-button variant="secondary" :href="route('orders.index')">{{ __('Back to orders') }}</x-button>
+    </x-slot:actions>
 
+    <div class="space-y-6">
+        <div class="app-card py-4 flex flex-wrap items-center gap-3">
             @can('update', $order)
                 <x-button variant="secondary" :href="route('orders.edit', $order)">{{ __('Edit order') }}</x-button>
             @endcan
@@ -30,15 +33,13 @@
                 <x-button
                     type="button"
                     variant="destructive"
+                    class="sm:ml-auto"
                     @click="$dispatch('open-modal', 'cancel-order')"
                 >
                     {{ __('Cancel order') }}
                 </x-button>
             @endcan
-        </x-slot:actions>
-    </x-page-header>
-
-    <div class="mt-6 space-y-8">
+        </div>
         @error('stock')
             <x-notice variant="critical" :title="__('Cannot confirm order.')">
                 {{ $message }}

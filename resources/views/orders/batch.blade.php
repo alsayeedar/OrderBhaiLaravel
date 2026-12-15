@@ -1,11 +1,9 @@
-<x-app-layout :title="__('Bulk dispatch')">
-    <x-page-header :title="__('Bulk dispatch')" :subtitle="__('Select confirmed orders and review each parcel before booking.')">
-        <x-slot:actions>
-            <x-button variant="secondary" :href="route('orders.index')">{{ __('Back to orders') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+<x-app-layout :title="__('Bulk dispatch')" :subtitle="__('Select confirmed orders and review each parcel before booking.')">
+    <x-slot:actions>
+        <x-button variant="secondary" :href="route('orders.index')">{{ __('Back to orders') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 space-y-5">
+    <div class="space-y-5">
         @if (($configuredCourier ?? $defaultCourier) !== $defaultCourier)
             <x-notice variant="important" :title="__('Live booking is disabled for your selected courier.')">
                 {{ __('Dispatching on this page falls back to Mock Courier (Demo).') }}

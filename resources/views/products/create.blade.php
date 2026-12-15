@@ -1,11 +1,9 @@
 <x-app-layout :title="__('New product')">
-    <x-page-header :title="__('New product')">
-        <x-slot:actions>
-            <x-button variant="secondary" :href="route('products.index')">{{ __('Back to products') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+    <x-slot:actions>
+        <x-button variant="secondary" :href="route('products.index')">{{ __('Back to products') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 max-w-xl space-y-6">
+    <div class="max-w-xl space-y-6">
         @if (! $canAddProduct || $errors->has('plan_limit'))
             <x-notice variant="critical" :title="__('Product limit reached.')">
                 {{ $errors->first('plan_limit') ?: __('You have used :used of :limit products on your :plan plan.', [

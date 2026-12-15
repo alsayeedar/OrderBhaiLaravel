@@ -79,9 +79,25 @@
             {{ __('tour.button') }}
         </button>
 
-        @if ($user && ! $user->is_super_admin && $user->hasRole('owner', 'manager', 'staff'))
-            <a href="{{ route('orders.create') }}" class="btn-primary min-h-[36px] px-3 py-1.5 text-xs">+ {{ __('New') }}</a>
-        @endif
+        <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-1 font-mono text-xs">
+            @csrf
+            <button
+                type="submit"
+                name="locale"
+                value="en"
+                class="px-1 py-1 cursor-pointer {{ app()->getLocale() === 'en' ? 'border-b-2 border-wizard font-bold text-wizard' : 'text-wizard/50 hover:text-wizard' }}"
+            >
+                EN
+            </button>
+            <button
+                type="submit"
+                name="locale"
+                value="bn"
+                class="px-1 py-1 cursor-pointer {{ app()->getLocale() === 'bn' ? 'border-b-2 border-wizard font-bold text-wizard' : 'text-wizard/50 hover:text-wizard' }}"
+            >
+                BN
+            </button>
+        </form>
     </div>
 </header>
 
@@ -121,18 +137,17 @@
         @if ($user)
             <div class="flex items-center justify-between gap-3 border-t border-wizard/15 pt-4">
                 <div class="min-w-0">
-                    <p class="truncate text-sm font-semibold text-wizard">{{ $user->name }}</p>
+                    <a href="{{ route('profile.edit') }}" class="block truncate text-sm font-semibold text-wizard hover:underline underline-offset-4">
+                        {{ $user->name }}
+                    </a>
                     <p class="truncate font-mono text-xs text-wizard/60">
                         {{ $user->is_super_admin ? __('Super admin') : (($user->role?->label() ?? '') . ($tenant ? ' · '.$tenant->shop_name : '')) }}
                     </p>
                 </div>
-                <div class="flex items-center gap-3 shrink-0">
-                    <a href="{{ route('profile.edit') }}" class="font-mono text-xs underline underline-offset-4">{{ __('Profile') }}</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="font-mono text-xs underline underline-offset-4 cursor-pointer">{{ __('Log out') }}</button>
-                    </form>
-                </div>
+                <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+                    @csrf
+                    <button type="submit" class="font-mono text-xs underline underline-offset-4 cursor-pointer">{{ __('Log out') }}</button>
+                </form>
             </div>
         @endif
     </div>
@@ -186,18 +201,17 @@
     @if ($user)
         <div class="mt-5 flex items-center justify-between gap-3 border-t border-wizard/15 pt-4 shrink-0">
             <div class="min-w-0">
-                <p class="truncate text-sm font-semibold text-wizard">{{ $user->name }}</p>
+                <a href="{{ route('profile.edit') }}" class="block truncate text-sm font-semibold text-wizard hover:underline underline-offset-4">
+                    {{ $user->name }}
+                </a>
                 <p class="truncate font-mono text-xs text-wizard/60">
                     {{ $user->is_super_admin ? __('Super admin') : ($user->role?->label() ?? '') }}
                 </p>
             </div>
-            <div class="flex flex-col items-end gap-1 shrink-0">
-                <a href="{{ route('profile.edit') }}" class="font-mono text-xs underline underline-offset-4 hover:font-bold">{{ __('Profile') }}</a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="font-mono text-xs underline underline-offset-4 hover:font-bold cursor-pointer">{{ __('Log out') }}</button>
-                </form>
-            </div>
+            <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+                @csrf
+                <button type="submit" class="font-mono text-xs underline underline-offset-4 hover:font-bold cursor-pointer">{{ __('Log out') }}</button>
+            </form>
         </div>
     @endif
     </div>

@@ -3,15 +3,13 @@
 @endphp
 
 <x-app-layout :title="__('Confirm plan change')">
-    <x-page-header :title="__('Confirm plan change')">
-        <x-slot:actions>
-            <x-button variant="secondary" :href="route('billing.index')">{{ __('Back to billing') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+    <x-slot:actions>
+        <x-button variant="secondary" :href="route('billing.index')">{{ __('Back to billing') }}</x-button>
+    </x-slot:actions>
 
     <div
         x-data="{ method: @js($selectedGateway ?? '') }"
-        class="mt-6 max-w-lg app-card space-y-6"
+        class="max-w-lg app-card space-y-6"
     >
         @error('payment')
             <x-notice variant="critical" :title="__('Payment could not be completed')">

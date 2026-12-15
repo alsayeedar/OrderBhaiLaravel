@@ -1,11 +1,9 @@
-<x-app-layout :title="__('Edit :name', ['name' => $plan->name])">
-    <x-page-header :title="__('Edit plan: :name', ['name' => $plan->name])" :subtitle="__(':count active shop(s) currently on this plan', ['count' => $activeShopsCount])">
-        <x-slot:actions>
-            <x-button variant="secondary" :href="route('admin.plans.index')">{{ __('Back to plans') }}</x-button>
-        </x-slot:actions>
-    </x-page-header>
+<x-app-layout :title="__('Edit :name', ['name' => $plan->name])" :subtitle="__(':count active shop(s) currently on this plan', ['count' => $activeShopsCount])">
+    <x-slot:actions>
+        <x-button variant="secondary" :href="route('admin.plans.index')">{{ __('Back to plans') }}</x-button>
+    </x-slot:actions>
 
-    <div class="mt-6 max-w-xl app-card">
+    <div class="max-w-xl app-card">
         <form method="POST" action="{{ route('admin.plans.update', $plan) }}" class="space-y-4">
             @csrf
             @method('PUT')

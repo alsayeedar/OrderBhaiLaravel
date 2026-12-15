@@ -15,10 +15,8 @@
     $storefrontUrl = route('storefront.show', $tenant);
 @endphp
 
-<x-app-layout :title="__('Settings')">
-    <x-page-header :title="__('Settings')" :subtitle="__('Shop profile, public storefront, courier credentials, and interface language.')" />
-
-    <div class="mt-6" x-data="{ tab: @js($initialTab), copied: false }">
+<x-app-layout :title="__('Settings')" :subtitle="__('Shop profile, public storefront, courier credentials, and interface language.')">
+    <div x-data="{ tab: @js($initialTab), copied: false }">
         <div data-tour="settings-tabs" class="app-tab-bar" role="tablist" aria-label="{{ __('Settings sections') }}">
             <button
                 type="button"

@@ -58,9 +58,7 @@
                 {{ $slot }}
             </main>
 
-            <footer class="border-t border-wizard/15 py-6 font-mono text-[11px] text-wizard/70">
-                {{ __('landing.footer.credit') }}
-            </footer>
+            <x-wizard-footer class="py-8" />
         </div>
     </body>
 </html>

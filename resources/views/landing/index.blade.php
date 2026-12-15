@@ -305,23 +305,7 @@
             </main>
 
             <!-- Footer -->
-            <footer class="mt-16 flex flex-col gap-5 border-t border-wizard/15 pt-8 font-mono text-[11px] md:flex-row md:items-center md:justify-between">
-                <div class="flex items-center gap-2 font-grotesk text-base font-semibold text-wizard">
-                    <svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true">
-                        <path d="M11 0c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C6 10 10 6 11 0z" fill="#1b1b1b" />
-                    </svg>OrderBhai
-                </div>
-                <p class="text-wizard/70">{{ __('landing.footer.credit') }}</p>
-                <nav class="flex gap-6" aria-label="{{ __('Footer navigation') }}">
-                    <a href="#plans" class="hover:underline underline-offset-4">{{ __('landing.nav.plans') }}</a>
-                    <a href="#faq" class="hover:underline underline-offset-4">{{ __('landing.nav.faq') }}</a>
-                    @auth
-                        <a href="{{ auth()->user()->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="hover:underline underline-offset-4">{{ __('landing.nav.dashboard') }}</a>
-                    @else
-                        <a href="{{ route('login') }}" class="hover:underline underline-offset-4">{{ __('landing.nav.login') }}</a>
-                    @endauth
-                </nav>
-            </footer>
+            <x-wizard-footer :on-landing="true" class="mt-16 pt-8" />
         </div>
     </body>
 </html>

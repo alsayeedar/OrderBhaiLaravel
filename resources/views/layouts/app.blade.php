@@ -32,11 +32,11 @@
                 @endphp
 
                 <!-- Desktop sticky workspace bar -->
-                <header class="hidden lg:flex sticky top-0 z-20 items-center justify-between gap-4 border-b border-wizard/15 bg-white px-8 py-4 shrink-0">
+                <header class="hidden lg:flex sticky top-0 z-20 h-[76px] items-center justify-between gap-4 border-b border-wizard/15 bg-white px-8 shrink-0">
                     <div class="min-w-0">
-                        <p class="text-xl font-medium leading-tight text-wizard truncate">
+                        <h1 class="text-xl font-medium leading-tight text-wizard truncate">
                             {{ filled($title ?? null) ? $title : ($appUser?->is_super_admin ? __('Platform Admin') : ($appTenant?->shop_name ?? config('app.name', 'OrderBhai'))) }}
-                        </p>
+                        </h1>
                         <p class="app-lbl truncate mt-0.5">
                             @if ($appUser?->is_super_admin)
                                 {{ __('Platform administration') }} · {{ $todayBangla }}
@@ -119,7 +119,7 @@
                     </div>
                 </header>
 
-                <main id="main-content" class="w-full flex-1 px-5 py-6 lg:px-8 lg:py-8">
+                <main id="main-content" class="w-full flex-1 px-5 py-6 lg:px-8 lg:pt-3 lg:pb-8">
                     @if (config('orderbhai.demo_mode'))
                         <div class="mb-6">
                             <x-notice>

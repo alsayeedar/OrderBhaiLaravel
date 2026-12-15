@@ -139,13 +139,16 @@
 </div>
 
 <!-- Desktop sticky sidebar (260px) -->
-<aside class="hidden border-r border-wizard/15 bg-white p-5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col" aria-label="{{ __('Sidebar') }}">
-    <a href="{{ $homeRoute }}" class="flex items-center gap-2 px-1 pb-6 pt-1 text-lg font-semibold text-wizard shrink-0">
-        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-            <path d="M11 0c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C6 10 10 6 11 0z" fill="#1b1b1b" />
-        </svg>{{ config('app.name', 'OrderBhai') }}
-    </a>
+<aside class="hidden border-r border-wizard/15 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col" aria-label="{{ __('Sidebar') }}">
+    <div class="h-[76px] px-6 flex items-center border-b border-wizard/15 shrink-0">
+        <a href="{{ $homeRoute }}" class="flex items-center gap-2 text-lg font-semibold text-wizard shrink-0">
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+                <path d="M11 0c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C6 10 10 6 11 0z" fill="#1b1b1b" />
+            </svg>{{ config('app.name', 'OrderBhai') }}
+        </a>
+    </div>
 
+    <div class="flex flex-col flex-1 min-h-0 p-5">
     <nav class="flex-1 space-y-1 overflow-y-auto pr-1" aria-label="{{ __('Main navigation') }}">
         @foreach ($navItems as $idx => $item)
             <a
@@ -197,4 +200,5 @@
             </div>
         </div>
     @endif
+    </div>
 </aside>

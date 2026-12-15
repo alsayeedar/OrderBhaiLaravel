@@ -30,7 +30,7 @@
                 </a>
 
                 <div class="flex items-center gap-3 sm:gap-4">
-                    <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-2 font-mono text-xs">
+                    <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-2 font-mono text-sm">
                         @csrf
                         <button
                             type="submit"

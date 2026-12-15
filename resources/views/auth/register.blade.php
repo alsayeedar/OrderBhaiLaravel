@@ -11,7 +11,7 @@
                 <span class="wz-hl-w">{{ __('Start your shop') }}</span><br>
                 <span class="mt-2 inline-block">{{ __('in a few minutes.') }}</span>
             </h2>
-            <ul class="mt-8 space-y-4 text-[0.85rem]">
+            <ul class="mt-8 space-y-4 text-sm sm:text-base">
                 <li class="flex gap-3">
                     <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lime text-wizard">✓</span>
                     <span>{{ __('50 free orders every month, no card needed') }}</span>
@@ -45,15 +45,15 @@
     <!-- Form -->
     <section>
         <div class="rounded-[22px] border-[1.5px] border-b-[6px] border-wizard bg-white p-6 md:p-9">
-            <h1 class="text-[1.9rem] font-medium leading-tight tracking-[-0.02em]">
+            <h1 class="text-[2rem] font-medium leading-tight tracking-[-0.02em]">
                 <span class="wz-hl">{{ __('Create your shop') }}</span>
             </h1>
-            <p class="mt-4 text-[0.8rem] leading-relaxed">
+            <p class="mt-4 text-sm leading-relaxed text-wizard/85">
                 {{ __('Tell us about your shop and set up your owner account. You can add your team later.') }}
             </p>
 
             @if (isset($selectedPlan) && (float) $selectedPlan->price_bdt > 0)
-                <p class="mt-4 rounded-[10px] border-[1.5px] border-wizard bg-lime/30 px-4 py-3 text-[0.8rem] font-medium text-wizard">
+                <p class="mt-4 rounded-[10px] border-[1.5px] border-wizard bg-lime/30 px-4 py-3 text-sm font-medium text-wizard">
                     {{ __('Selected plan: :plan. You will confirm it on the next screen.', ['plan' => $selectedPlan->name]) }}
                 </p>
             @endif
@@ -68,7 +68,7 @@
                 <div
                     id="err"
                     role="alert"
-                    class="{{ $errors->any() ? '' : 'hidden ' }}rounded-[10px] border-[1.5px] border-wizard bg-lime/40 px-4 py-3 text-[0.8rem] font-medium text-wizard"
+                    class="{{ $errors->any() ? '' : 'hidden ' }}rounded-[10px] border-[1.5px] border-wizard bg-lime/40 px-4 py-3 text-sm font-medium text-wizard"
                 >
                     @if ($errors->any())
                         {{ $errors->first() }}
@@ -154,7 +154,7 @@
                                 id="toggle"
                                 aria-label="{{ __('Show password') }}"
                                 aria-pressed="false"
-                                class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-mono text-[11px] underline underline-offset-4 cursor-pointer"
+                                class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-mono text-xs underline underline-offset-4 cursor-pointer"
                             >
                                 {{ __('Show') }}
                             </button>
@@ -193,7 +193,7 @@
                                     <label class="wz-plan" for="p-{{ $plan->slug }}">
                                         <span class="block font-semibold">{{ $plan->name }}</span>
                                         <span class="mt-1 block text-lg font-medium tabular-nums">৳{{ number_format((float) $plan->price_bdt, 0) }}</span>
-                                        <span class="mt-1 block font-mono text-[10px] opacity-70">
+                                        <span class="mt-1 block font-mono text-xs opacity-75">
                                             {{ $plan->order_limit !== null ? __(':count orders', ['count' => $plan->order_limit]) : __('Unlimited') }}
                                             · {{ trans_choice(':count user|:count users', $plan->user_limit, ['count' => $plan->user_limit]) }}
                                         </span>
@@ -210,7 +210,7 @@
                 <button type="submit" class="wz-btn-dark w-full py-3.5">{{ __('Create your shop') }}</button>
             </form>
 
-            <p class="mt-7 border-t border-wizard/15 pt-6 text-center text-[0.8rem]">
+            <p class="mt-7 border-t border-wizard/15 pt-6 text-center text-sm">
                 {{ __('Already have a shop?') }}
                 <a href="{{ route('login') }}" class="font-semibold underline underline-offset-4">{{ __('Log in') }}</a>
             </p>

@@ -11,7 +11,7 @@
                 <span class="wz-hl-w">{{ __('Welcome back.') }}</span><br>
                 <span class="mt-2 inline-block">{{ __('Your orders, parcels and cash are waiting.') }}</span>
             </h2>
-            <p class="mt-5 max-w-xs text-[0.8rem] leading-relaxed text-white/70">
+            <p class="mt-5 max-w-sm text-sm leading-relaxed text-white/75">
                 {{ __('Log in to see what is on its way, what your couriers owe you, and which orders need your attention today.') }}
             </p>
         </div>
@@ -33,10 +33,10 @@
     <!-- Form -->
     <section class="flex items-center">
         <div class="w-full rounded-[22px] border-[1.5px] border-b-[6px] border-wizard bg-white p-6 md:p-9">
-            <h1 class="text-[1.9rem] font-medium leading-tight tracking-[-0.02em]">
+            <h1 class="text-[2rem] font-medium leading-tight tracking-[-0.02em]">
                 <span class="wz-hl">{{ __('Log in') }}</span>
             </h1>
-            <p class="mt-4 text-[0.8rem] leading-relaxed">{{ __('Enter your email and password to open your shop.') }}</p>
+            <p class="mt-4 text-sm leading-relaxed text-wizard/85">{{ __('Enter your email and password to open your shop.') }}</p>
 
             <x-auth-session-status class="mt-4" :status="session('status')" />
 
@@ -46,7 +46,7 @@
                 <div
                     id="err"
                     role="alert"
-                    class="{{ $errors->any() ? '' : 'hidden ' }}rounded-[10px] border-[1.5px] border-wizard bg-lime/40 px-4 py-3 text-[0.8rem] font-medium text-wizard"
+                    class="{{ $errors->any() ? '' : 'hidden ' }}rounded-[10px] border-[1.5px] border-wizard bg-lime/40 px-4 py-3 text-sm font-medium text-wizard"
                 >
                     @if ($errors->any())
                         {{ $errors->first() }}
@@ -72,7 +72,7 @@
                     <div class="flex items-center justify-between">
                         <label class="wz-lbl" for="password">{{ __('Password') }}</label>
                         @if (Route::has('password.request'))
-                            <a href="{{ route('password.request') }}" class="mb-2 font-mono text-[11px] underline underline-offset-4">
+                            <a href="{{ route('password.request') }}" class="mb-2 font-mono text-xs underline underline-offset-4">
                                 {{ __('Forgot password?') }}
                             </a>
                         @endif
@@ -92,14 +92,14 @@
                             id="toggle"
                             aria-label="{{ __('Show password') }}"
                             aria-pressed="false"
-                            class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-mono text-[11px] underline underline-offset-4 cursor-pointer"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-mono text-xs underline underline-offset-4 cursor-pointer"
                         >
                             {{ __('Show') }}
                         </button>
                     </div>
                 </div>
 
-                <label for="remember_me" class="flex cursor-pointer items-center gap-3 text-[0.8rem]">
+                <label for="remember_me" class="flex cursor-pointer items-center gap-3 text-sm">
                     <input id="remember_me" type="checkbox" name="remember" class="h-[18px] w-[18px] accent-wizard rounded">
                     <span>{{ __('Keep me logged in on this device') }}</span>
                 </label>
@@ -161,7 +161,7 @@
                 </div>
             @endif
 
-            <p class="mt-7 border-t border-wizard/15 pt-6 text-center text-[0.8rem]">
+            <p class="mt-7 border-t border-wizard/15 pt-6 text-center text-sm">
                 {{ __('New to OrderBhai?') }}
                 <a href="{{ route('register') }}" class="font-semibold underline underline-offset-4">{{ __('Create your shop') }}</a>
             </p>

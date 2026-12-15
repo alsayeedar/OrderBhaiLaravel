@@ -32,7 +32,7 @@
                     </svg>OrderBhai
                 </a>
 
-                <nav class="hidden gap-8 font-mono text-xs md:flex" aria-label="{{ __('Primary navigation') }}">
+                <nav class="hidden gap-8 font-mono text-sm md:flex" aria-label="{{ __('Primary navigation') }}">
                     <a href="#features" class="hover:underline underline-offset-4">{{ __('landing.nav.features') }}</a>
                     <a href="#how" class="hover:underline underline-offset-4">{{ __('landing.nav.how_it_works') }}</a>
                     <a href="#plans" class="hover:underline underline-offset-4">{{ __('landing.nav.plans') }}</a>
@@ -40,7 +40,7 @@
                 </nav>
 
                 <div class="flex items-center gap-3 sm:gap-4">
-                    <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-2 font-mono text-xs">
+                    <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-2 font-mono text-sm">
                         @csrf
                         <button
                             type="submit"
@@ -65,7 +65,7 @@
                             {{ __('landing.nav.dashboard') }}
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="hidden sm:inline-flex font-mono text-xs text-wizard hover:underline underline-offset-4">
+                        <a href="{{ route('login') }}" class="hidden sm:inline-flex font-mono text-sm text-wizard hover:underline underline-offset-4">
                             {{ __('landing.nav.login') }}
                         </a>
                         <a href="{{ route('register') }}" class="wz-btn-line">{{ __('landing.nav.cta') }}</a>
@@ -80,7 +80,7 @@
                         <h1 class="max-w-md text-[clamp(2.1rem,4.4vw,3.2rem)] font-medium leading-[1.12] tracking-[-0.02em]">
                             {{ __('landing.hero.headline') }}
                         </h1>
-                        <p class="mt-6 max-w-sm text-[0.8rem] leading-relaxed">
+                        <p class="mt-6 max-w-md text-base leading-relaxed text-wizard/85">
                             {{ __('landing.hero.subline') }}
                         </p>
 
@@ -94,7 +94,7 @@
                             @endif
                         </div>
 
-                        <p class="mt-3 font-mono text-[11px] text-wizard/60">
+                        <p class="mt-3 font-mono text-xs text-wizard/65">
                             {{ __('landing.hero.note') }}
                         </p>
                     </div>
@@ -135,7 +135,7 @@
                 <section id="features" class="pt-14 md:pt-20">
                     <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
                         <h2 class="wz-sec-tag w-fit">{{ __('landing.features.tag') }}</h2>
-                        <p class="max-w-md text-[0.8rem] leading-relaxed">{{ __('landing.features.subline') }}</p>
+                        <p class="max-w-lg text-base leading-relaxed">{{ __('landing.features.subline') }}</p>
                     </div>
 
                     <div class="mt-10 grid gap-5 md:grid-cols-2">
@@ -188,14 +188,14 @@
                         @endforeach
                     </div>
 
-                    <p class="mt-6 font-mono text-[11px] text-wizard/70">{{ __('landing.features.footnote') }}</p>
+                    <p class="mt-6 font-mono text-xs text-wizard/75">{{ __('landing.features.footnote') }}</p>
                 </section>
 
                 <!-- CTA band -->
                 <section class="mt-16 grid items-center gap-6 rounded-[22px] bg-mist px-7 py-8 md:grid-cols-[1.2fr_1fr] md:px-10">
                     <div>
-                        <h2 class="text-lg font-medium">{{ __('landing.cta_band.headline') }}</h2>
-                        <p class="mt-3 max-w-xs text-[0.78rem] leading-relaxed">{{ __('landing.cta_band.body') }}</p>
+                        <h2 class="text-xl font-medium">{{ __('landing.cta_band.headline') }}</h2>
+                        <p class="mt-3 max-w-md text-base leading-relaxed">{{ __('landing.cta_band.body') }}</p>
                         <a href="{{ route('register') }}" class="wz-btn-dark mt-6">{{ __('landing.cta_band.cta') }}</a>
                     </div>
                     <svg viewBox="0 0 220 150" class="mx-auto w-full max-w-[260px]" fill="none" aria-hidden="true">
@@ -213,12 +213,12 @@
                 <section id="how" class="pt-16 md:pt-24">
                     <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
                         <h2 class="wz-sec-tag w-fit">{{ __('landing.how.tag') }}</h2>
-                        <p class="max-w-md text-[0.8rem] leading-relaxed">{{ __('landing.how.subline') }}</p>
+                        <p class="max-w-lg text-base leading-relaxed">{{ __('landing.how.subline') }}</p>
                     </div>
                     <div class="mt-10 grid rounded-[22px] bg-wizard text-white md:grid-cols-3 md:divide-x md:divide-white/25">
                         @foreach (__('landing.how.steps') as $stepIndex => $step)
                             <div class="{{ $stepIndex > 0 ? 'border-t border-white/25 md:border-t-0 ' : '' }}p-7">
-                                <p class="text-[0.78rem] leading-relaxed">{{ $step['body'] }}</p>
+                                <p class="text-sm leading-relaxed">{{ $step['body'] }}</p>
                                 <p class="wz-go mt-5 text-lime">{{ $step['label'] }}</p>
                             </div>
                         @endforeach
@@ -229,7 +229,7 @@
                 <section id="plans" class="pt-16 md:pt-24">
                     <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
                         <h2 class="wz-sec-tag w-fit">{{ __('landing.plans.tag') }}</h2>
-                        <p class="max-w-md text-[0.8rem] leading-relaxed">{{ __('landing.plans.subline') }}</p>
+                        <p class="max-w-lg text-base leading-relaxed">{{ __('landing.plans.subline') }}</p>
                     </div>
 
                     <div class="mt-10 grid gap-5 md:grid-cols-3">
@@ -239,18 +239,18 @@
                             @endphp
                             <div class="{{ $isBasic ? 'wz-card-b' : 'wz-card-w' }}">
                                 <div>
-                                    <h3 class="text-lg font-medium">
+                                    <h3 class="text-xl font-medium">
                                         <span class="{{ $isBasic ? 'wz-hl-w' : 'wz-hl' }}">{{ $plan->name }}</span>
                                         @if ($isBasic)
-                                            <span class="ml-1 font-mono text-[10px] text-lime">{{ __('landing.plans.good_for_growing') }}</span>
+                                            <span class="ml-1 font-mono text-xs text-lime">{{ __('landing.plans.good_for_growing') }}</span>
                                         @endif
                                     </h3>
 
                                     <p class="mt-4 text-4xl font-medium tabular-nums">
-                                        ৳{{ number_format((float) $plan->price_bdt, 0) }}<span class="font-mono text-xs font-normal"> / {{ __('landing.plans.per_month') }}</span>
+                                        ৳{{ number_format((float) $plan->price_bdt, 0) }}<span class="font-mono text-sm font-normal"> / {{ __('landing.plans.per_month') }}</span>
                                     </p>
 
-                                    <ul class="mt-5 space-y-2 text-[0.8rem]">
+                                    <ul class="mt-5 space-y-2.5 text-sm">
                                         <li>
                                             <span class="{{ $isBasic ? 'text-lime' : '' }}">✓</span>
                                             {{ $plan->order_limit !== null ? __('landing.plans.orders_per_month', ['count' => $plan->order_limit]) : __('landing.plans.unlimited_orders') }}
@@ -288,16 +288,16 @@
                 <section id="faq" class="pt-16 md:pt-24">
                     <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
                         <h2 class="wz-sec-tag w-fit">{{ __('landing.faq.tag') }}</h2>
-                        <p class="max-w-md text-[0.8rem] leading-relaxed">{{ __('landing.faq.subline') }}</p>
+                        <p class="max-w-lg text-base leading-relaxed">{{ __('landing.faq.subline') }}</p>
                     </div>
                     <div class="mt-8 rounded-[22px] bg-mist px-6 py-2 md:px-10">
                         @foreach (__('landing.faq.items') as $faqItem)
                             <details class="group {{ ! $loop->last ? 'border-b border-wizard/15 ' : '' }}py-5">
-                                <summary class="flex cursor-pointer list-none items-center justify-between gap-6 font-medium [&::-webkit-details-marker]:hidden">
+                                <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-base font-medium [&::-webkit-details-marker]:hidden">
                                     <span>{{ $faqItem['q'] }}</span>
-                                    <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lime font-mono text-sm transition group-open:rotate-45">+</span>
+                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-lime font-mono text-base transition group-open:rotate-45">+</span>
                                 </summary>
-                                <p class="mt-3 max-w-xl text-[0.8rem] leading-relaxed">{{ $faqItem['a'] }}</p>
+                                <p class="mt-3 max-w-2xl text-sm leading-relaxed text-wizard/85">{{ $faqItem['a'] }}</p>
                             </details>
                         @endforeach
                     </div>

@@ -144,13 +144,13 @@
     }
 
     .wz-btn-dark {
-        @apply inline-flex items-center justify-center rounded-[10px] bg-wizard px-5 py-3 font-mono text-xs text-white transition hover:-translate-y-0.5 cursor-pointer;
+        @apply inline-flex items-center justify-center rounded-[10px] bg-wizard px-5 py-3 font-mono text-sm text-white transition hover:-translate-y-0.5 cursor-pointer;
     }
     .wz-btn-line {
-        @apply inline-flex items-center justify-center rounded-[10px] border-[1.5px] border-b-[4px] border-wizard bg-white px-5 py-2.5 font-mono text-xs text-wizard transition hover:-translate-y-0.5 cursor-pointer;
+        @apply inline-flex items-center justify-center rounded-[10px] border-[1.5px] border-b-[4px] border-wizard bg-white px-5 py-2.5 font-mono text-sm text-wizard transition hover:-translate-y-0.5 cursor-pointer;
     }
     .wz-btn-lime {
-        @apply inline-flex items-center justify-center rounded-[10px] bg-lime px-5 py-3 font-mono text-xs text-wizard transition hover:-translate-y-0.5 cursor-pointer;
+        @apply inline-flex items-center justify-center rounded-[10px] bg-lime px-5 py-3 font-mono text-sm text-wizard transition hover:-translate-y-0.5 cursor-pointer;
     }
     .wz-hl {
         @apply bg-lime px-1.5 py-0.5 text-wizard;
@@ -163,31 +163,31 @@
         -webkit-box-decoration-break: clone;
     }
     .wz-sec-tag {
-        @apply inline-block bg-lime px-2 py-0.5 text-[1.4rem] font-medium leading-tight text-wizard;
+        @apply inline-block bg-lime px-2.5 py-0.5 text-2xl font-medium leading-tight text-wizard;
     }
     .wz-card-w {
-        @apply flex min-h-[200px] flex-col justify-between rounded-[22px] border-[1.5px] border-b-[6px] border-wizard bg-white p-5 text-wizard;
+        @apply flex min-h-[200px] flex-col justify-between rounded-[22px] border-[1.5px] border-b-[6px] border-wizard bg-white p-6 text-wizard;
     }
     .wz-card-b {
-        @apply flex min-h-[200px] flex-col justify-between rounded-[22px] bg-wizard p-5 text-white;
+        @apply flex min-h-[200px] flex-col justify-between rounded-[22px] bg-wizard p-6 text-white;
     }
     .wz-go {
-        @apply inline-flex items-center gap-2 font-mono text-[11px];
+        @apply inline-flex items-center gap-2 font-mono text-sm;
     }
     .wz-lbl {
-        @apply mb-2 block font-mono text-[11px] text-wizard;
+        @apply mb-2 block font-mono text-xs text-wizard;
     }
     .wz-field {
-        @apply w-full rounded-[10px] border-[1.5px] border-wizard bg-white px-4 py-3 text-[0.95rem] text-wizard placeholder:text-wizard/40 focus:bg-lime/15 focus:border-wizard focus:ring-0 focus:outline-none;
+        @apply w-full rounded-[10px] border-[1.5px] border-wizard bg-white px-4 py-3 text-base text-wizard placeholder:text-wizard/40 focus:bg-lime/15 focus:border-wizard focus:ring-0 focus:outline-none;
     }
     .wz-field-error {
         @apply border-danger focus:border-danger focus:bg-danger-soft;
     }
     .wz-hint {
-        @apply mt-1.5 font-mono text-[11px] text-wizard/60;
+        @apply mt-1.5 font-mono text-xs text-wizard/60;
     }
     .wz-plan {
-        @apply block h-full cursor-pointer rounded-[14px] border-[1.5px] border-wizard bg-white p-3.5 text-[0.8rem] text-wizard transition peer-checked:bg-wizard peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wizard;
+        @apply block h-full cursor-pointer rounded-[14px] border-[1.5px] border-wizard bg-white p-3.5 text-sm text-wizard transition peer-checked:bg-wizard peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wizard;
     }
 }
 

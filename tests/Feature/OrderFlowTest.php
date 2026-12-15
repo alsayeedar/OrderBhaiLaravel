@@ -241,10 +241,20 @@ test('order create page renders searchable product picker with active shop produ
         'is_active' => false,
     ]);
 
-    $this->actingAs($owner)->get('/orders/create')
+    $response = $this->actingAs($owner)->get('/orders/create')
         ->assertOk()
         ->assertSee('Search by product name or SKU...')
         ->assertSee('Muslin Panjabi White')
         ->assertSee('MP-101')
         ->assertDontSee('Archived Item');
+
+    $html = $response->getContent();
+    $orderFormScriptPos = strpos($html, 'function orderForm(config)');
+    $orderFormClosePos = strpos($html, '</script>', (int) $orderFormScriptPos);
+    $tourPos = strpos($html, 'orderbhaiProductTour(');
+
+    expect($orderFormScriptPos)->not->toBeFalse()
+        ->and($orderFormClosePos)->not->toBeFalse()
+        ->and($tourPos)->not->toBeFalse()
+        ->and($orderFormClosePos)->toBeLessThan($tourPos);
 });

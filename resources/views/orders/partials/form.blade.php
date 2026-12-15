@@ -527,6 +527,8 @@
             },
         };
     }
+</script>
+
 <x-product-tour
     :storage-key="'orderbhai_tour_order_form_' . (auth()->id() ?? 0)"
     :steps="[
@@ -535,4 +537,3 @@
         ['target' => 'order-form-summary', 'title' => __('tour.order_form.summary_title'), 'body' => __('tour.order_form.summary_body')],
     ]"
 />
-</script>

@@ -79,18 +79,6 @@
                             @endif
                         @endif
 
-                        <button
-                            type="button"
-                            x-data="{ hasTour: false }"
-                            @tour:ready.window="hasTour = Boolean($event.detail?.available)"
-                            x-show="hasTour"
-                            x-cloak
-                            @click="$dispatch('start-product-tour')"
-                            class="btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs"
-                        >
-                            {{ __('tour.button') }}
-                        </button>
-
                         <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-1.5 font-mono text-xs sm:text-sm">
                             @csrf
                             <button

@@ -15,6 +15,18 @@
     x-on:resize.window="resolveSteps(); if (active) positionCurrent()"
     x-on:scroll.window.passive="if (active) positionCurrent()"
 >
+    <button
+        type="button"
+        x-show="!active && availableSteps.length > 0"
+        x-cloak
+        @click="start()"
+        title="{{ __('tour.button') }}"
+        aria-label="{{ __('tour.button') }}"
+        class="no-print fixed bottom-5 right-5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-b-[4px] border-wizard bg-lime font-mono text-base font-bold text-wizard transition hover:-translate-y-0.5 cursor-pointer"
+    >
+        ?
+    </button>
+
     <template x-if="active && currentStep()">
         <div>
             <!-- Monochrome dimmed backdrop with spotlight cutout -->

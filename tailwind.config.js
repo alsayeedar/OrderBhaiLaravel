@@ -24,6 +24,11 @@ export default {
             danger: '#dc2626',
             'danger-soft': '#fef2f2',
             'danger-line': '#fca5a5',
+            wizard: '#1b1b1b',
+            lime: '#c4f94f',
+            mist: '#efefef',
+            stone: '#adadad',
+            white: '#ffffff',
         },
         boxShadow: {
             DEFAULT: 'none',
@@ -39,9 +44,12 @@ export default {
             none: '0px',
             DEFAULT: '4px',
             md: '8px',
+            full: '9999px',
         },
         fontFamily: {
             sans: ['Geist', 'Noto Sans Bengali', ...defaultTheme.fontFamily.sans],
+            grotesk: ['"Space Grotesk"', '"Noto Sans Bengali"', ...defaultTheme.fontFamily.sans],
+            mono: ['"Space Mono"', ...defaultTheme.fontFamily.mono],
         },
         extend: {
             spacing: {

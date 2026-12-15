@@ -1,14 +1,10 @@
 <?php
 
 use App\Enums\OrderStatus;
-use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\Plan;
-use App\Models\Product;
-use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Services\OrderService;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\PlanSeeder;
 
@@ -18,7 +14,7 @@ test('landing page loads active plans from the database and reflects plan update
     $this->get('/')
         ->assertOk()
         ->assertSee('OrderBhai')
-        ->assertSee('Know where every order is and what every courier owes you.')
+        ->assertSee('Keeping every order, parcel and payment under control')
         ->assertSee('Public storefront link')
         ->assertSee('৳499')
         ->assertSee('৳999');
@@ -38,7 +34,7 @@ test('language switcher stores locale in session and renders Bangla landing copy
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('কোন অর্ডার কোথায়, আর কুরিয়ারের কাছে কত টাকা পাওনা, এক নজরে জানুন।');
+        ->assertSee('প্রতিটি অর্ডার, পার্সেল ও পেমেন্ট রাখুন আপনার নিয়ন্ত্রণে');
 });
 
 test('registering with a paid ?plan= preselects it and redirects to checkout', function () {

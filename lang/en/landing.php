@@ -1,11 +1,12 @@
 <?php
 
 return [
-    'meta_title' => 'OrderBhai: order and cash-on-delivery manager for online sellers',
-    'meta_description' => 'Record orders, send parcels to couriers, and track cash on delivery. Built for Facebook and Instagram sellers in Bangladesh.',
+    'meta_title' => 'OrderBhai: orders, couriers and cash on delivery for online sellers',
+    'meta_description' => 'Record orders, send parcels to couriers, and track the cash you are owed. Built for Facebook and Instagram sellers in Bangladesh.',
     'skip_to_content' => 'Skip to content',
 
     'nav' => [
+        'features' => 'Features',
         'how_it_works' => 'How it works',
         'plans' => 'Plans',
         'faq' => 'FAQ',
@@ -15,123 +16,88 @@ return [
     ],
 
     'hero' => [
-        'headline' => 'Know where every order is and what every courier owes you.',
-        'subline' => 'OrderBhai helps Facebook and Instagram sellers in Bangladesh record orders, send parcels to couriers, and track cash on delivery. Start free with 50 orders a month.',
+        'headline' => 'Keeping every order, parcel and payment under control',
+        'subline' => 'OrderBhai is an order manager for Facebook and Instagram sellers in Bangladesh. Record orders, send parcels to couriers, and track the cash on delivery you are owed.',
         'cta_primary' => 'Create your shop',
-        'cta_secondary' => 'See how it works',
         'cta_demo' => 'Try the demo',
-        'note' => 'Built for sellers who take orders on Facebook, Messenger, and Instagram.',
+        'note' => '50 free orders every month. No card needed.',
     ],
 
-    'problem' => [
-        'headline' => 'Orders in chats and notebooks get lost.',
-        'today_label' => 'Today',
-        'today_lines' => [
-            'Rahima apu, 2 red kurti, Mirpur, paid?',
-            '01712... sent yesterday?',
-            'Karim, returned? who pays delivery?',
-            'Courier said 14,500 pending, I think 17,200',
-        ],
-        'with_label' => 'With OrderBhai',
-        'with_owed' => 'Courier owes you ৳ 17,200',
-        'closing' => 'The same shop, with every order, parcel, and payment in one place.',
-    ],
-
-    'how' => [
-        'headline' => 'How it works',
-        'steps' => [
-            ['title' => 'Add the order.', 'body' => 'Type the customer\'s phone and address, pick the products, and enter the delivery charge. OrderBhai works out how much the courier should collect.'],
-            ['title' => 'Confirm and pack.', 'body' => 'Confirming checks and updates your stock. Print the invoice and packing slip for your packer.'],
-            ['title' => 'Send to the courier.', 'body' => 'Send the parcel to your courier and track it. Delivered and returned parcels update by themselves.'],
-            ['title' => 'Collect your money.', 'body' => 'When a parcel is delivered, the cash the courier owes you appears. Record the payment and see at once if any amount is short.'],
-        ],
-        'cta' => 'Create your shop',
-    ],
-
-    'views' => [
-        'headline' => 'Inside your shop workspace',
-        'items' => [
-            [
-                'caption' => 'The dashboard shows today\'s orders, sales, and cash still owed.',
-                'alt' => 'OrderBhai shop dashboard showing orders today, monthly sales, pending COD, low stock count, 14-day bar chart, and recent orders table.',
-            ],
-            [
-                'caption' => 'The order page shows the whole story, from pending to delivered.',
-                'alt' => 'OrderBhai order detail page showing customer info, line items, courier tracking, COD summary, and status timeline.',
-            ],
-            [
-                'caption' => 'The cash on delivery page lists every payment you are waiting for.',
-                'alt' => 'OrderBhai COD reconciliation page showing pending, short, and settled amounts and settlements table.',
-            ],
-        ],
+    'channels_label' => 'Where your orders come from',
+    'channels' => [
+        'Facebook',
+        'Instagram',
+        'Messenger',
+        'WhatsApp',
+        'Phone calls',
     ],
 
     'features' => [
-        'headline' => 'Built for daily shop operations',
+        'tag' => 'Features',
+        'subline' => 'Everything an online seller needs to run orders from first message to money in hand. These tools include:',
+        'learn_more' => 'Learn more',
         'items' => [
-            ['title' => 'Cash on delivery tracking', 'body' => 'See what each courier owes you, record payments, and spot shortfalls.'],
-            ['title' => 'Return history', 'body' => 'Get a warning before you ship to a customer who often returns parcels.'],
-            ['title' => 'Courier dispatch', 'body' => 'Send confirmed orders to your courier and follow delivery status.'],
-            ['title' => 'Stock that updates itself', 'body' => 'Stock drops when you confirm and comes back when you cancel.'],
-            ['title' => 'Your whole team', 'body' => 'Give owners, managers, staff, and packers the access each one needs.'],
-            ['title' => 'Invoices and packing slips', 'body' => 'Print a clean invoice and a slip with the amount to collect.'],
+            ['title' => 'Order management', 'theme' => 'white'],
+            ['title' => 'Courier dispatch', 'theme' => 'dark'],
+            ['title' => 'Cash on delivery', 'theme' => 'dark'],
+            ['title' => 'Return warnings', 'theme' => 'white'],
         ],
+        'footnote' => 'Also included: stock tracking, team roles for owners, managers, staff and packers, and printable invoices and packing slips.',
     ],
 
-    'cod' => [
-        'headline' => 'Stop guessing what the courier owes you.',
-        'body' => 'After every delivery, OrderBhai records the cash to collect. When the courier pays, enter the amount and the courier fee. If the numbers do not match, the order is marked short.',
-        'expected' => 'Expected from courier',
-        'fee' => 'Courier fee',
-        'should_receive' => 'You should receive',
-        'received' => 'You received',
-        'difference' => 'Difference',
-        'settled' => 'Settled',
+    'cta_band' => [
+        'headline' => 'Let’s make things happen',
+        'body' => 'Set up your shop in a few minutes and take your first order today. Your first 50 orders every month are free.',
+        'cta' => 'Create your shop',
     ],
 
-    'who' => [
-        'headline' => 'Who it is for',
-        'lines' => [
-            'Page sellers who take orders in Messenger and comments.',
-            'Home-based businesses that deliver by courier.',
-            'Small teams that share the work of entering, packing, and shipping.',
+    'how' => [
+        'tag' => 'How it works',
+        'subline' => 'From a new order to money in your hand, in three simple steps.',
+        'steps' => [
+            [
+                'body' => 'Type the customer’s phone, address and products. OrderBhai works out how much the courier should collect, then confirming updates your stock.',
+                'label' => 'Step 1 · Add and confirm ↗',
+            ],
+            [
+                'body' => 'Send the parcel to your courier and follow it. Delivered and returned parcels update by themselves, with a warning for customers who often return.',
+                'label' => 'Step 2 · Send and track ↗',
+            ],
+            [
+                'body' => 'See the cash each courier owes you, record every payment and the courier fee, and catch any shortfall straight away.',
+                'label' => 'Step 3 · Collect your money ↗',
+            ],
         ],
     ],
 
     'plans' => [
-        'headline' => 'Simple monthly plans',
-        'price_row' => 'Price',
-        'orders_row' => 'Orders per month',
-        'products_row' => 'Products',
-        'users_row' => 'Team members',
-        'courier_row' => 'Courier dispatch',
-        'reports_row' => 'Dashboard charts and top products',
-        'storefront_row' => 'Public storefront link',
-        'included' => 'Included',
-        'not_included' => 'Not included',
-        'unlimited' => 'Unlimited',
-        'per_month' => 'per month',
+        'tag' => 'Plans',
+        'subline' => 'Simple plans priced in taka. Change or cancel any time.',
+        'per_month' => 'month',
         'good_for_growing' => 'Good for growing shops',
+        'unlimited' => 'Unlimited',
+        'orders_per_month' => ':count orders per month',
+        'unlimited_orders' => 'Unlimited orders',
+        'products_limit' => ':count products',
+        'unlimited_products' => 'Unlimited products',
+        'team_member' => ':count team member|:count team members',
+        'courier_row' => 'Courier dispatch and tracking',
+        'cod_row' => 'Cash on delivery reconciliation',
+        'storefront_row' => 'Public storefront link',
+        'reports_row' => 'Dashboard charts, top products',
         'start_free' => 'Start free',
         'choose' => 'Choose :plan',
-        'footnote' => 'No card needed to start. Change your plan any time.',
     ],
 
     'faq' => [
-        'headline' => 'Questions',
+        'tag' => 'FAQ',
+        'subline' => 'Quick answers to what sellers ask us most.',
         'items' => [
-            ['q' => 'Do I need a website?', 'a' => 'No. OrderBhai is for sellers who take orders through Facebook, Messenger, or Instagram.'],
-            ['q' => 'Which couriers can I use?', 'a' => 'Courier dispatch is available with our built-in demo courier, and real courier connections are being added, starting with Steadfast.'],
-            ['q' => 'Is my shop\'s data private?', 'a' => 'Yes. Every shop has its own workspace, and one shop can never see another shop\'s orders, customers, or products.'],
-            ['q' => 'Can my team use it?', 'a' => 'Yes. Add managers, staff, and packers, each with their own login and access.'],
-            ['q' => 'What happens when I reach my order limit?', 'a' => 'You can keep viewing everything. To add more orders that month, upgrade your plan.'],
-            ['q' => 'Can I use it on my phone?', 'a' => 'Yes. Every page works on a phone screen.'],
+            ['q' => 'Do I need a website?', 'a' => 'No. OrderBhai is for sellers who take orders through Facebook, Messenger or Instagram. Plus Basic and Pro include an optional public storefront link if you want one.'],
+            ['q' => 'Which couriers can I use?', 'a' => 'Courier dispatch works with our built-in demo courier as well as Steadfast, Pathao and RedX using your own merchant credentials.'],
+            ['q' => 'Is my shop’s data private?', 'a' => 'Yes. Every shop has its own workspace, and no shop can see another shop’s orders, customers or products.'],
+            ['q' => 'What happens at my order limit?', 'a' => 'You can keep viewing everything. To add more orders that month, upgrade your plan.'],
         ],
-    ],
-
-    'final' => [
-        'headline' => 'Start with 50 free orders a month.',
-        'cta' => 'Create your shop',
     ],
 
     'footer' => [

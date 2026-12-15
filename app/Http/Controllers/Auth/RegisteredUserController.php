@@ -22,12 +22,14 @@ class RegisteredUserController extends Controller
     public function create(Request $request): View
     {
         $slug = (string) $request->query('plan', 'free');
-        $selectedPlan = Plan::query()
-            ->where('slug', $slug)
+        $plans = Plan::query()
             ->where('is_active', true)
-            ->first();
+            ->orderBy('price_bdt')
+            ->get();
+        $selectedPlan = $plans->firstWhere('slug', $slug);
 
         return view('auth.register', [
+            'plans' => $plans,
             'selectedPlan' => $selectedPlan,
         ]);
     }

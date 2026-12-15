@@ -19,7 +19,7 @@
             @if (! request()->routeIs('login'))
                 <a href="{{ route('login') }}" class="hover:underline underline-offset-4">{{ __('landing.nav.login') }}</a>
             @endif
-            @if (! request()->routeIs('register'))
+            @if (! $onLanding && ! request()->routeIs('register'))
                 <a href="{{ route('register') }}" class="hover:underline underline-offset-4">{{ __('landing.nav.cta') }}</a>
             @endif
         @endauth

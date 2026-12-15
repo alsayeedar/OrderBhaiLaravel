@@ -91,20 +91,26 @@ class SettingsController extends Controller
             foreach (['pathao' => ['client_id', 'client_secret', 'username', 'password', 'store_id'], 'redx' => ['token']] as $name => $required) {
                 $fields = array_filter($validated[$name] ?? [], fn ($value) => filled($value));
                 $active = $validated['default_courier'] === $name;
+                $setting = $tenant->courierSettings()->firstOrNew(['courier' => $name]);
+
                 if (! $active && ! $fields) {
+                    if ($setting->exists && $setting->is_active) {
+                        $setting->is_active = false;
+                        $setting->save();
+                    }
+
                     continue;
                 }
 
-                $setting = $tenant->courierSettings()->firstOrNew(['courier' => $name]);
                 $profile = array_replace($setting->profile ?? [], $fields);
                 if ($active && array_diff($required, array_keys($profile))) {
                     throw ValidationException::withMessages([
-                        'default_courier' => 'Complete the required merchant fields before selecting this courier.',
+                        'default_courier' => __('Complete the required merchant fields before selecting this courier.'),
                     ]);
                 }
                 if ($active && ! config('orderbhai.'.$name.'_enabled')) {
                     throw ValidationException::withMessages([
-                        'default_courier' => 'Live booking is disabled. Save credentials with your current courier selected.',
+                        'default_courier' => __('Live booking is disabled. Save credentials with your current courier selected.'),
                     ]);
                 }
                 $setting->profile = $profile;

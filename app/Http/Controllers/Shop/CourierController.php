@@ -31,8 +31,8 @@ class CourierController extends Controller
         }
 
         return back()->with('active_tab', 'couriers')->with('toast', $ok
-            ? ucfirst($provider).' connection successful.'
-            : 'Could not verify saved credentials. Check the keys and try again.');
+            ? __(':provider connection successful.', ['provider' => ucfirst($provider)])
+            : __('Could not verify saved credentials. Check the keys and try again.'));
     }
 
     public function refresh(Order $order): RedirectResponse
@@ -42,22 +42,23 @@ class CourierController extends Controller
         try {
             SyncShipmentStatus::dispatchSync($order->shipment->id, $order->tenant_id);
         } catch (Throwable) {
-            return back()->withErrors(['courier' => 'Tracking unavailable. Try refreshing later.']);
+            return back()->withErrors(['courier' => __('Tracking unavailable. Try refreshing later.')]);
         }
 
-        return back()->with('toast', 'Tracking updated.');
+        return back()->with('toast', __('Tracking updated.'));
     }
 
     public function batch(Request $request): View
     {
         $tenant = $request->user()->tenant;
         abort_unless($this->plans->hasFeature($tenant, 'courier'), 403);
-        $defaultCourier = $this->manager->defaultCourierFor($tenant);
+        $configuredCourier = $this->manager->defaultCourierFor($tenant);
         $availableDrivers = $this->manager->availableDrivers($tenant);
+        $defaultCourier = array_key_exists($configuredCourier, $availableDrivers) ? $configuredCourier : 'mock';
         $orders = Order::query()->where('tenant_id', $tenant->id)->where('status', OrderStatus::Confirmed)
             ->whereDoesntHave('shipment')->with('customer')->oldest('id')->paginate(10);
 
-        return view('orders.batch', compact('orders', 'defaultCourier', 'availableDrivers'));
+        return view('orders.batch', compact('orders', 'defaultCourier', 'configuredCourier', 'availableDrivers'));
     }
 
     public function lookup(Request $request, Order $order): JsonResponse

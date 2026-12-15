@@ -404,15 +404,15 @@
                 </div>
 
                 <div class="pt-2">
-                    @foreach (['pathao' => ['client_id' => 'Client ID', 'client_secret' => 'Client secret', 'username' => 'Merchant email', 'password' => 'Merchant password', 'store_id' => 'Store ID'], 'redx' => ['token' => 'Access token (without Bearer)', 'store_id' => 'Pickup store ID (optional)']] as $code => $fields)
+                    @foreach (['pathao' => ['client_id' => __('Client ID'), 'client_secret' => __('Client secret'), 'username' => __('Merchant email'), 'password' => __('Merchant password'), 'store_id' => __('Store ID')], 'redx' => ['token' => __('Access token (without Bearer)'), 'store_id' => __('Pickup store ID (optional)')]] as $code => $fields)
                         <fieldset class="border-t border-line py-4 space-y-4">
                             <legend class="font-medium">{{ $code === 'pathao' ? 'Pathao' : 'RedX' }}</legend>
-                            <p class="text-xs text-muted">Leave fields blank to keep saved values. Selecting this courier enables real bookings.</p>
+                            <p class="text-xs text-muted">{{ __('Leave fields blank to keep saved values. Selecting this courier enables real bookings.') }}</p>
                             @foreach ($fields as $field => $label)
                                 <div>
                                     <x-label for="{{ $code }}-{{ $field }}" :value="$label" />
                                     <x-input id="{{ $code }}-{{ $field }}" name="{{ $code }}[{{ $field }}]" type="password" autocomplete="new-password"
-                                        :placeholder="in_array($field, $savedCourierFields[$code] ?? [], true) ? 'Saved' : ''" />
+                                        :placeholder="in_array($field, $savedCourierFields[$code] ?? [], true) ? __('Saved') : ''" />
                                     <x-field-error :messages="$errors->get($code.'.'.$field)" />
                                 </div>
                             @endforeach
@@ -423,13 +423,13 @@
             </form>
         </section>
 
-        <section x-show="tab === 'couriers'" x-cloak class="mt-4 max-w-xl space-y-3">
-            <h3 class="font-medium">Test saved credentials</h3>
+        <section x-show="tab === 'couriers'" x-cloak class="mt-4 max-w-xl border border-line rounded-md p-6 space-y-3">
+            <h3 class="text-sm font-medium text-ink">{{ __('Test saved credentials') }}</h3>
             <div class="flex gap-3 flex-wrap">
                 @foreach (['steadfast' => 'Steadfast', 'pathao' => 'Pathao', 'redx' => 'RedX'] as $key => $label)
                     <form method="POST" action="{{ route('settings.couriers.test', $key) }}">
                         @csrf
-                        <x-button variant="secondary" type="submit">Test {{ $label }}</x-button>
+                        <x-button variant="secondary" type="submit">{{ __('Test :provider', ['provider' => $label]) }}</x-button>
                     </form>
                 @endforeach
             </div>

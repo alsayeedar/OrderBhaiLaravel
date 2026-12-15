@@ -12,6 +12,7 @@ use App\Models\Shipment;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Courier\CourierManager;
 use App\Services\Courier\DTOs\ShipmentResult;
 use App\Services\Courier\MockCourierDriver;
 use App\Services\DashboardService;
@@ -445,4 +446,45 @@ test('COD balances include shortfalls without offsetting them against excess rec
     expect($metrics['outstandingCod'])->toBe(229.50)->and($metrics['agedCodCount'])->toBe(1);
     $settlement->update(['status' => 'excess', 'received_amount' => '2600']);
     expect(app(DashboardService::class)->metrics($tenant)['outstandingCod'])->toBe(0.0);
+});
+
+test('switching default courier back to mock deactivates previously active pathao or redx profile', function (string $provider) {
+    [$tenant, $owner] = setupShopForCourier();
+    config(["orderbhai.{$provider}_enabled" => true]);
+
+    $this->actingAs($owner)->put('/settings/couriers', [
+        'default_courier' => $provider,
+        $provider => merchantProfile($provider),
+    ])->assertSessionHasNoErrors();
+
+    $this->put('/settings/couriers', [
+        'default_courier' => 'mock',
+        $provider => array_fill_keys(array_keys(merchantProfile($provider)), ''),
+    ])->assertSessionHasNoErrors();
+
+    $activeCouriers = CourierSetting::withoutGlobalScopes()
+        ->where('tenant_id', $tenant->id)
+        ->where('is_active', true)
+        ->pluck('courier')
+        ->all();
+
+    expect($activeCouriers)->toBe(['mock'])
+        ->and(app(CourierManager::class)->defaultCourierFor($tenant))->toBe('mock');
+})->with(['pathao', 'redx']);
+
+test('batch dispatch falls back to mock when configured courier is disabled for live booking', function () {
+    [$tenant, $owner, , $order] = setupShopForCourier();
+    config(['orderbhai.steadfast_enabled' => false]);
+
+    $this->actingAs($owner)->put('/settings/couriers', [
+        'default_courier' => 'steadfast',
+        'steadfast_api_key' => 'sf-key',
+        'steadfast_secret_key' => 'sf-secret',
+    ])->assertSessionHasNoErrors();
+
+    $this->get('/orders/batch')
+        ->assertOk()
+        ->assertSee($order->order_number)
+        ->assertSee('Mock Courier (Demo)')
+        ->assertSee('Dispatching on this page falls back to Mock Courier (Demo).');
 });

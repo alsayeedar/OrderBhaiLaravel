@@ -3,7 +3,7 @@
         @can('create', \App\Models\Order::class)
             <x-slot:actions>
                 @if (auth()->user()->hasRole(\App\Enums\UserRole::Owner, \App\Enums\UserRole::Manager) && app(\App\Services\PlanLimiter::class)->hasFeature(auth()->user()->tenant, 'courier'))
-                    <x-button variant="secondary" :href="route('orders.batch')">Bulk dispatch</x-button>
+                    <x-button variant="secondary" :href="route('orders.batch')">{{ __('Bulk dispatch') }}</x-button>
                 @endif
                 <x-button :href="route('orders.create')" :full-mobile="true">{{ __('New order') }}</x-button>
             </x-slot:actions>

@@ -198,7 +198,7 @@
                                 @if ($order->shipment->courier_name !== 'mock')
                                     <form method="POST" action="{{ route('orders.refresh', $order) }}">
                                         @csrf
-                                        <x-button type="submit" variant="secondary">Refresh tracking</x-button>
+                                        <x-button type="submit" variant="secondary">{{ __('Refresh tracking') }}</x-button>
                                     </form>
                                 @endif
                                 @if ($order->shipment->courier_name === 'mock')

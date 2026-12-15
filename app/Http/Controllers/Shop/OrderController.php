@@ -124,7 +124,7 @@ class OrderController extends Controller
         return view('orders.show', [
             'order' => $order,
             'canUseCourier' => $this->planLimiter->hasFeature($tenant, 'courier'),
-            'availableDrivers' => $this->courierManager->availableDrivers(),
+            'availableDrivers' => $this->courierManager->availableDrivers($tenant),
             'defaultCourier' => $this->courierManager->defaultCourierFor($tenant),
         ]);
     }
@@ -235,13 +235,31 @@ class OrderController extends Controller
         $this->authorize('dispatch', $order);
 
         $validated = $request->validate([
-            'courier' => ['nullable', 'string', 'in:mock'],
+            'courier' => ['nullable', 'string', 'in:mock,steadfast,pathao,redx'],
         ]);
+
+        $courier = $validated['courier'] ?? $this->courierManager->defaultCourierFor($request->user()->tenant);
+        $parcel = $request->validate(match ($courier) {
+            'pathao' => [
+                'weight_g' => ['required', 'integer', 'between:500,10000'],
+                'city_id' => ['required', 'integer', 'min:1'],
+                'zone_id' => ['required', 'integer', 'min:1'],
+                'area_id' => ['nullable', 'integer', 'min:1'],
+            ],
+            'redx' => [
+                'weight_g' => ['required', 'integer', 'min:1'],
+                'area_id' => ['required', 'integer', 'min:1'],
+                'area_name' => ['required', 'string', 'max:150'],
+                'declared_value' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
+            ],
+            default => [],
+        });
 
         $order = $this->orderService->dispatch(
             $order,
             $request->user(),
-            $validated['courier'] ?? null,
+            $courier,
+            $parcel,
         );
 
         return redirect()

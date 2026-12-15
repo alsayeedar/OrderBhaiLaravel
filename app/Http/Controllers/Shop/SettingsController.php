@@ -33,6 +33,8 @@ class SettingsController extends Controller
         return view('settings.edit', [
             'tenant' => $tenant,
             'defaultCourier' => $this->courierManager->defaultCourierFor($tenant),
+            'savedCourierFields' => $tenant->courierSettings()->whereIn('courier', ['pathao', 'redx'])->get()
+                ->mapWithKeys(fn (CourierSetting $setting) => [$setting->courier => array_keys($setting->profile ?? [])]),
             'maskedApiKey' => $steadfast?->maskedApiKey(),
             'maskedSecretKey' => $steadfast?->maskedSecretKey(),
             'canUseStorefront' => $this->planLimiter->hasFeature($tenant, 'storefront'),
@@ -78,7 +80,37 @@ class SettingsController extends Controller
                 $steadfast->secret_key = $validated['steadfast_secret_key'];
             }
             $steadfast->is_active = $validated['default_courier'] === 'steadfast';
+            if ($steadfast->is_active && config('orderbhai.steadfast_enabled')
+                && (blank($steadfast->api_key) || blank($steadfast->secret_key))) {
+                throw ValidationException::withMessages([
+                    'default_courier' => 'Enter both Steadfast keys before enabling live booking.',
+                ]);
+            }
             $steadfast->save();
+
+            foreach (['pathao' => ['client_id', 'client_secret', 'username', 'password', 'store_id'], 'redx' => ['token']] as $name => $required) {
+                $fields = array_filter($validated[$name] ?? [], fn ($value) => filled($value));
+                $active = $validated['default_courier'] === $name;
+                if (! $active && ! $fields) {
+                    continue;
+                }
+
+                $setting = $tenant->courierSettings()->firstOrNew(['courier' => $name]);
+                $profile = array_replace($setting->profile ?? [], $fields);
+                if ($active && array_diff($required, array_keys($profile))) {
+                    throw ValidationException::withMessages([
+                        'default_courier' => 'Complete the required merchant fields before selecting this courier.',
+                    ]);
+                }
+                if ($active && ! config('orderbhai.'.$name.'_enabled')) {
+                    throw ValidationException::withMessages([
+                        'default_courier' => 'Live booking is disabled. Save credentials with your current courier selected.',
+                    ]);
+                }
+                $setting->profile = $profile;
+                $setting->is_active = $active;
+                $setting->save();
+            }
         });
 
         return redirect()

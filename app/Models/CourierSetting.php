@@ -13,12 +13,14 @@ class CourierSetting extends Model
     protected $fillable = [
         'tenant_id',
         'courier',
+        'profile',
         'api_key',
         'secret_key',
         'is_active',
     ];
 
     protected $hidden = [
+        'profile',
         'api_key',
         'secret_key',
     ];
@@ -26,6 +28,7 @@ class CourierSetting extends Model
     protected function casts(): array
     {
         return [
+            'profile' => 'encrypted:array',
             'api_key' => 'encrypted',
             'secret_key' => 'encrypted',
             'is_active' => 'boolean',

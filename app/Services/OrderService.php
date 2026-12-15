@@ -116,7 +116,7 @@ class OrderService
         });
     }
 
-    public function dispatch(Order $order, User $actor, ?string $courierName = null): Order
+    public function dispatch(Order $order, User $actor, ?string $courierName = null, array $parcel = []): Order
     {
         $tenant = Tenant::query()->findOrFail($order->tenant_id);
 
@@ -140,16 +140,7 @@ class OrderService
 
         $chosenCourier = $courierName ?: $this->courierManager->defaultCourierFor($tenant);
 
-        try {
-            $driver = $this->courierManager->driver($tenant, $chosenCourier);
-            $result = $driver->createShipment($order->loadMissing(['customer', 'items']));
-        } catch (Throwable $e) {
-            throw ValidationException::withMessages([
-                'courier' => 'Courier dispatch failed: '.$e->getMessage(),
-            ]);
-        }
-
-        return DB::transaction(function () use ($order, $actor, $driver, $result) {
+        return DB::transaction(function () use ($order, $actor, $tenant, $chosenCourier, $parcel) {
             $lockedOrder = Order::withoutGlobalScopes()
                 ->where('tenant_id', $order->tenant_id)
                 ->whereKey($order->id)
@@ -159,6 +150,18 @@ class OrderService
             if ($lockedOrder->status !== OrderStatus::Confirmed || $lockedOrder->shipment()->exists()) {
                 throw ValidationException::withMessages([
                     'courier' => 'Order can no longer be dispatched.',
+                ]);
+            }
+
+            // Serialize booking with cancellation and duplicate dispatch requests.
+            try {
+                $driver = $this->courierManager->driver($tenant, $chosenCourier, $parcel);
+                $result = $driver->createShipment($lockedOrder->loadMissing(['customer', 'items']));
+            } catch (Throwable) {
+                throw ValidationException::withMessages([
+                    'courier' => $chosenCourier !== 'mock'
+                        ? 'Courier booking not confirmed. Check your courier portal before retrying, then verify the recipient and courier settings.'
+                        : 'Courier dispatch failed.',
                 ]);
             }
 

@@ -2,7 +2,7 @@
     $initialTab = session('active_tab', request()->query('tab', 'profile'));
     if ($errors->has('slug')) {
         $initialTab = 'slug';
-    } elseif ($errors->hasAny(['default_courier', 'steadfast_api_key', 'steadfast_secret_key'])) {
+    } elseif ($errors->hasAny(['default_courier', 'steadfast_api_key', 'steadfast_secret_key', 'pathao.*', 'redx.*'])) {
         $initialTab = 'couriers';
     } elseif ($errors->hasAny(['storefront_enabled', 'storefront_tagline', 'storefront_delivery_inside_dhaka', 'storefront_delivery_outside_dhaka'])) {
         $initialTab = 'storefront';
@@ -357,8 +357,13 @@
                         <option value="mock" @selected(old('default_courier', $defaultCourier) === 'mock')>
                             {{ __('Mock Courier (Demo)') }}
                         </option>
+                        @foreach (['pathao' => 'Pathao', 'redx' => 'RedX'] as $code => $label)
+                            <option value="{{ $code }}" @selected(old('default_courier', $defaultCourier) === $code) @disabled(! config("orderbhai.{$code}_enabled"))>
+                                {{ $label }} {{ config("orderbhai.{$code}_enabled") ? '(Live)' : '(Disabled)' }}
+                            </option>
+                        @endforeach
                         <option value="steadfast" @selected(old('default_courier', $defaultCourier) === 'steadfast')>
-                            {{ __('Steadfast (Credentials only)') }}
+                            {{ config('orderbhai.steadfast_enabled') ? __('Steadfast (Live)') : __('Steadfast (Credentials only)') }}
                         </option>
                     </x-select>
                     <p class="mt-1 text-xs text-muted">{{ __('Use Mock Courier for local testing and demos.') }}</p>
@@ -399,6 +404,20 @@
                 </div>
 
                 <div class="pt-2">
+                    @foreach (['pathao' => ['client_id' => 'Client ID', 'client_secret' => 'Client secret', 'username' => 'Merchant email', 'password' => 'Merchant password', 'store_id' => 'Store ID'], 'redx' => ['token' => 'Access token (without Bearer)', 'store_id' => 'Pickup store ID (optional)']] as $code => $fields)
+                        <fieldset class="border-t border-line py-4 space-y-4">
+                            <legend class="font-medium">{{ $code === 'pathao' ? 'Pathao' : 'RedX' }}</legend>
+                            <p class="text-xs text-muted">Leave fields blank to keep saved values. Selecting this courier enables real bookings.</p>
+                            @foreach ($fields as $field => $label)
+                                <div>
+                                    <x-label for="{{ $code }}-{{ $field }}" :value="$label" />
+                                    <x-input id="{{ $code }}-{{ $field }}" name="{{ $code }}[{{ $field }}]" type="password" autocomplete="new-password"
+                                        :placeholder="in_array($field, $savedCourierFields[$code] ?? [], true) ? 'Saved' : ''" />
+                                    <x-field-error :messages="$errors->get($code.'.'.$field)" />
+                                </div>
+                            @endforeach
+                        </fieldset>
+                    @endforeach
                     <x-button type="submit" :full-mobile="true">{{ __('Save courier settings') }}</x-button>
                 </div>
             </form>

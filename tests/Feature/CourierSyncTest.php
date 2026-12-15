@@ -12,10 +12,12 @@ use App\Models\Shipment;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Courier\DTOs\ShipmentResult;
 use App\Services\Courier\MockCourierDriver;
 use App\Services\OrderService;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
@@ -75,7 +77,7 @@ test('a failing courier driver leaves the order confirmed with no shipment', fun
 
     $this->app->instance(MockCourierDriver::class, new class extends MockCourierDriver
     {
-        public function createShipment(Order $order): \App\Services\Courier\DTOs\ShipmentResult
+        public function createShipment(Order $order): ShipmentResult
         {
             throw new RuntimeException('Courier API unreachable');
         }
@@ -222,3 +224,165 @@ test('courier credentials are encrypted at rest and never rendered in full in HT
         ->assertSee('7766')
         ->assertSee('3322');
 });
+
+function configureSteadfast(Tenant $tenant): void
+{
+    config(['orderbhai.steadfast_enabled' => true]);
+    CourierSetting::withoutGlobalScopes()->create([
+        'tenant_id' => $tenant->id,
+        'courier' => 'steadfast',
+        'api_key' => 'test-api',
+        'secret_key' => 'test-secret',
+        'is_active' => true,
+    ]);
+}
+
+test('Steadfast books once and only a final delivery creates COD', function () {
+    [$tenant, $owner, , $order] = setupShopForCourier();
+    configureSteadfast($tenant);
+    $invoice = "OB-{$tenant->id}-{$order->id}";
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://portal.packzy.com/api/v1/create_order' => Http::response([
+            'status' => 200,
+            'consignment' => ['invoice' => $invoice, 'tracking_code' => 'SF123', 'consignment_id' => 456],
+        ]),
+        'https://portal.packzy.com/api/v1/status_by_trackingcode/SF123' => Http::sequence()
+            ->push(['status' => 200, 'delivery_status' => 'delivered_approval_pending'])
+            ->push(['status' => 200, 'delivery_status' => 'partial_delivered'])
+            ->push(['status' => 200, 'delivery_status' => 'delivered']),
+    ]);
+
+    $url = "/orders/{$order->id}/dispatch";
+    $this->actingAs($owner)->post($url, ['courier' => 'steadfast'])->assertSessionHasNoErrors();
+    $shipment = $order->refresh()->shipment;
+    expect($shipment->tracking_code)->toBe('SF123');
+    Http::assertSent(fn ($request) => $request->hasHeader('Api-Key', 'test-api')
+        && $request->hasHeader('Secret-Key', 'test-secret')
+        && $request['invoice'] === $invoice && $request['recipient_phone'] === '01712345678'
+        && $request['cod_amount'] == 2500);
+
+    $this->post($url, ['courier' => 'steadfast'])->assertForbidden();
+    Http::assertSentCount(1);
+    foreach ([CourierStatus::Pending, CourierStatus::Unknown] as $status) {
+        SyncShipmentStatus::dispatchSync($shipment->id, $tenant->id);
+        expect($shipment->refresh()->delivery_status)->toBe($status)
+            ->and($order->refresh()->status)->toBe(OrderStatus::Shipped);
+        $this->assertDatabaseMissing('cod_settlements', ['shipment_id' => $shipment->id]);
+    }
+    SyncShipmentStatus::dispatchSync($shipment->id, $tenant->id);
+    expect($order->refresh()->status)->toBe(OrderStatus::Delivered);
+    $this->assertDatabaseHas('cod_settlements', ['shipment_id' => $shipment->id, 'expected_amount' => 2500]);
+});
+
+test('Steadfast failures leave the order confirmed', function (string $scenario) {
+    [$tenant, $owner, , $order] = setupShopForCourier();
+    configureSteadfast($tenant);
+    if ($scenario === 'disabled') {
+        config(['orderbhai.steadfast_enabled' => false]);
+    }
+    Http::fake(['*' => match ($scenario) {
+        'timeout' => Http::failedConnection(),
+        'rejected' => Http::response(['message' => 'private response'], 422),
+        default => Http::response(['status' => 200]),
+    }]);
+    $this->actingAs($owner)->post("/orders/{$order->id}/dispatch", ['courier' => 'steadfast'])
+        ->assertSessionHasErrors('courier');
+    expect($order->refresh()->status)->toBe(OrderStatus::Confirmed)
+        ->and($order->shipment)->toBeNull();
+    if ($scenario === 'disabled') {
+        Http::assertNothingSent();
+    } else {
+        Http::assertSentCount(1);
+    }
+})->with(['timeout', 'disabled', 'rejected', 'malformed']);
+
+function merchantProfile(string $provider): array
+{
+    return $provider === 'pathao'
+        ? ['client_id' => '123', 'client_secret' => 'private-client', 'username' => 'shop@example.test', 'password' => 'test-password', 'store_id' => '55']
+        : ['token' => 'private-token', 'store_id' => '55'];
+}
+
+test('merchant booking and tracking use the selected shop profile', function (string $provider) {
+    [$tenant, $owner, $product, $order] = setupShopForCourier();
+    config(["orderbhai.{$provider}_enabled" => true]);
+    Http::preventStrayRequests();
+    $profile = merchantProfile($provider);
+    $this->actingAs($owner)->put('/settings/couriers', [
+        'default_courier' => $provider, $provider => $profile,
+    ])->assertSessionHasNoErrors();
+
+    $setting = CourierSetting::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('courier', $provider)->firstOrFail();
+    expect($setting->getRawOriginal('profile'))->not->toContain('private-');
+    $this->get('/settings')->assertOk()->assertSee('Saved')->assertDontSee('private-');
+    $this->put('/settings/couriers', ['default_courier' => $provider, $provider => array_fill_keys(array_keys($profile), '')])
+        ->assertSessionHasNoErrors();
+    expect($setting->refresh()->profile)->toEqual($profile);
+    $this->get("/orders/{$order->id}")->assertOk()->assertSee('Weight in grams');
+
+    $pathao = $provider === 'pathao';
+    $url = "/orders/{$order->id}/dispatch";
+    $this->post($url, ['courier' => $provider])->assertSessionHasErrors('weight_g');
+    Http::assertNothingSent();
+
+    $path = 'https://api-hermes.pathao.com/aladdin/api/v1';
+    $red = 'https://openapi.redx.com.bd/v1.0.0-beta/parcel';
+    Http::fake($pathao ? [
+        "$path/issue-token" => Http::response(['access_token' => 'merchant-token', 'expires_in' => 1000]),
+        "$path/orders" => Http::response(['data' => ['consignment_id' => 'ABC123']], 201),
+        "$path/orders/ABC123/info" => Http::sequence()
+            ->push(['data' => ['order_status' => 'Partial Delivery']])
+            ->push(['data' => ['order_status_slug' => 'delivered']]),
+    ] : [
+        $red => Http::response(['tracking_id' => 'ABC123']),
+        "$red/info/ABC123" => Http::sequence()
+            ->push(['parcel' => ['status' => 'agent-returning']])
+            ->push(['parcel' => ['status' => 'returned']]),
+    ]);
+
+    $details = $pathao ? ['city_id' => 1, 'zone_id' => 2] : ['area_name' => 'Mirpur', 'declared_value' => 2400];
+    $this->post($url, ['courier' => $provider, 'weight_g' => 750, 'area_id' => 8] + $details)
+        ->assertSessionHasNoErrors();
+    $shipment = $order->refresh()->shipment;
+    expect($shipment->tracking_code)->toBe('ABC123')->and($shipment->courier_name)->toBe($provider);
+    if ($pathao) {
+        Http::assertSent(fn ($request) => $request->url() === "$path/orders"
+            && $request->hasHeader('Authorization', 'Bearer merchant-token')
+            && $request['item_weight'] === 0.75 && $request['item_quantity'] === 2
+            && $request['recipient_zone'] === 2 && $request['amount_to_collect'] == 2500);
+    } else {
+        Http::assertSent(fn ($request) => $request->url() === $red
+            && $request->hasHeader('API-ACCESS-TOKEN', 'Bearer private-token')
+            && $request['parcel_weight'] === '750' && $request['delivery_area_id'] === 8
+            && $request['value'] === '2400' && $request['cash_collection_amount'] === '2500.00');
+    }
+    SyncShipmentStatus::dispatchSync($shipment->id, $tenant->id);
+    expect($order->refresh()->status)->toBe(OrderStatus::Shipped)->and($product->refresh()->stock_qty)->toBe(8);
+    $this->assertDatabaseMissing('cod_settlements', ['shipment_id' => $shipment->id]);
+    SyncShipmentStatus::dispatchSync($shipment->id, $tenant->id);
+    expect($order->refresh()->status)->toBe($pathao ? OrderStatus::Delivered : OrderStatus::Returned);
+    if ($pathao) {
+        $this->assertDatabaseHas('cod_settlements', ['shipment_id' => $shipment->id, 'expected_amount' => 2500]);
+    } else {
+        expect($product->refresh()->stock_qty)->toBe(10);
+    }
+    Http::assertSentCount($pathao ? 4 : 3);
+})->with(['pathao', 'redx']);
+
+test('disabled and rejected merchant bookings never ship the order', function (string $provider) {
+    [$tenant, $owner, , $order] = setupShopForCourier();
+    config(["orderbhai.{$provider}_enabled" => false]);
+    Http::fake(['*' => Http::response(['message' => 'rejected'], 401)]);
+    $settings = ['default_courier' => $provider, $provider => merchantProfile($provider)];
+    $this->actingAs($owner)->put('/settings/couriers', $settings)->assertSessionHasErrors('default_courier');
+    $payload = ['courier' => $provider, 'weight_g' => 750, 'city_id' => 1, 'zone_id' => 2,
+        'area_id' => 8, 'area_name' => 'Mirpur', 'declared_value' => 2400];
+    $this->post("/orders/{$order->id}/dispatch", $payload)->assertSessionHasErrors('courier');
+    Http::assertNothingSent();
+    config(["orderbhai.{$provider}_enabled" => true]);
+    $this->put('/settings/couriers', $settings)->assertSessionHasNoErrors();
+    $this->post("/orders/{$order->id}/dispatch", $payload)->assertSessionHasErrors('courier');
+    Http::assertSentCount(1);
+    expect($order->refresh()->status)->toBe(OrderStatus::Confirmed)->and($order->shipment)->toBeNull();
+})->with(['pathao', 'redx']);

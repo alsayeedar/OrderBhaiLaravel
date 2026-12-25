@@ -33,9 +33,9 @@
         }
     }
 
-    $initialCustomerPhone = old('customer_phone', $isEdit ? $order->customer->phone : '');
-    $initialCustomerName = old('customer_name', $isEdit ? $order->customer->name : '');
-    $initialCustomerAddress = old('customer_address', $isEdit ? $order->customer->address : '');
+    $initialCustomerPhone = old('customer_phone', $isEdit ? $order->recipient_phone : '');
+    $initialCustomerName = old('customer_name', $isEdit ? $order->recipient_name : '');
+    $initialCustomerAddress = old('customer_address', $isEdit ? $order->recipient_address : '');
     $initialDelivery = (float) old('delivery_charge', $isEdit ? $order->delivery_charge : 0);
     $initialDiscount = (float) old('discount', $isEdit ? $order->discount : 0);
     $initialAdvance = (float) old('advance_paid', $isEdit ? $order->advance_paid : 0);
@@ -413,7 +413,7 @@
             riskThreshold: Number(config.riskThreshold || 2),
             lookupUrl: config.lookupUrl,
             currencySymbol: config.currencySymbol || '৳',
-            lastLookedUpPhone: '',
+            lastLookedUpPhone: config.phone || '',
 
             init() {
                 const form = this.$el.closest('form');

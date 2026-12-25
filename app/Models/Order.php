@@ -18,6 +18,12 @@ class Order extends Model
         'tenant_id',
         'order_number',
         'customer_id',
+        'recipient_name',
+        'recipient_phone',
+        'recipient_address',
+        'booking_token',
+        'booking_courier',
+        'booking_started_at',
         'created_by',
         'status',
         'source',
@@ -46,6 +52,7 @@ class Order extends Model
             'total_amount' => 'decimal:2',
             'advance_paid' => 'decimal:2',
             'cod_amount' => 'decimal:2',
+            'booking_started_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'packed_at' => 'datetime',
             'shipped_at' => 'datetime',
@@ -63,6 +70,11 @@ class Order extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function canResolveBooking(): bool
+    {
+        return $this->booking_started_at !== null && $this->booking_started_at->lte(now()->subMinutes(5));
     }
 
     public function isStorefront(): bool

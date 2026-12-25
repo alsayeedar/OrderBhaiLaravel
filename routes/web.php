@@ -100,6 +100,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('/orders/batch', [CourierController::class, 'batch'])->name('orders.batch');
         Route::get('/orders/{order}/courier-lookup', [CourierController::class, 'lookup'])->middleware('throttle:90,1')->name('orders.lookup');
         Route::post('/orders/{order}/refresh-tracking', [CourierController::class, 'refresh'])->middleware('throttle:15,1')->name('orders.refresh');
+        Route::post('/orders/{order}/resolve-booking', [OrderController::class, 'resolveBooking'])->name('orders.resolve-booking');
         Route::post('/orders/{order}/dispatch', [OrderController::class, 'dispatchCourier'])->name('orders.dispatch');
         Route::post('/orders/{order}/mark-delivered', [OrderController::class, 'markDelivered'])->name('orders.mark-delivered');
         Route::post('/orders/{order}/mark-returned', [OrderController::class, 'markReturned'])->name('orders.mark-returned');

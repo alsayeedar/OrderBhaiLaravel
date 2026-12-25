@@ -90,9 +90,6 @@ class BillingController extends Controller
         }
 
         $method = $request->input('payment_method');
-        if ($method === null && isset($gateways['mock'])) {
-            $method = 'mock';
-        }
 
         $validated = validator(['payment_method' => $method], [
             'payment_method' => ['required', 'string', Rule::in(array_keys($gateways))],

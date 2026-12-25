@@ -77,16 +77,15 @@ final class PathaoCourierDriver extends MerchantCourierDriver implements Destina
 
     protected function book(Order $order, string $invoice): mixed
     {
-        $customer = $order->customer;
         $tenant = $this->setting->tenant;
         $payload = [
             'store_id' => (int) $this->setting->profile['store_id'],
             'merchant_order_id' => $invoice,
             'sender_name' => $tenant->shop_name,
             'sender_phone' => Phone::normalize($tenant->owner_phone),
-            'recipient_name' => $customer->name,
-            'recipient_phone' => Phone::normalize($customer->phone),
-            'recipient_address' => $customer->address,
+            'recipient_name' => $order->recipient_name,
+            'recipient_phone' => Phone::normalize($order->recipient_phone),
+            'recipient_address' => $order->recipient_address,
             'recipient_city' => (int) $this->parcel['city_id'],
             'recipient_zone' => (int) $this->parcel['zone_id'],
             'delivery_type' => 48,

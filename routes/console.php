@@ -8,5 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('shipments:sync')->everyTenMinutes();
+Schedule::command('shipments:sync')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('subscriptions:expire')->dailyAt('00:05')->timezone('Asia/Dhaka');

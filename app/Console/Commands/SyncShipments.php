@@ -17,13 +17,15 @@ class SyncShipments extends Command
     {
         $shipments = Shipment::withoutGlobalScopes()
             ->whereHas('order', fn ($query) => $query->where('status', OrderStatus::Shipped->value))
-            ->get(['id', 'tenant_id']);
+            ->select(['id', 'tenant_id'])->lazyById(200);
 
+        $count = 0;
         foreach ($shipments as $shipment) {
             SyncShipmentStatus::dispatch($shipment->id, $shipment->tenant_id);
+            $count++;
         }
 
-        $this->info("Dispatched {$shipments->count()} shipment sync job(s).");
+        $this->info("Processed {$count} shipment(s) for sync.");
 
         return self::SUCCESS;
     }

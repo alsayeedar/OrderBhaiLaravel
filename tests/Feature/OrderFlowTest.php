@@ -179,6 +179,8 @@ test('invalid order status transitions are rejected and history is recorded', fu
 
     $service->transition($order, OrderStatus::Confirmed, $owner, 'Confirmed by owner');
 
+    expect(fn () => $service->transition($order, OrderStatus::Shipped, $owner))
+        ->toThrow(ValidationException::class);
     expect($order->fresh()->statusHistories()->count())->toBe(2);
 });
 
@@ -206,6 +208,8 @@ test('pending orders can be edited and confirmed orders cannot be edited', funct
     ])->assertRedirect("/orders/{$order->id}");
 
     expect($order->fresh()->total_amount)->toBe('1600.00')
+        ->and($order->fresh()->recipient_name)->toBe('Buyer Updated')
+        ->and($order->fresh()->recipient_address)->toBe('Mirpur 11, Dhaka 1216')
         ->and($order->fresh()->cod_amount)->toBe('1500.00');
 
     $service->transition($order, OrderStatus::Confirmed, $owner);

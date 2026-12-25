@@ -145,6 +145,7 @@ test('sync command dispatches jobs only for shipped orders', function () {
     $shippedOrder = $orderService->dispatch($shippedOrder, $owner, 'mock');
 
     $this->artisan('shipments:sync')->assertSuccessful();
+    $this->artisan('shipments:sync')->assertSuccessful();
 
     Queue::assertPushed(SyncShipmentStatus::class, function (SyncShipmentStatus $job) use ($shippedOrder, $tenant) {
         return $job->shipmentId === $shippedOrder->shipment->id
@@ -488,3 +489,53 @@ test('batch dispatch falls back to mock when configured courier is disabled for 
         ->assertSee('Mock Courier (Demo)')
         ->assertSee('Dispatching on this page falls back to Mock Courier (Demo).');
 });
+
+test('repeat orders cannot redirect an earlier parcel', function () {
+    [$tenant, $owner, $product, $order] = setupShopForCourier();
+    $originalAddress = $order->customer->address;
+    $second = app(OrderService::class)->create($tenant, null, [
+        'customer_phone' => $order->customer->phone,
+        'customer_name' => 'Another recipient',
+        'customer_address' => 'New address, Chattogram',
+        'items' => [['product_id' => $product->id, 'quantity' => 1]],
+    ], 'storefront');
+    expect($second->customer_id)->toBe($order->customer_id)
+        ->and($order->refresh()->recipient_address)->toBe($originalAddress)
+        ->and($second->recipient_address)->toBe('New address, Chattogram');
+    $this->actingAs($owner)->get("/orders/{$order->id}")->assertSee($originalAddress)->assertDontSee('New address, Chattogram');
+    configureSteadfast($tenant);
+    Http::fake(['*' => Http::response(['status' => 200, 'consignment' => [
+        'invoice' => "OB-{$tenant->id}-{$order->id}", 'tracking_code' => 'SF11',
+    ]])]);
+    app(OrderService::class)->dispatch($order, $owner, 'steadfast');
+    Http::assertSent(fn ($request) => $request['recipient_address'] === $originalAddress);
+});
+
+test('uncertain booking blocks cancellation and duplicate requests until verified', function (string $resolution) {
+    [$tenant, $owner, , $order] = setupShopForCourier();
+    configureSteadfast($tenant);
+    $level = DB::transactionLevel();
+    $bookingLevel = null;
+    Http::fake(function () use (&$bookingLevel) {
+        $bookingLevel = DB::transactionLevel();
+
+        return Http::response([], 503);
+    });
+    $url = "/orders/{$order->id}";
+    $this->actingAs($owner)->post($url.'/dispatch', ['courier' => 'steadfast'])->assertSessionHasErrors('courier');
+    $order->refresh();
+    expect($bookingLevel)->toBe($level);
+    expect($order->booking_token)->not->toBeNull();
+    $this->post($url.'/dispatch', ['courier' => 'steadfast'])->assertSessionHasErrors('courier');
+    $this->post($url.'/cancel')->assertForbidden();
+    $data = ['resolution' => $resolution, 'verified' => '1', 'booking_token' => $order->booking_token,
+        'tracking_code' => $resolution === 'booked' ? 'SF99' : null];
+    $this->post($url.'/resolve-booking', $data)->assertSessionHasErrors('courier');
+    $this->travel(6)->minutes();
+    $this->get($url)->assertOk()->assertSee('Resolve booking');
+    $this->post($url.'/resolve-booking', $data)->assertSessionHasNoErrors();
+    expect($order->refresh()->booking_token)->toBeNull()
+        ->and($order->shipment?->tracking_code)->toBe($data['tracking_code'])
+        ->and($order->status)->toBe($resolution === 'booked' ? OrderStatus::Shipped : OrderStatus::Confirmed);
+    Http::assertSentCount(1);
+})->with(['booked', 'absent']);

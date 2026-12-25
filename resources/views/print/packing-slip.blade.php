@@ -22,9 +22,9 @@
         <section class="pb-4 border-b border-line text-sm space-y-1">
             <p class="font-semibold text-ink">{{ __('Deliver to') }}</p>
             <p class="text-base font-medium text-ink">
-                {{ $order->customer?->name }} &middot; <span class="tabular-nums">{{ $order->customer?->phone }}</span>
+                {{ $order->recipient_name }} &middot; <span class="tabular-nums">{{ $order->recipient_phone }}</span>
             </p>
-            <p class="text-ink">{{ $order->customer?->address }}</p>
+            <p class="text-ink">{{ $order->recipient_address }}</p>
             @if ($order->shipment?->tracking_code)
                 <p class="pt-1 font-medium text-ink tabular-nums">
                     {{ __('Tracking code:') }} {{ $order->shipment->tracking_code }} ({{ ucfirst($order->shipment->courier_name) }})

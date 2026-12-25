@@ -23,7 +23,7 @@
                         <p class="text-xs uppercase tracking-wider text-muted">{{ $tenant->shop_name }}</p>
                         <h1 class="mt-1 text-2xl font-semibold text-ink">{{ __('Order received') }}</h1>
                         <p class="mt-1 text-sm text-muted">
-                            {{ __('Thank you, :name. Your Cash on Delivery order has been sent to the seller for confirmation.', ['name' => $order->customer->name]) }}
+                            {{ __('Thank you, :name. Your Cash on Delivery order has been sent to the seller for confirmation.', ['name' => $order->recipient_name]) }}
                         </p>
                     </div>
                     <div class="text-left sm:text-right shrink-0">
@@ -35,7 +35,7 @@
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-b border-line pb-5">
                     <div>
                         <dt class="text-xs text-muted">{{ __('Phone') }}</dt>
-                        <dd class="font-medium text-ink tabular-nums">{{ $order->customer->phone }}</dd>
+                        <dd class="font-medium text-ink tabular-nums">{{ $order->recipient_phone }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs text-muted">{{ __('Status') }}</dt>
@@ -43,7 +43,7 @@
                     </div>
                     <div class="sm:col-span-2">
                         <dt class="text-xs text-muted">{{ __('Delivery address') }}</dt>
-                        <dd class="font-medium text-ink">{{ $order->customer->address }}</dd>
+                        <dd class="font-medium text-ink">{{ $order->recipient_address }}</dd>
                     </div>
                 </dl>
 

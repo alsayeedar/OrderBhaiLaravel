@@ -78,8 +78,8 @@
                                 @endif
                             </td>
                             <td class="py-3 px-2">
-                                <div class="text-wizard">{{ $order->customer->name }}</div>
-                                <div class="font-mono text-xs text-wizard/65 tabular-nums">{{ $order->customer->phone }}</div>
+                                <div class="text-wizard">{{ $order->recipient_name }}</div>
+                                <div class="font-mono text-xs text-wizard/65 tabular-nums">{{ $order->recipient_phone }}</div>
                             </td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ (int) ($order->items_sum_quantity ?? 0) }}</td>
                             <td class="py-3 px-2 text-right"><x-money :amount="$order->total_amount" /></td>
@@ -105,8 +105,8 @@
                             <x-badge :status="$order->status" />
                         </div>
                         <div class="flex items-center justify-between text-sm">
-                            <span class="text-wizard">{{ $order->customer->name }}</span>
-                            <span class="font-mono text-xs text-wizard/65 tabular-nums">{{ $order->customer->phone }}</span>
+                            <span class="text-wizard">{{ $order->recipient_name }}</span>
+                            <span class="font-mono text-xs text-wizard/65 tabular-nums">{{ $order->recipient_phone }}</span>
                         </div>
                         <div class="flex items-center justify-between text-sm">
                             <span class="font-mono text-xs text-wizard/65">{{ $order->created_at->format('d M Y') }}</span>

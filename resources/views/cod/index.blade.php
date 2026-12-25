@@ -130,7 +130,7 @@
                                 @endif
                             </td>
                             <td class="py-3 px-2">
-                                <div class="text-ink">{{ $order?->customer?->name ?? '—' }}</div>
+                                <div class="text-ink">{{ $order?->recipient_name ?? '—' }}</div>
                                 <div class="text-xs text-muted">{{ $settlement->shipment?->tracking_code }}</div>
                             </td>
                             <td class="py-3 px-2 text-right"><x-money :amount="$settlement->expected_amount" /></td>
@@ -164,7 +164,7 @@
                             <span class="font-semibold text-ink">{{ $order?->order_number ?? '—' }}</span>
                             <x-badge :status="$settlement->status" />
                         </div>
-                        <p class="text-sm text-ink">{{ $order?->customer?->name ?? '—' }}</p>
+                        <p class="text-sm text-ink">{{ $order?->recipient_name ?? '—' }}</p>
                         @if ($aged)
                             <p class="text-xs font-semibold text-ink">{{ __('Aged :days days', ['days' => $settlement->pendingDays()]) }}</p>
                         @endif

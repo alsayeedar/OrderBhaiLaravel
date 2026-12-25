@@ -75,13 +75,13 @@
                         @endif
                     </div>
                     <p class="text-base font-medium text-wizard pt-1">
-                        {{ $order->customer->name }}
+                        {{ $order->recipient_name }}
                         @if ($order->customer?->isHighRisk())
                             <x-badge status="risk" :label="__('High risk')" class="ml-2" />
                         @endif
-                        <span class="ml-2 font-mono text-sm font-normal text-wizard/70 tabular-nums">{{ $order->customer->phone }}</span>
+                        <span class="ml-2 font-mono text-sm font-normal text-wizard/70 tabular-nums">{{ $order->recipient_phone }}</span>
                     </p>
-                    <p class="text-sm text-wizard/75">{{ $order->customer->address }}</p>
+                    <p class="text-sm text-wizard/75">{{ $order->recipient_address }}</p>
                     @if ($order->notes)
                         <p class="pt-2 text-sm text-wizard"><span class="font-medium">{{ __('Notes:') }}</span> {{ $order->notes }}</p>
                     @endif
@@ -140,7 +140,29 @@
                     <section class="app-card space-y-4">
                         <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Courier dispatch') }}</span></h2>
 
-                        @if ($canUseCourier)
+                        @if ($order->booking_token)
+                            <p>{{ __('Booking in progress or awaiting verification.') }}
+                                {{ $order->booking_courier }} · OB-{{ $order->tenant_id }}-{{ $order->id }}</p>
+                            @if ($order->canResolveBooking())
+                                <form method="POST" action="{{ route('orders.resolve-booking', $order) }}" class="flex flex-col gap-3 max-w-md">
+                                    @csrf
+                                    <input type="hidden" name="booking_token" value="{{ $order->booking_token }}">
+                                    <x-label for="resolution" :value="__('Courier portal result')" />
+                                    <x-select id="resolution" name="resolution" required>
+                                        <option value="">{{ __('Choose after checking the invoice') }}</option>
+                                        <option value="booked">{{ __('Booked — record existing tracking code') }}</option>
+                                        <option value="absent">{{ __('No booking — allow another attempt') }}</option>
+                                    </x-select>
+                                    <x-label for="tracking_code" :value="__('Tracking code (only if booked)')" />
+                                    <x-input id="tracking_code" name="tracking_code" maxlength="80" />
+                                    <x-field-error :messages="$errors->get('tracking_code')" />
+                                    <label><input type="checkbox" name="verified" value="1" required> {{ __('I verified this invoice with the courier.') }}</label>
+                                    <x-button type="submit">{{ __('Resolve booking') }}</x-button>
+                                </form>
+                            @else
+                                <p>{{ __('Check the courier portal. Refresh five minutes after dispatch to resolve a missing confirmation.') }}</p>
+                            @endif
+                        @elseif ($canUseCourier)
                             <form method="POST" action="{{ route('orders.dispatch', $order) }}" class="flex flex-col gap-3 max-w-md"
                                 x-data="{ selected: true, courier: @js(array_key_exists($defaultCourier, $availableDrivers) ? $defaultCourier : 'mock') }">
                                 @csrf

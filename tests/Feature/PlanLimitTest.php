@@ -10,6 +10,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\OrderService;
 use Database\Seeders\PlanSeeder;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     $this->seed(PlanSeeder::class);
@@ -165,4 +166,26 @@ test('Pro plan allows unlimited products', function () {
         ])
         ->assertRedirect('/products')
         ->assertSessionHasNoErrors();
+});
+
+test('order creation rechecks a stale plan after locking the shop', function () {
+    $tenant = Tenant::factory()->create();
+    $plan = Plan::where('slug', 'free')->firstOrFail();
+    Subscription::withoutGlobalScopes()->create([
+        'tenant_id' => $tenant->id,
+        'plan_id' => $plan->id,
+        'starts_on' => now('Asia/Dhaka')->toDateString(),
+        'status' => 'active',
+    ]);
+    $owner = User::factory()->forTenant($tenant, UserRole::Owner)->create();
+    $item = Product::factory()->create(['tenant_id' => $tenant->id]);
+    expect($tenant->currentPlan()->order_limit)->toBe(50);
+    $plan->update(['order_limit' => 0]);
+    expect(fn () => app(OrderService::class)->create($tenant, $owner, [
+        'customer_name' => 'Buyer',
+        'customer_phone' => '01712345678',
+        'customer_address' => 'Mirpur, Dhaka',
+        'items' => [['product_id' => $item->id, 'quantity' => 1]],
+    ]))->toThrow(ValidationException::class, 'plan limit');
+    expect(Order::count())->toBe(0);
 });

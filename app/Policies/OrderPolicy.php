@@ -42,6 +42,7 @@ class OrderPolicy
     {
         return $user->hasRole(UserRole::Owner, UserRole::Manager, UserRole::Staff)
             && $order->tenant_id === $user->tenant_id
+            && $order->booking_token === null
             && in_array($order->status, [OrderStatus::Pending, OrderStatus::Confirmed], true);
     }
 

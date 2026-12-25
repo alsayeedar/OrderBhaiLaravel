@@ -36,7 +36,7 @@ class AdminPaymentController extends Controller
         return view('admin.payments.index', [
             'bkash' => $bkash,
             'stripe' => $stripe,
-            'mockActive' => $mock ? $mock->is_active : true,
+            'mockActive' => $mock?->is_active ?? false,
             'defaultBkashCallbackUrl' => rtrim((string) config('app.url'), '/').route('billing.bkash.callback', [], false),
             'transactions' => $transactions,
             'totalPaidRevenue' => $totalPaidRevenue,

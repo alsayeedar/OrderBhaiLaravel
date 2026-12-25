@@ -25,10 +25,10 @@
                     <label class="flex gap-3 items-center cursor-pointer">
                         <input type="checkbox" class="ob-checkbox" x-model="selected" :disabled="busy || done" @change="count += $event.target.checked ? 1 : -1">
                         <span class="font-medium text-wizard">
-                            {{ $order->order_number }} · {{ $order->customer?->name }} · <x-money :amount="$order->cod_amount" />
+                            {{ $order->order_number }} · {{ $order->recipient_name }} · <x-money :amount="$order->cod_amount" />
                         </span>
                     </label>
-                    <p class="text-sm text-wizard/70">{{ $order->customer?->address }}</p>
+                    <p class="text-sm text-wizard/70">{{ $order->recipient_address }}</p>
                     @if (in_array($defaultCourier, ['pathao', 'redx'], true))
                         <div x-show="selected" x-cloak>
                             @include('orders.parcel', ['batch' => true])

@@ -127,7 +127,7 @@ test('free plan owners cannot enable storefront while basic and pro owners can t
     $this->actingAs($basicOwner)
         ->get('/settings?tab=storefront')
         ->assertOk()
-        ->assertSee('data-copy-url="' . route('storefront.show', $basicTenant) . '"', false)
+        ->assertSee('data-copy-url="'.route('storefront.show', $basicTenant).'"', false)
         ->assertDontSee('@js(', false);
 });
 
@@ -251,11 +251,14 @@ test('storefront checkout enforces mathematical captcha, tenant scoping, and cre
     expect(session("storefront_captcha.{$tenant->id}"))->toBeNull();
 
     // Signed confirmation URL works; unsigned URL is forbidden
+    $order->customer->update(['name' => 'Later customer name', 'address' => 'Later address']);
     $signedLocation = $response->headers->get('Location');
     $this->get($signedLocation)
         ->assertOk()
         ->assertSee($order->order_number)
         ->assertSee('Tasnim Jahan')
+        ->assertSee('Road 7, Dhanmondi, Dhaka')
+        ->assertDontSee('Later address')
         ->assertSee('1,730');
 
     $this->get("/shop/{$tenant->slug}/orders/{$order->order_number}/confirmation")

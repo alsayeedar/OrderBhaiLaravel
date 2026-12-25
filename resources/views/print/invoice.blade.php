@@ -24,8 +24,8 @@
 
         <section class="pb-4 border-b border-line text-sm space-y-1">
             <p class="font-semibold text-ink">{{ __('Bill to') }}</p>
-            <p class="text-ink">{{ $order->customer?->name }} &middot; <span class="tabular-nums">{{ $order->customer?->phone }}</span></p>
-            <p class="text-ink">{{ $order->customer?->address }}</p>
+            <p class="text-ink">{{ $order->recipient_name }} &middot; <span class="tabular-nums">{{ $order->recipient_phone }}</span></p>
+            <p class="text-ink">{{ $order->recipient_address }}</p>
             @if ($order->shipment?->tracking_code)
                 <p class="text-xs text-muted pt-1">{{ __('Tracking:') }} {{ $order->shipment->tracking_code }}</p>
             @endif

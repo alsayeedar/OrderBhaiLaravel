@@ -46,8 +46,7 @@ class PaymentManager
         }
 
         $mock = $settings->get('mock');
-        $mockAllowed = $mock === null ? $gateways === [] : $mock->is_active;
-        if ($mockAllowed) {
+        if (config('orderbhai.mock_payments') && ! app()->isProduction() && $mock?->is_active) {
             $gateways['mock'] = [
                 'key' => 'mock',
                 'label' => 'Sandbox (Mock)',

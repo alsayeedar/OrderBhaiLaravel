@@ -58,11 +58,10 @@ final class RedxCourierDriver extends MerchantCourierDriver implements Destinati
 
     protected function book(Order $order, string $invoice): mixed
     {
-        $customer = $order->customer;
         $payload = [
-            'customer_name' => $customer->name,
-            'customer_phone' => Phone::normalize($customer->phone),
-            'customer_address' => $customer->address,
+            'customer_name' => $order->recipient_name,
+            'customer_phone' => Phone::normalize($order->recipient_phone),
+            'customer_address' => $order->recipient_address,
             'delivery_area' => $this->parcel['area_name'],
             'delivery_area_id' => (int) $this->parcel['area_id'],
             'merchant_invoice_id' => $invoice,

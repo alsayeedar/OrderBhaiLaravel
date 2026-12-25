@@ -9,12 +9,20 @@ use App\Models\Tenant;
 use App\Services\Courier\CourierManager;
 use App\Services\OrderService;
 use App\Services\Tenancy\TenantContext;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-class SyncShipmentStatus implements ShouldQueue
+class SyncShipmentStatus implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
+
+    public int $uniqueFor = 1800;
+
+    public function uniqueId(): string
+    {
+        return "{$this->tenantId}:{$this->shipmentId}";
+    }
 
     public function __construct(
         public readonly int $shipmentId,

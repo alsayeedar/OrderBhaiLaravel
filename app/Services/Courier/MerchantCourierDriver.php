@@ -46,8 +46,8 @@ abstract class MerchantCourierDriver implements CourierDriver
         $customer = $order->customer;
         if (! config('orderbhai.'.$this->name().'_enabled') || ! $this->setting->is_active
             || $order->tenant_id !== $this->setting->tenant_id || ! $customer
-            || $customer->tenant_id !== $order->tenant_id || blank($customer->name)
-            || blank($customer->address) || ! Phone::isValid($customer->phone)) {
+            || $customer->tenant_id !== $order->tenant_id || blank($order->recipient_name)
+            || blank($order->recipient_address) || ! Phone::isValid($order->recipient_phone)) {
             throw new RuntimeException('Check courier settings and recipient details.');
         }
 

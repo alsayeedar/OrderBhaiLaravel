@@ -239,7 +239,7 @@
                                             {{ $order->order_number }}
                                         </a>
                                     </td>
-                                    <td class="py-3 px-2 text-wizard">{{ $order->customer?->name }}</td>
+                                    <td class="py-3 px-2 text-wizard">{{ $order->recipient_name }}</td>
                                     <td class="py-3 px-2 text-right tabular-nums text-wizard/70">{{ (int) ($order->items_sum_quantity ?? 0) }}</td>
                                     <td class="py-3 px-2 text-right font-medium tabular-nums"><x-money :amount="$order->total_amount" /></td>
                                     <td class="py-3 px-2"><x-badge :status="$order->status" /></td>
@@ -356,7 +356,7 @@
                                                     </span>
                                                 @endif
                                             </p>
-                                            <p class="text-xs text-wizard/65 truncate">{{ $sOrder?->customer?->name }}</p>
+                                            <p class="text-xs text-wizard/65 truncate">{{ $sOrder?->recipient_name }}</p>
                                         </div>
                                         <span class="font-medium text-wizard shrink-0 tabular-nums">
                                             <x-money :amount="$settlement->netExpected()" />
@@ -395,7 +395,7 @@
                                         {{ $order->order_number }}
                                     </a>
                                 </td>
-                                <td class="py-3 px-2">{{ $order->customer?->name }}</td>
+                                <td class="py-3 px-2">{{ $order->recipient_name }}</td>
                                 <td class="py-3 px-2 text-right tabular-nums">{{ (int) ($order->items_sum_quantity ?? 0) }}</td>
                                 <td class="py-3 px-2 flex items-center gap-3">
                                     <a href="{{ route('orders.packing-slip', $order) }}" class="btn-tertiary min-h-0">{{ __('Packing slip') }}</a>

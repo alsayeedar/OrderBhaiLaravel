@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Billing\PaymentManager;
 use App\Services\PlanLimiter;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Support\Facades\Http;
@@ -20,6 +21,8 @@ beforeEach(function () {
 });
 
 test('mock checkout upgrades plan immediately and cancels previous active subscription', function () {
+    config(['orderbhai.mock_payments' => true]);
+    PaymentSetting::query()->create(['gateway' => 'mock', 'is_active' => true]);
     $freePlan = Plan::query()->where('slug', 'free')->firstOrFail();
     $basicPlan = Plan::query()->where('slug', 'basic')->firstOrFail();
 
@@ -41,7 +44,7 @@ test('mock checkout upgrades plan immediately and cancels previous active subscr
     expect(app(PlanLimiter::class)->canCreateOrder($tenant))->toBeFalse();
 
     $this->actingAs($owner)
-        ->post("/billing/checkout/{$basicPlan->id}")
+        ->post("/billing/checkout/{$basicPlan->id}", ['payment_method' => 'mock'])
         ->assertRedirect('/billing');
 
     expect($oldSub->fresh()->status)->toBe('cancelled')
@@ -166,6 +169,7 @@ test('super admin can configure encrypted bKash and Stripe credentials while reg
 });
 
 test('shop owner can upgrade plan via bKash checkout callback and tenant isolation holds', function () {
+    config(['app.url' => 'https://orderbhai.test']);
     $freePlan = Plan::query()->where('slug', 'free')->firstOrFail();
     $basicPlan = Plan::query()->where('slug', 'basic')->firstOrFail();
 
@@ -410,4 +414,19 @@ test('bKash checkout uses admin callback_url override when configured', function
         return str_contains($request->url(), '/tokenized/checkout/create')
             && ($request->data()['callbackURL'] ?? null) === 'https://custom.orderbhai.test/billing/bkash/callback';
     });
+});
+
+test('mock upgrades require both deployment and admin opt-in outside production', function () {
+    $tenant = Tenant::factory()->create();
+    $owner = User::factory()->forTenant($tenant, UserRole::Owner)->create();
+    $plan = Plan::where('slug', 'basic')->firstOrFail();
+    $url = "/billing/checkout/{$plan->id}";
+    config(['orderbhai.mock_payments' => false]);
+    $this->actingAs($owner)->post($url)->assertSessionHasErrors('payment');
+    PaymentSetting::query()->create(['gateway' => 'mock', 'is_active' => true]);
+    $this->post($url, ['payment_method' => 'mock'])->assertSessionHasErrors('payment');
+    config(['orderbhai.mock_payments' => true]);
+    $this->app->detectEnvironment(fn () => 'production');
+    expect(app(PaymentManager::class)->availableGateways())->not->toHaveKey('mock');
+    expect(PaymentTransaction::count())->toBe(0);
 });

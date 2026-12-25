@@ -57,13 +57,11 @@ class OrderController extends Controller
                 $normalizedPhone = Phone::normalize($search);
                 $query->where(function ($sub) use ($search, $normalizedPhone) {
                     $sub->where('order_number', 'like', "%{$search}%")
-                        ->orWhereHas('customer', function ($cust) use ($search, $normalizedPhone) {
-                            $cust->where('name', 'like', "%{$search}%")
-                                ->orWhere('phone', 'like', "%{$search}%");
-                            if ($normalizedPhone !== '') {
-                                $cust->orWhere('phone', 'like', "%{$normalizedPhone}%");
-                            }
-                        });
+                        ->orWhere('recipient_name', 'like', "%{$search}%")
+                        ->orWhere('recipient_phone', 'like', "%{$search}%");
+                    if ($normalizedPhone !== '') {
+                        $sub->orWhere('recipient_phone', 'like', "%{$normalizedPhone}%");
+                    }
                 });
             })
             ->orderByDesc('created_at')
@@ -229,6 +227,22 @@ class OrderController extends Controller
             'tenant' => $request->user()->tenant,
             'order' => $order,
         ]);
+    }
+
+    public function resolveBooking(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorize('dispatch', $order);
+
+        $data = $request->validate([
+            'booking_token' => ['required', 'uuid'],
+            'resolution' => ['required', 'in:booked,absent'],
+            'tracking_code' => ['required_if:resolution,booked', 'prohibited_if:resolution,absent', 'nullable', 'string', 'max:80'],
+            'verified' => ['accepted'],
+        ]);
+
+        $this->orderService->resolveBooking($order, $request->user(), $data['booking_token'], $data['tracking_code'] ?? null);
+
+        return redirect()->route('orders.show', $order)->with('toast', __('Booking resolved.'));
     }
 
     public function dispatchCourier(Request $request, Order $order): RedirectResponse|JsonResponse

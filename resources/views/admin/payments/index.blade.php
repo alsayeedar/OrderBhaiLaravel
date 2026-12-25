@@ -230,7 +230,7 @@
             <section class="app-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-base font-semibold text-wizard">{{ __('Mock Sandbox Checkout') }}</h2>
-                    <p class="text-xs text-wizard/70">{{ __('Allow instant simulated plan upgrades during testing and demos. Disable when accepting real payments only.') }}</p>
+                    <p class="text-xs text-wizard/70">{{ __('Requires ALLOW_MOCK_PAYMENTS=true on a non-production demo installation.') }}</p>
                 </div>
 
                 <label for="mock_active" class="inline-flex items-center gap-2 cursor-pointer shrink-0">

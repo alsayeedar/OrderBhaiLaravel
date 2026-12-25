@@ -4,23 +4,35 @@ OrderBhai is a multi-tenant Laravel SaaS built for Bangladeshi Facebook and Inst
 
 ## Features
 
+- **Public storefront:** Each enabled shop has a catalogue at /shop/{slug}, with product photos, an order form and signed order confirmations.
+- **Delivery details:** Each order retains its recipient name, phone and address. Editing a pending order can change its own details. Changing the customer profile or placing another order does not change previous orders.
+
 - **Multi-tenant workspaces:** Shared database with global `TenantScope`, `TenantContext` middleware, and server-side tenant isolation.
 - **Role-based team access:** Owner, Manager, Staff, and Packer roles enforced with Laravel Policies and route middleware, plus a separate `/admin` area for the platform super admin.
 - **Products & automatic stock:** SKU uniqueness per shop, low-stock threshold labels, soft deletes, stock deduction on order confirmation, and automatic restoration on cancellation or optional return restock.
 - **Customers & return risk:** Bangladeshi phone normalization (`01XXXXXXXXX`), live phone lookup on order entry, and return-risk alerts when a customer's `returned_count` meets the configured threshold.
 - **Order lifecycle & printing:** Sequential per-shop order numbers (`OB-000001`), server-side total/COD calculation, full status timeline, printable A5-friendly invoices, and price-free packing slips.
-- **Courier dispatch & sync:** Unified `CourierDriver` interface with `MockCourierDriver`, manual delivery/return controls, simulation buttons for demos, `SyncShipmentStatus` queued job, and `shipments:sync` scheduled every 10 minutes.
+- **Courier dispatch & sync:** Steadfast, Pathao, RedX and a demo driver, manual delivery/return controls, simulation buttons for demos, `SyncShipmentStatus` queued job, and `shipments:sync` scheduled every 10 minutes.
 - **COD reconciliation:** Automatic pending settlement creation on COD delivery, fee-aware `settled` / `short` / `excess` calculations, summary strip, and >7-day aging highlights.
-- **Dashboard & plans:** `Asia/Dhaka` metrics, 14-day Chart.js bar chart and top products (Pro plan), server-enforced plan limits (`PlanLimiter`), mock checkout behind `PaymentGateway`, and daily `subscriptions:expire`.
+- **Dashboard & plans:** `Asia/Dhaka` metrics, 14-day Chart.js bar chart and top products (Pro plan), server-enforced plan limits (`PlanLimiter`), Stripe and bKash checkout with administrator-managed settings, and daily `subscriptions:expire`.
 - **Localization:** English and Bangla (`EN` / `বাংলা`) support for the landing page, navigation, order screens, and status badges.
 
 ## Tech Stack
 
-- **Backend:** PHP 8.4+, Laravel 13, MySQL 8+ (SQLite `:memory:` for tests), database queues, Laravel Scheduler
+- **Backend:** PHP 8.4.1+ (tested on 8.4.16), Laravel 13, MySQL 8+ (SQLite `:memory:` for tests), database queues, Laravel Scheduler
 - **Frontend:** Blade templates, Tailwind CSS v3 (strict black-and-white palette), Alpine.js, Chart.js, Vite
 - **Testing:** Pest 4
 
-## Quick Setup (Under 10 Minutes)
+## Local setup
+
+Check the CLI with `php -v` and `composer check-platform-reqs`. On Windows, the project launcher uses PhpWebStudy PHP 8.4.16 for one command, then restores the previous PATH and working directory. Set `ORDERBHAI_PHP_DIR` to use another compatible PHP installation.
+
+```powershell
+.\orderbhai.ps1 -v
+.\orderbhai.ps1 composer check-platform-reqs
+.\orderbhai.ps1 artisan migrate:status --no-interaction
+.\orderbhai.ps1 vendor/bin/pest --compact
+```
 
 1. **Install dependencies:**
    ```sh
@@ -36,12 +48,12 @@ OrderBhai is a multi-tenant Laravel SaaS built for Bangladeshi Facebook and Inst
    ```
    Update `.env` with your MySQL credentials (`DB_DATABASE=orderbhai`, `DB_USERNAME=root`, `DB_PASSWORD=...`), and keep `APP_TIMEZONE=Asia/Dhaka` and `QUEUE_CONNECTION=database`.
 
-3. **Create the database, migrate, and seed demo data:**
+3. **Create a new local demo database and seed it:**
    ```sql
    CREATE DATABASE IF NOT EXISTS orderbhai CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
    ```sh
-   php artisan migrate:fresh --seed
+   php artisan migrate --seed
    ```
 
 4. **Run the app:**
@@ -78,8 +90,18 @@ Seeded by `PlanSeeder`, `SuperAdminSeeder`, `DemoTenantSeeder`, and `SecondTenan
 - Order detail: `public/images/order-detail.png`
 - COD reconciliation: `public/images/cod.png`
 
-## Known Limitations & Roadmap
+## Operating an existing shop
 
-- Courier dispatch currently runs with `MockCourierDriver` (`SteadfastDriver`, Pathao OAuth, and RedX are planned next behind `CourierDriver`).
-- Subscription checkout uses `MockPaymentGateway` (`bKash` and `SSLCommerz` sandboxes are planned behind `PaymentGateway`).
-- SMS notifications, bulk CSV import, and Messenger chat parsing are stretch items outside the MVP.
+Back up the database first. Use PHP 8.4.1 or newer and run php artisan migrate --force during a maintenance window. Never reset or seed a live database. The recipient migration copies the current customer details for existing orders. Check unshipped addresses where a profile previously changed. Restart long-lived queue workers after deployment.
+
+Public deployments should use APP_ENV=production, APP_DEBUG=false and DEMO_MODE=false. Local mode allows demo login. Keep demo accounts and known demo passwords off public sites.
+
+### Payments
+
+Configure bKash or Stripe in Admin > Payments. Without an active configured gateway, paid checkout is unavailable. Simulated payments require a non-production environment, ALLOW_MOCK_PAYMENTS=true and the administrator's sandbox switch. Only enable these on a private demo instance. The mock courier is separate from payment simulation.
+
+### Courier booking and recovery
+
+Enable the intended provider using STEADFAST_ENABLED, PATHAO_ENABLED or REDX_ENABLED and configure shop credentials. Choose the live driver before dispatch. A booking reservation blocks repeat dispatch and cancellation while the courier responds. If the response is uncertain, check the invoice shown on the order against the courier portal. After five minutes, refresh the order as an owner or manager. Enter the existing tracking code if booked. Only release a reservation after the courier confirms no booking exists. If unsure, leave it reserved. Recovery does not call the booking API.
+
+Run one scheduler and queue workers with a shared lock-capable cache. The ten-minute sync streams shipments in batches of 200. Scheduled runs use an overlap lock and queued jobs use a 30-minute uniqueness lock per shop and shipment.

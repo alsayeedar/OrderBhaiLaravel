@@ -56,7 +56,7 @@ class CourierController extends Controller
         $availableDrivers = $this->manager->availableDrivers($tenant);
         $defaultCourier = array_key_exists($configuredCourier, $availableDrivers) ? $configuredCourier : 'mock';
         $orders = Order::query()->where('tenant_id', $tenant->id)->where('status', OrderStatus::Confirmed)
-            ->whereDoesntHave('shipment')->with('customer')->oldest('id')->paginate(10);
+            ->whereNull('booking_token')->whereDoesntHave('shipment')->with('customer')->oldest('id')->paginate(10);
 
         return view('orders.batch', compact('orders', 'defaultCourier', 'configuredCourier', 'availableDrivers'));
     }

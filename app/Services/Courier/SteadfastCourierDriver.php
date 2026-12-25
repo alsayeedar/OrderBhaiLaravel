@@ -28,17 +28,17 @@ final class SteadfastCourierDriver implements CourierDriver
         }
 
         $customer = $order->customer;
-        if (! $customer || $customer->tenant_id !== $order->tenant_id || blank($customer->name)
-            || blank($customer->address) || ! Phone::isValid($customer->phone)) {
+        if (! $customer || $customer->tenant_id !== $order->tenant_id || blank($order->recipient_name)
+            || blank($order->recipient_address) || ! Phone::isValid($order->recipient_phone)) {
             throw new RuntimeException('A valid recipient is required.');
         }
 
         $invoice = "OB-{$order->tenant_id}-{$order->id}";
         $response = $this->client($order->tenant_id)->post('create_order', [
             'invoice' => $invoice,
-            'recipient_name' => $customer->name,
-            'recipient_phone' => Phone::normalize($customer->phone),
-            'recipient_address' => $customer->address,
+            'recipient_name' => $order->recipient_name,
+            'recipient_phone' => Phone::normalize($order->recipient_phone),
+            'recipient_address' => $order->recipient_address,
             'cod_amount' => (float) $order->cod_amount,
         ]);
 

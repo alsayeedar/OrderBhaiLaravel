@@ -13,8 +13,10 @@ use App\Models\Shipment;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Courier\CourierManager;
+use App\Services\Courier\DTOs\ShipmentResult;
 use App\Support\Phone;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -29,17 +31,17 @@ class OrderService
 
     public function create(Tenant $tenant, ?User $actor, array $data, string $source = 'staff'): Order
     {
-        if (! $this->planLimiter->canCreateOrder($tenant)) {
-            $planName = $tenant->currentPlan()?->name ?? 'Free';
-            $limit = $this->planLimiter->orderLimit($tenant) ?? 0;
-
-            throw ValidationException::withMessages([
-                'plan_limit' => "Your {$planName} plan limit of {$limit} orders this month is reached. Upgrade your plan to create more orders.",
-            ]);
-        }
-
         return DB::transaction(function () use ($tenant, $actor, $data, $source) {
             $lockedTenant = Tenant::query()->whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+
+            if (! $this->planLimiter->canCreateOrder($lockedTenant)) {
+                $planName = $lockedTenant->currentPlan()?->name ?? 'Free';
+                $limit = $this->planLimiter->orderLimit($lockedTenant) ?? 0;
+
+                throw ValidationException::withMessages([
+                    'plan_limit' => "Your {$planName} plan limit of {$limit} orders this month is reached. Upgrade your plan to create more orders.",
+                ]);
+            }
 
             $customer = $this->resolveCustomer($lockedTenant, $data);
             $totals = $this->prepareItemsAndTotals($lockedTenant, $data, $source === 'storefront');
@@ -51,6 +53,9 @@ class OrderService
                 'tenant_id' => $lockedTenant->id,
                 'order_number' => $orderNumber,
                 'customer_id' => $customer->id,
+                'recipient_name' => $customer->name,
+                'recipient_phone' => $customer->phone,
+                'recipient_address' => $customer->address,
                 'created_by' => $actor?->id,
                 'status' => OrderStatus::Pending,
                 'source' => $source,
@@ -100,6 +105,9 @@ class OrderService
 
             $lockedOrder->update([
                 'customer_id' => $customer->id,
+                'recipient_name' => $customer->name,
+                'recipient_phone' => $customer->phone,
+                'recipient_address' => $customer->address,
                 'subtotal' => $totals['subtotal'],
                 'delivery_charge' => $totals['delivery_charge'],
                 'discount' => $totals['discount'],
@@ -126,61 +134,98 @@ class OrderService
             ]);
         }
 
-        if ($order->status !== OrderStatus::Confirmed) {
-            throw ValidationException::withMessages([
-                'courier' => 'Only confirmed orders can be sent to a courier.',
-            ]);
+        $courier = $courierName ?: $this->courierManager->defaultCourierFor($tenant);
+        try {
+            $driver = $this->courierManager->driver($tenant, $courier, $parcel);
+        } catch (Throwable) {
+            throw ValidationException::withMessages(['courier' => 'Check the courier configuration.']);
         }
 
-        if ($order->shipment()->exists()) {
-            throw ValidationException::withMessages([
-                'courier' => 'A shipment already exists for this order.',
-            ]);
+        if ($courier !== 'mock' && ! config("orderbhai.{$courier}_enabled")) {
+            throw ValidationException::withMessages(['courier' => 'This courier is disabled.']);
         }
 
-        $chosenCourier = $courierName ?: $this->courierManager->defaultCourierFor($tenant);
-
-        return DB::transaction(function () use ($order, $actor, $tenant, $chosenCourier, $parcel) {
-            $lockedOrder = Order::withoutGlobalScopes()
-                ->where('tenant_id', $order->tenant_id)
-                ->whereKey($order->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($lockedOrder->status !== OrderStatus::Confirmed || $lockedOrder->shipment()->exists()) {
-                throw ValidationException::withMessages([
-                    'courier' => 'Order can no longer be dispatched.',
-                ]);
+        $reserved = DB::transaction(function () use ($order, $courier) {
+            $locked = $this->lockForBooking($order);
+            if ($locked->booking_token !== null) {
+                throw ValidationException::withMessages(['courier' => 'Booking already started. Check the order before retrying.']);
             }
 
-            // Serialize booking with cancellation and duplicate dispatch requests.
-            try {
-                $driver = $this->courierManager->driver($tenant, $chosenCourier, $parcel);
-                $result = $driver->createShipment($lockedOrder->loadMissing(['customer', 'items']));
-            } catch (Throwable) {
-                throw ValidationException::withMessages([
-                    'courier' => $chosenCourier !== 'mock'
-                        ? 'Courier booking not confirmed. Check your courier portal before retrying, then verify the recipient and courier settings.'
-                        : 'Courier dispatch failed.',
-                ]);
+            $locked->update([
+                'booking_token' => (string) Str::uuid(),
+                'booking_courier' => $courier,
+                'booking_started_at' => now(),
+            ]);
+
+            return $locked;
+        });
+
+        try {
+            $result = $driver->createShipment($reserved->load(['customer', 'items']));
+        } catch (Throwable) {
+            if ($courier === 'mock') {
+                $this->finishBooking($reserved, $actor, $reserved->booking_token, null);
+            }
+
+            throw ValidationException::withMessages([
+                'courier' => $courier === 'mock' ? 'Courier dispatch failed.' : 'Booking unconfirmed. Check the courier portal and resolve the booking on the order page.',
+            ]);
+        }
+
+        return $this->finishBooking($reserved, $actor, $reserved->booking_token, $result);
+    }
+
+    public function resolveBooking(Order $order, User $actor, string $token, ?string $trackingCode): Order
+    {
+        $result = $trackingCode === null ? null : new ShipmentResult($trackingCode, [
+            'invoice' => "OB-{$order->tenant_id}-{$order->id}",
+            'recovered_by' => $actor->id,
+        ]);
+
+        return $this->finishBooking($order, $actor, $token, $result, true);
+    }
+
+    private function lockForBooking(Order $order): Order
+    {
+        $locked = Order::withoutGlobalScopes()
+            ->where('tenant_id', $order->tenant_id)
+            ->whereKey($order->id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        if ($locked->status !== OrderStatus::Confirmed || $locked->shipment()->exists()) {
+            throw ValidationException::withMessages(['courier' => 'Order can no longer be dispatched.']);
+        }
+
+        return $locked;
+    }
+
+    private function finishBooking(Order $order, User $actor, string $token, ?ShipmentResult $result, bool $manual = false): Order
+    {
+        return DB::transaction(function () use ($order, $actor, $token, $result, $manual) {
+            $locked = $this->lockForBooking($order);
+            if ($locked->booking_token !== $token || ($manual && ! $locked->canResolveBooking())) {
+                throw ValidationException::withMessages(['courier' => 'Booking changed or still in progress. Refresh this order.']);
+            }
+
+            $courier = $locked->booking_courier;
+            $locked->update(['booking_token' => null, 'booking_courier' => null, 'booking_started_at' => null]);
+
+            if ($result === null) {
+                return $locked;
             }
 
             Shipment::query()->create([
-                'tenant_id' => $lockedOrder->tenant_id,
-                'order_id' => $lockedOrder->id,
-                'courier_name' => $driver->name(),
+                'tenant_id' => $locked->tenant_id,
+                'order_id' => $locked->id,
+                'courier_name' => $courier,
                 'tracking_code' => $result->trackingCode,
                 'delivery_status' => CourierStatus::InTransit,
                 'courier_response' => $result->raw,
                 'dispatched_at' => now(),
             ]);
 
-            return $this->transition(
-                $lockedOrder,
-                OrderStatus::Shipped,
-                $actor,
-                "Dispatched via {$driver->name()} ({$result->trackingCode})",
-            );
+            return $this->transition($locked, OrderStatus::Shipped, $actor, "Dispatched via {$courier} ({$result->trackingCode})");
         });
     }
 
@@ -199,6 +244,14 @@ class OrderService
                 ->firstOrFail();
 
             $from = $lockedOrder->status;
+
+            if ($lockedOrder->booking_token !== null) {
+                throw ValidationException::withMessages(['courier' => 'Resolve the courier booking before changing this order.']);
+            }
+
+            if ($to === OrderStatus::Shipped && ! $lockedOrder->shipment()->exists()) {
+                throw ValidationException::withMessages(['courier' => 'Dispatch the order before marking it shipped.']);
+            }
 
             if (! $from->canTransitionTo($to)) {
                 throw ValidationException::withMessages([

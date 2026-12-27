@@ -1,5 +1,7 @@
 @php
-    $isPaid = (float) $plan->price_bdt > 0;
+    $isPaid = $quote['due'] > 0;
+    $scheduled = $quote['action'] === 'schedule';
+    $preview = hash('sha256', json_encode($quote));
 @endphp
 
 <x-app-layout :title="__('Confirm plan change')">
@@ -52,10 +54,30 @@
             </div>
         </dl>
 
+        <div class="space-y-2 text-sm">
+            @if ($tenant->currentSubscription?->scheduled_plan_id)
+                <p>{{ __('Confirming this change replaces your previous selection.') }}</p>
+            @endif
+            @if ($scheduled)
+                <p>{{ __('Keep :plan through :date. Nothing is charged today.', ['plan' => $currentPlan->name, 'date' => $tenant->currentSubscription->ends_on->format('d M Y')]) }}</p>
+                @if ($quote['price'])
+                    <p>{{ __('Return to Billing on :date to pay the then-current price. Free applies until you pay. There is no automatic charge.', ['date' => $quote['start']]) }}</p>
+                @else
+                    <p>{{ __('Free starts on :date. Your existing records will be kept.', ['date' => $quote['start']]) }}</p>
+                @endif
+            @elseif ($quote['end'])
+                <p>{{ $quote['action'] === 'renew' ? __('Renewal period') : __('New billing period') }} &middot; {{ $quote['start'] }} – {{ $quote['end'] }}</p>
+                @if ($quote['credit'])
+                    <p>{{ __('Credit applied') }} <x-money :amount="$quote['credit'] / 100" /></p>
+                @endif
+                <strong>{{ __('Due today') }} <x-money :amount="$quote['due'] / 100" /></strong>
+            @endif
+        </div>
         @if (! $isPaid)
             <form method="POST" action="{{ route('billing.checkout.process', $plan) }}">
                 @csrf
-                <x-button type="submit" class="w-full">{{ __('Switch to Free plan') }}</x-button>
+                <input type="hidden" name="preview" value="{{ $preview }}">
+                <x-button type="submit" class="w-full">{{ $scheduled ? __('Schedule change') : __('Confirm plan') }}</x-button>
             </form>
         @elseif ($gateways === [])
             <x-notice variant="important" :title="__('No payment gateway active')">
@@ -64,6 +86,7 @@
         @else
             <form method="POST" action="{{ route('billing.checkout.process', $plan) }}" class="space-y-4">
                 @csrf
+                <input type="hidden" name="preview" value="{{ $preview }}">
 
                 <div class="space-y-2">
                     <span class="block text-sm font-medium text-ink">{{ __('Select payment method') }}</span>
@@ -101,9 +124,9 @@
                 </div>
 
                 <x-button type="submit" class="w-full">
-                    <span x-show="method === 'bkash'">{{ __('Pay :amount with bKash', ['amount' => '৳' . number_format((float) $plan->price_bdt, 0)]) }}</span>
-                    <span x-show="method === 'stripe'">{{ __('Pay :amount with Stripe', ['amount' => '৳' . number_format((float) $plan->price_bdt, 0)]) }}</span>
-                    <span x-show="method !== 'bkash' && method !== 'stripe'">{{ __('Pay :amount (sandbox)', ['amount' => '৳' . number_format((float) $plan->price_bdt, 0)]) }}</span>
+                    <span x-show="method === 'bkash'">{{ __('Pay :amount with bKash', ['amount' => '৳' . number_format($quote['due'] / 100, 2)]) }}</span>
+                    <span x-show="method === 'stripe'">{{ __('Pay :amount with Stripe', ['amount' => '৳' . number_format($quote['due'] / 100, 2)]) }}</span>
+                    <span x-show="method !== 'bkash' && method !== 'stripe'">{{ __('Pay :amount (sandbox)', ['amount' => '৳' . number_format($quote['due'] / 100, 2)]) }}</span>
                 </x-button>
             </form>
         @endif

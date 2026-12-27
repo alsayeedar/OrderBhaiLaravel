@@ -2,10 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\Billing\SubscriptionService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 class ExpireSubscriptions extends Command
 {
@@ -13,39 +12,21 @@ class ExpireSubscriptions extends Command
 
     protected $description = 'Downgrade expired paid subscriptions to the Free plan.';
 
-    public function handle(): int
+    public function handle(SubscriptionService $billing): int
     {
-        $freePlan = Plan::query()->where('slug', 'free')->first();
-        if (! $freePlan) {
-            $this->warn('Free plan not found.');
-
-            return self::SUCCESS;
-        }
-
-        $today = now('Asia/Dhaka')->toDateString();
-
+        $count = 0;
         $expired = Subscription::withoutGlobalScopes()
             ->where('status', 'active')
-            ->whereNotNull('ends_on')
-            ->where('ends_on', '<', $today)
-            ->get();
+            ->where('ends_on', '<', today('Asia/Dhaka')->toDateString())
+            ->lazyById();
 
         foreach ($expired as $subscription) {
-            DB::transaction(function () use ($subscription, $freePlan, $today) {
-                $subscription->update(['status' => 'expired']);
-
-                Subscription::withoutGlobalScopes()->create([
-                    'tenant_id' => $subscription->tenant_id,
-                    'plan_id' => $freePlan->id,
-                    'starts_on' => $today,
-                    'ends_on' => null,
-                    'status' => 'active',
-                    'payment_reference' => 'AUTO-EXPIRED',
-                ]);
-            });
+            if ($billing->expire($subscription->tenant_id)) {
+                $count++;
+            }
         }
 
-        $this->info("Expired {$expired->count()} subscription(s).");
+        $this->info("Expired {$count} subscription(s).");
 
         return self::SUCCESS;
     }

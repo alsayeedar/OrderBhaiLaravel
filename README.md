@@ -105,3 +105,12 @@ Configure bKash or Stripe in Admin > Payments. Without an active configured gate
 Enable the intended provider using STEADFAST_ENABLED, PATHAO_ENABLED or REDX_ENABLED and configure shop credentials. Choose the live driver before dispatch. A booking reservation blocks repeat dispatch and cancellation while the courier responds. If the response is uncertain, check the invoice shown on the order against the courier portal. After five minutes, refresh the order as an owner or manager. Enter the existing tracking code if booked. Only release a reservation after the courier confirms no booking exists. If unsure, leave it reserved. Recovery does not call the booking API.
 
 Run one scheduler and queue workers with a shared lock-capable cache. The ten-minute sync streams shipments in batches of 200. Scheduled runs use an overlap lock and queued jobs use a 30-minute uniqueness lock per shop and shipment.
+
+## Subscription changes
+
+Billing dates use Asia/Dhaka. Access includes the displayed last day. A new monthly period ends the day before the corresponding date next month, clamped to the last available date. Renewal adds a month after the paid period. There is no automatic debit.
+
+- Upgrades start immediately. Credit uses the unused calendar days of recorded purchases, including today, rounded to paisa for each period. Future paid periods count in full. Excess credit carries forward. Legacy records need a matching paid receipt. Admin grants have no payment value.
+- Owners may schedule or cancel a downgrade. At expiry the shop moves to Free. A paid target appears in Billing until the owner completes checkout at the current price or dismisses it. A renewal or another change replaces the previous selection. Lower limits leave existing data intact.
+- Admin overrides take effect immediately and replace any remaining term. Paid grants accept 1–3650 days, defaulting to one month.
+- Keep the Laravel scheduler running for daily expiry. Signed-in tenant requests also check expiry. For payment transactions marked `review`, reconcile the invoice with the provider before granting access or issuing a refund. This includes stale quotes and missing or mismatched payment details.

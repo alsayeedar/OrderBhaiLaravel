@@ -70,7 +70,7 @@ class BkashGateway
                 'mode' => '0011',
                 'payerReference' => (string) $tenant->id,
                 'callbackURL' => $callbackUrl,
-                'amount' => number_format((float) $plan->price_bdt, 2, '.', ''),
+                'amount' => number_format((float) $transaction->amount_bdt, 2, '.', ''),
                 'currency' => 'BDT',
                 'intent' => 'sale',
                 'merchantInvoiceNumber' => $transaction->merchant_invoice,

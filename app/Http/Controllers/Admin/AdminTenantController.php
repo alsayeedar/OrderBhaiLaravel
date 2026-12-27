@@ -7,12 +7,11 @@ use App\Enums\SettlementStatus;
 use App\Http\Controllers\Controller;
 use App\Models\CodSettlement;
 use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\Tenant;
+use App\Services\Billing\SubscriptionService;
 use App\Services\PlanLimiter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminTenantController extends Controller
@@ -99,30 +98,15 @@ class AdminTenantController extends Controller
         ]);
     }
 
-    public function changePlan(Request $request, Tenant $tenant): RedirectResponse
+    public function changePlan(Request $request, Tenant $tenant, SubscriptionService $billing): RedirectResponse
     {
         $validated = $request->validate([
+            'duration_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'plan_id' => ['required', 'integer', 'exists:plans,id'],
         ]);
 
-        $plan = Plan::query()->findOrFail($validated['plan_id']);
-        $isPaid = (float) $plan->price_bdt > 0;
-
-        DB::transaction(function () use ($tenant, $plan, $isPaid) {
-            Subscription::withoutGlobalScopes()
-                ->where('tenant_id', $tenant->id)
-                ->where('status', 'active')
-                ->update(['status' => 'cancelled']);
-
-            Subscription::withoutGlobalScopes()->create([
-                'tenant_id' => $tenant->id,
-                'plan_id' => $plan->id,
-                'starts_on' => now('Asia/Dhaka')->toDateString(),
-                'ends_on' => $isPaid ? now('Asia/Dhaka')->addMonth()->toDateString() : null,
-                'status' => 'active',
-                'payment_reference' => 'ADMIN-OVERRIDE',
-            ]);
-        });
+        $plan = Plan::query()->where('is_active', true)->findOrFail($validated['plan_id']);
+        $billing->grant($tenant, $plan, $validated['duration_days'] ?? null);
 
         return redirect()
             ->route('admin.tenants.show', $tenant)

@@ -1,6 +1,6 @@
 @php
     $initialTab = session('active_tab', request()->query('tab', 'overview'));
-    if ($errors->has('plan_id')) {
+    if ($errors->hasAny(['plan_id', 'duration_days'])) {
         $initialTab = 'plan';
     }
     if (! in_array($initialTab, ['overview', 'plan', 'access'], true)) {
@@ -160,7 +160,7 @@
         <!-- Change plan tab -->
         <section x-show="tab === 'plan'" x-cloak class="max-w-xl app-card space-y-4">
             <h2 class="text-lg font-medium text-wizard"><span class="wz-hl">{{ __('Change plan') }}</span></h2>
-            <p class="text-sm text-wizard/75">{{ __('Cancels the active subscription and activates the selected plan immediately.') }}</p>
+            <p class="text-sm text-wizard/75">{{ __('Replaces the current plan and any scheduled change immediately. Unused days are forfeited. Admin grants have no cash value.') }}</p>
 
             <form method="POST" action="{{ route('admin.tenants.plan', $tenant) }}" class="space-y-4">
                 @csrf
@@ -173,6 +173,11 @@
                             </option>
                         @endforeach
                     </x-select>
+                </div>
+                <div>
+                    <x-label for="duration-days" :value="__('Paid plan duration in days (leave blank for one month)')" />
+                    <input class="w-full rounded-lg" id="duration-days" name="duration_days" type="number" min="1" max="3650" value="{{ old('duration_days') }}">
+                    @error('duration_days') <p>{{ $message }}</p> @enderror
                 </div>
                 <x-button type="submit" :full-mobile="true">{{ __('Update plan') }}</x-button>
             </form>

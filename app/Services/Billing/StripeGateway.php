@@ -24,7 +24,7 @@ class StripeGateway
         }
 
         $client = new StripeClient($setting->secret_key);
-        $amountPaisa = (int) round(((float) $plan->price_bdt) * 100);
+        $amountPaisa = (int) round(((float) $transaction->amount_bdt) * 100);
 
         $session = $client->checkout->sessions->create([
             'mode' => 'payment',

@@ -1,5 +1,32 @@
 <x-app-layout :title="__('Billing and plans')" :subtitle="__('Current usage and subscription plans.')">
     <div class="space-y-6">
+        @error('payment')
+            <x-notice variant="critical" :title="__('Payment review')">{{ $message }}</x-notice>
+        @enderror
+        @if ($currentSubscription?->billing_terms['balance'] ?? 0)
+            <p>{{ __('Available credit') }} <x-money :amount="$currentSubscription->billing_terms['balance'] / 100" /></p>
+        @endif
+        @if ($pending = $currentSubscription?->scheduledPlan)
+            <section class="app-card space-y-4">
+                @if (! $pending->is_active)
+                    <p>{{ __('The selected plan is no longer available. Choose another plan.') }}</p>
+                @elseif ($currentSubscription->ends_on)
+                    <p>{{ __('Scheduled change to :plan on :date.', ['plan' => $pending->name, 'date' => $currentSubscription->ends_on->copy()->addDay()->format('d M Y')]) }}</p>
+                    @if ($pending->price_bdt > 0)
+                        <p>{{ __('Return here on that date to pay. Your shop will use Free until checkout is complete.') }}</p>
+                    @endif
+                @else
+                    <p>{{ __('Your shop is on Free. Complete checkout to activate :plan.', ['plan' => $pending->name]) }}</p>
+                    <x-button :href="route('billing.checkout', $pending)">{{ __('Complete checkout') }}</x-button>
+                @endif
+                <form method="POST" action="{{ route('billing.cancel-scheduled') }}">
+                    @csrf
+                    @method('DELETE')
+                    <x-button type="submit" variant="secondary">{{ __('Cancel scheduled change') }}</x-button>
+                </form>
+            </section>
+        @endif
+
         <!-- Usage summary -->
         <div data-tour="billing-usage" class="grid gap-5 sm:grid-cols-3">
             <div class="app-card">
@@ -74,12 +101,14 @@
                     </div>
 
                     <div class="pt-6">
-                        @if ($isCurrent)
+                        @if ($isCurrent && $plan->price_bdt > 0)
+                            <x-button variant="secondary" :href="route('billing.checkout', $plan)" class="w-full">{{ __('Renew plan') }}</x-button>
+                        @elseif ($isCurrent)
                             <span class="inline-flex w-full items-center justify-center rounded-[10px] border border-white/25 px-4 py-2.5 font-mono text-sm text-white/70">
                                 {{ __('Current plan') }}
                             </span>
                         @else
-                            <x-button :href="route('billing.checkout', $plan)" class="w-full">{{ __('Choose plan') }}</x-button>
+                            <x-button :href="route('billing.checkout', $plan)" class="w-full">{{ $currentSubscription?->ends_on && $plan->price_bdt < $currentPlan?->price_bdt ? ($plan->price_bdt > 0 ? __('Schedule downgrade') : __('Cancel at cycle end')) : __('Choose plan') }}</x-button>
                         @endif
                     </div>
                 </div>

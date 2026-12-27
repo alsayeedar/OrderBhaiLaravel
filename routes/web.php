@@ -134,6 +134,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::put('/settings/couriers', [SettingsController::class, 'updateCouriers'])->name('settings.couriers.update');
         Route::put('/settings/storefront', [SettingsController::class, 'updateStorefront'])->name('settings.storefront.update');
 
+        Route::delete('/billing/scheduled', [BillingController::class, 'cancelScheduled'])->name('billing.cancel-scheduled');
         Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
         Route::get('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->name('billing.checkout');
         Route::post('/billing/checkout/{plan}', [BillingController::class, 'processCheckout'])->name('billing.checkout.process');

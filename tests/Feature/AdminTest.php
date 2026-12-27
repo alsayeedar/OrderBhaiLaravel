@@ -1,8 +1,6 @@
 <?php
 
-use App\Enums\UserRole;
 use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -27,10 +25,13 @@ test('super admin can view platform metrics, list shops, change plan, suspend, a
         ->assertSee('Sadia Crafts');
 
     $this->actingAs($admin)
-        ->post("/admin/tenants/{$tenant->id}/plan", ['plan_id' => $proPlan->id])
+        ->post("/admin/tenants/{$tenant->id}/plan", ['plan_id' => $proPlan->id, 'duration_days' => 45])
         ->assertRedirect("/admin/tenants/{$tenant->id}");
 
-    expect($tenant->fresh()->currentPlan()->slug)->toBe('pro');
+    expect($tenant->fresh()->currentPlan()->slug)->toBe('pro')
+        ->and($tenant->fresh()->currentSubscription->ends_on->toDateString())->toBe(today('Asia/Dhaka')->addDays(44)->toDateString());
+    $this->post("/admin/tenants/{$tenant->id}/plan", ['plan_id' => $proPlan->id, 'duration_days' => 0])
+        ->assertSessionHasErrors('duration_days');
 
     $this->actingAs($admin)
         ->post("/admin/tenants/{$tenant->id}/suspend")

@@ -3,10 +3,6 @@
 namespace App\Services\Billing;
 
 use App\Models\PaymentSetting;
-use App\Models\Plan;
-use App\Models\Subscription;
-use App\Models\Tenant;
-use Illuminate\Support\Facades\DB;
 
 class PaymentManager
 {
@@ -56,26 +52,5 @@ class PaymentManager
         }
 
         return $gateways;
-    }
-
-    public function activateSubscription(Tenant $tenant, Plan $plan, string $paymentReference): Subscription
-    {
-        $isPaid = (float) $plan->price_bdt > 0;
-
-        return DB::transaction(function () use ($tenant, $plan, $isPaid, $paymentReference) {
-            Subscription::withoutGlobalScopes()
-                ->where('tenant_id', $tenant->id)
-                ->where('status', 'active')
-                ->update(['status' => 'cancelled']);
-
-            return Subscription::query()->create([
-                'tenant_id' => $tenant->id,
-                'plan_id' => $plan->id,
-                'starts_on' => now('Asia/Dhaka')->toDateString(),
-                'ends_on' => $isPaid ? now('Asia/Dhaka')->addMonth()->toDateString() : null,
-                'status' => 'active',
-                'payment_reference' => $paymentReference,
-            ]);
-        });
     }
 }

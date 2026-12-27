@@ -11,6 +11,7 @@ class PaymentTransaction extends Model
     use BelongsToTenant;
 
     protected $fillable = [
+        'quote',
         'tenant_id',
         'plan_id',
         'user_id',
@@ -27,6 +28,7 @@ class PaymentTransaction extends Model
     protected function casts(): array
     {
         return [
+            'quote' => 'array',
             'amount_bdt' => 'decimal:2',
             'raw_response' => 'array',
             'paid_at' => 'datetime',

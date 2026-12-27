@@ -85,6 +85,11 @@ test('downgrading below current usage does not delete orders or users', function
         ->post("/billing/checkout/{$freePlan->id}")
         ->assertRedirect('/billing');
 
+    expect($tenant->fresh()->currentPlan()->slug)->toBe('pro')
+        ->and($tenant->fresh()->currentSubscription->scheduled_plan_id)->toBe($freePlan->id);
+    $this->travelTo($tenant->fresh()->currentSubscription->ends_on->addDay()->midDay());
+    $this->artisan('subscriptions:expire')->assertSuccessful();
+
     expect($tenant->fresh()->currentPlan()->slug)->toBe('free')
         ->and($tenant->users()->count())->toBe(2)
         ->and(Order::withoutGlobalScopes()->where('tenant_id', $tenant->id)->count())->toBe(55)
@@ -188,6 +193,7 @@ test('shop owner can upgrade plan via bKash checkout callback and tenant isolati
     Subscription::withoutGlobalScopes()->create([
         'tenant_id' => $tenant->id,
         'plan_id' => $freePlan->id,
+        'billing_terms' => ['balance' => 1250, 'periods' => []],
         'starts_on' => now('Asia/Dhaka')->toDateString(),
         'status' => 'active',
     ]);
@@ -211,7 +217,8 @@ test('shop owner can upgrade plan via bKash checkout callback and tenant isolati
             'paymentID' => 'TR0011TESTBKASH',
             'trxID' => 'BK99887766',
             'transactionStatus' => 'Completed',
-            'amount' => '499.00',
+            'amount' => '486.50',
+            'currency' => 'BDT',
         ], 200),
     ]);
 
@@ -237,7 +244,7 @@ test('shop owner can upgrade plan via bKash checkout callback and tenant isolati
 
         $callbackUrl = (string) ($request->data()['callbackURL'] ?? '');
 
-        return str_starts_with($callbackUrl, 'https://')
+        return $request->data()['amount'] === '486.50' && str_starts_with($callbackUrl, 'https://')
             && str_ends_with($callbackUrl, '/billing/bkash/callback');
     });
 
@@ -292,6 +299,7 @@ test('shop owner can upgrade plan via Stripe checkout session and callback verif
     Subscription::withoutGlobalScopes()->create([
         'tenant_id' => $tenant->id,
         'plan_id' => $freePlan->id,
+        'billing_terms' => ['balance' => 1250, 'periods' => []],
         'starts_on' => now('Asia/Dhaka')->toDateString(),
         'status' => 'active',
     ]);
@@ -302,6 +310,8 @@ test('shop owner can upgrade plan via Stripe checkout session and callback verif
         public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
         {
             if ($method === 'post' && str_contains($absUrl, '/v1/checkout/sessions')) {
+                expect((int) $params['line_items'][0]['price_data']['unit_amount'])->toBe(98650);
+
                 return [
                     json_encode([
                         'id' => 'cs_test_stripe999',
@@ -321,7 +331,8 @@ test('shop owner can upgrade plan via Stripe checkout session and callback verif
                         'object' => 'checkout.session',
                         'payment_status' => 'paid',
                         'payment_intent' => 'pi_test_778899',
-                        'amount_total' => 99900,
+                        'amount_total' => 98650,
+                        'currency' => 'bdt',
                     ]),
                     200,
                     [],

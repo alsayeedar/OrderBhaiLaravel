@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Billing\SubscriptionService;
 use App\Services\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -26,6 +27,13 @@ class SetTenantContext
 
                 return redirect()->route('login')
                     ->withErrors(['email' => __('This shop is suspended. Contact support.')]);
+            }
+
+            $user->tenant->unsetRelation('currentSubscription');
+            $end = $user->tenant->currentSubscription?->ends_on;
+            if ($end && $end->toDateString() < today('Asia/Dhaka')->toDateString()) {
+                app(SubscriptionService::class)->expire($user->tenant_id);
+                $user->tenant->unsetRelation('currentSubscription');
             }
 
             $context->set($user->tenant_id);

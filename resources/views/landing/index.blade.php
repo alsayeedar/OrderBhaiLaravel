@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-pt-16 motion-safe:scroll-smooth">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,25 +18,37 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="ob-wizard">
+    <body class="ob-wizard" id="top" x-data="landingNavigation"
+        @scroll.window.passive="updatePosition()" @resize.window="resize()">
         <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-wizard focus:px-4 focus:py-2 focus:text-white">
             {{ __('landing.skip_to_content') }}
         </a>
 
-        <div class="mx-auto max-w-[1100px] px-5 pb-10 md:px-12">
-            <!-- Header -->
-            <header class="flex items-center justify-between gap-4 py-7">
-                <a href="{{ route('landing') }}" class="flex items-center gap-2 text-lg font-semibold text-wizard shrink-0">
+        @php
+            $links = [
+                'features' => __('landing.nav.features'),
+                'how' => __('landing.nav.how_it_works'),
+                'plans' => __('landing.nav.plans'),
+                'faq' => __('landing.nav.faq'),
+            ];
+        @endphp
+
+        <header class="sticky -top-3 z-40 bg-white/95 pt-3 backdrop-blur-md motion-safe:transition-shadow"
+            :class="scrolled && 'shadow-sm ring-1 ring-wizard/10'"
+            @click.outside="open = false" @focusin.window="if (!$el.contains($event.target)) open = false"
+            @keydown.escape.window="if (open) { open = false; $refs.toggle.focus() }">
+            <div class="mx-auto flex h-16 max-w-[1100px] items-center justify-between gap-2 px-4 sm:px-5 md:px-12">
+                <a href="#top" @click="open = false" class="flex items-center gap-2 text-lg font-semibold text-wizard shrink-0">
                     <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
                         <path d="M11 0c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C6 10 10 6 11 0z" fill="#1b1b1b" />
                     </svg>OrderBhai
                 </a>
 
-                <nav class="hidden gap-8 font-mono text-sm md:flex" aria-label="{{ __('Primary navigation') }}">
-                    <a href="#features" class="hover:underline underline-offset-4">{{ __('landing.nav.features') }}</a>
-                    <a href="#how" class="hover:underline underline-offset-4">{{ __('landing.nav.how_it_works') }}</a>
-                    <a href="#plans" class="hover:underline underline-offset-4">{{ __('landing.nav.plans') }}</a>
-                    <a href="#faq" class="hover:underline underline-offset-4">{{ __('landing.nav.faq') }}</a>
+                <nav class="hidden gap-6 font-mono text-sm lg:flex" aria-label="{{ __('Primary navigation') }}">
+                    @foreach ($links as $id => $label)
+                        <a href="#{{ $id }}" :aria-current="active === '{{ $id }}' ? 'location' : null"
+                            class="rounded px-1 hover:underline underline-offset-4 aria-[current=location]:bg-lime">{{ $label }}</a>
+                    @endforeach
                 </nav>
 
                 <div class="flex items-center gap-3 sm:gap-4">
@@ -60,19 +72,36 @@
                         </button>
                     </form>
 
-                    @auth
-                        <a href="{{ auth()->user()->is_super_admin ? route('admin.dashboard') : route('dashboard') }}" class="wz-btn-line">
-                            {{ __('landing.nav.dashboard') }}
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="hidden sm:inline-flex font-mono text-sm text-wizard hover:underline underline-offset-4">
-                            {{ __('landing.nav.login') }}
-                        </a>
-                        <a href="{{ route('register') }}" class="wz-btn-line">{{ __('landing.nav.cta') }}</a>
-                    @endauth
+                    <div class="hidden items-center gap-4 sm:flex">
+                        @include('landing.partials.nav-actions')
+                    </div>
+                    <button type="button" class="grid h-11 w-11 place-items-center rounded-lg border border-wizard lg:hidden"
+                        x-ref="toggle" aria-controls="mobile-navigation" :aria-expanded="open" @click="open = !open">
+                        <span class="sr-only">{{ __('landing.nav.menu') }}</span>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path :d="open ? 'M5 5L19 19M19 5L5 19' : 'M3 6H21M3 12H21M3 18H21'" />
+                        </svg>
+                    </button>
                 </div>
-            </header>
+            </div>
+            <nav id="mobile-navigation" x-cloak x-show="open" @click="open = false"
+                x-transition:enter="motion-safe:transition motion-safe:duration-150"
+                x-transition:enter-start="opacity-0 -translate-y-2"
+                x-transition:leave="motion-safe:transition motion-safe:duration-100"
+                x-transition:leave-end="opacity-0 -translate-y-2"
+                aria-label="{{ __('Primary navigation') }}"
+                class="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-2xl border-b border-wizard/15 bg-white px-5 pb-4 font-mono text-sm shadow-lg lg:hidden">
+                @foreach ($links as $id => $label)
+                    <a href="#{{ $id }}" :aria-current="active === '{{ $id }}' ? 'location' : null"
+                        class="block rounded-lg px-3 py-3 hover:bg-mist aria-[current=location]:bg-lime">{{ $label }}</a>
+                @endforeach
+                <div class="mt-2 flex items-center justify-between gap-2 border-t border-wizard/15 pt-4 sm:hidden">
+                    @include('landing.partials.nav-actions')
+                </div>
+            </nav>
+        </header>
 
+        <div class="mx-auto max-w-[1100px] px-5 pb-10 md:px-12">
             <main id="main">
                 <!-- Hero -->
                 <section class="grid items-center gap-8 pb-16 pt-6 md:grid-cols-2 md:pb-20">
@@ -307,5 +336,14 @@
             <!-- Footer -->
             <x-wizard-footer :on-landing="true" class="mt-16 pt-8" />
         </div>
+        <a href="#top" x-cloak x-show="showTop && !open"
+            x-transition:enter="motion-safe:transition-opacity motion-safe:duration-200" x-transition:enter-start="opacity-0"
+            x-transition:leave="motion-safe:transition-opacity motion-safe:duration-150" x-transition:leave-end="opacity-0"
+            class="fixed bottom-5 right-5 z-30 grid h-12 w-12 place-items-center rounded-full border-2 border-wizard bg-lime shadow-md motion-safe:transition-transform motion-safe:hover:-translate-y-1"
+            aria-label="{{ __('landing.nav.top') }}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20V4m-7 7 7-7 7 7" />
+            </svg>
+        </a>
     </body>
 </html>

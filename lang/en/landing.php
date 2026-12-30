@@ -6,6 +6,8 @@ return [
     'skip_to_content' => 'Skip to content',
 
     'nav' => [
+        'menu' => 'Menu',
+        'top' => 'Back to top',
         'features' => 'Features',
         'how_it_works' => 'How it works',
         'plans' => 'Plans',

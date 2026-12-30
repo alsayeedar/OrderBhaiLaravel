@@ -14,6 +14,9 @@ test('landing page loads active plans from the database and reflects plan update
     $this->get('/')
         ->assertOk()
         ->assertSee('OrderBhai')
+        ->assertSee('aria-controls="mobile-navigation"', false)
+        ->assertSee('aria-label="Back to top"', false)
+        ->assertSee('href="#plans"', false)
         ->assertSee('Keeping every order, parcel and payment under control')
         ->assertSee('Public storefront link')
         ->assertSee('৳499')
@@ -34,6 +37,8 @@ test('language switcher stores locale in session and renders Bangla landing copy
 
     $this->get('/')
         ->assertOk()
+        ->assertSee('মেনু')
+        ->assertSee('aria-label="উপরে ফিরুন"', false)
         ->assertSee('প্রতিটি অর্ডার, পার্সেল ও পেমেন্ট রাখুন আপনার নিয়ন্ত্রণে');
 });
 

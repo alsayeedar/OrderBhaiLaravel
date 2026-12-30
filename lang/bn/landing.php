@@ -6,6 +6,8 @@ return [
     'skip_to_content' => 'মূল অংশে যান',
 
     'nav' => [
+        'menu' => 'মেনু',
+        'top' => 'উপরে ফিরুন',
         'features' => 'বৈশিষ্ট্য',
         'how_it_works' => 'কীভাবে কাজ করে',
         'plans' => 'প্ল্যান',

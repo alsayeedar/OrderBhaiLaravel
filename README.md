@@ -10,7 +10,7 @@ OrderBhai is a multi-tenant Laravel SaaS built for Bangladeshi Facebook and Inst
 - **Multi-tenant workspaces:** Shared database with global `TenantScope`, `TenantContext` middleware, and server-side tenant isolation.
 - **Role-based team access:** Owner, Manager, Staff, and Packer roles enforced with Laravel Policies and route middleware, plus a separate `/admin` area for the platform super admin.
 - **Products & automatic stock:** SKU uniqueness per shop, low-stock threshold labels, soft deletes, stock deduction on order confirmation, and automatic restoration on cancellation or optional return restock.
-- **Customers & return risk:** Bangladeshi phone normalization (`01XXXXXXXXX`), live phone lookup on order entry, and return-risk alerts when a customer's `returned_count` meets the configured threshold.
+- **Customers & return risk:** Bangladeshi phone normalization (`01XXXXXXXXX`), live phone lookup on order entry, and return-risk alerts when the number of returned orders in the customer's shop history meets the configured threshold.
 - **Order lifecycle & printing:** Sequential per-shop order numbers (`OB-000001`), server-side total/COD calculation, full status timeline, printable A5-friendly invoices, and price-free packing slips.
 - **Courier dispatch & sync:** Steadfast, Pathao, RedX and a demo driver, manual delivery/return controls, simulation buttons for demos, `SyncShipmentStatus` queued job, and `shipments:sync` scheduled every 10 minutes.
 - **COD reconciliation:** Automatic pending settlement creation on COD delivery, fee-aware `settled` / `short` / `excess` calculations, summary strip, and >7-day aging highlights.

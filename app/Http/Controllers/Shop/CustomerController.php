@@ -24,7 +24,7 @@ class CustomerController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $customers = Customer::query()
-            ->withCount('orders')
+            ->withCount(['orders', 'returnedOrders'])
             ->when($search !== '', function ($query) use ($search) {
                 $normalized = Phone::normalize($search);
                 $query->where(function ($sub) use ($search, $normalized) {
@@ -63,6 +63,20 @@ class CustomerController extends Controller
             ->with('toast', __(':name added to customers.', ['name' => $customer->name]));
     }
 
+    public function show(Customer $customer): View
+    {
+        $this->authorize('view', $customer);
+
+        $customer->loadCount(['orders', 'returnedOrders']);
+        $orders = $customer->orders()
+            ->where('tenant_id', $customer->tenant_id)
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate(20);
+
+        return view('customers.show', compact('customer', 'orders'));
+    }
+
     public function edit(Customer $customer): View
     {
         $this->authorize('update', $customer);
@@ -91,7 +105,7 @@ class CustomerController extends Controller
             return response()->json(['found' => false]);
         }
 
-        $customer = Customer::query()->where('phone', $phone)->first();
+        $customer = Customer::query()->withCount('returnedOrders')->where('phone', $phone)->first();
 
         if (! $customer) {
             return response()->json(['found' => false]);

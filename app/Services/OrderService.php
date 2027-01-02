@@ -275,8 +275,6 @@ class OrderService
 
                 $this->codSettlementService->createForDeliveredOrder($lockedOrder);
             } elseif ($from === OrderStatus::Shipped && $to === OrderStatus::Returned) {
-                $lockedOrder->customer()->increment('returned_count');
-
                 if ($restockOnReturn) {
                     $this->stockService->restore($lockedOrder);
                 }
@@ -375,7 +373,6 @@ class OrderService
             'name' => $data['customer_name'],
             'phone' => $phone,
             'address' => $data['customer_address'],
-            'returned_count' => 0,
         ]);
     }
 

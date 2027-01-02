@@ -84,7 +84,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     // Customers (owner, manager, staff)
     Route::middleware('role:owner,manager,staff')->group(function () {
         Route::get('/customers/lookup', [CustomerController::class, 'lookup'])->name('customers.lookup');
-        Route::resource('customers', CustomerController::class)->except(['show', 'destroy']);
+        Route::resource('customers', CustomerController::class)->except(['destroy']);
     });
 
     // Orders

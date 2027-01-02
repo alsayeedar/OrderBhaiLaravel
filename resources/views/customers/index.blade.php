@@ -48,7 +48,10 @@
                             <td class="py-3 px-2 text-right tabular-nums">{{ $customer->orders_count }}</td>
                             <td class="py-3 px-2 text-right tabular-nums">{{ $customer->returned_count }}</td>
                             <td class="py-3 px-2">
-                                <a href="{{ route('customers.edit', $customer) }}" class="btn-tertiary">{{ __('Edit') }}</a>
+                                <div class="flex items-center gap-3">
+                                    <a href="{{ route('customers.show', $customer) }}" class="btn-tertiary">{{ __('View') }}</a>
+                                    <a href="{{ route('customers.edit', $customer) }}" class="btn-tertiary">{{ __('Edit') }}</a>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -69,9 +72,12 @@
                             <span class="font-mono text-xs tabular-nums">{{ $customer->phone }}</span>
                         </div>
                         <p class="text-sm text-wizard/75">{{ $customer->address }}</p>
-                        <div class="flex items-center justify-between font-mono text-xs text-wizard/65">
+                        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-wizard/65">
                             <span>{{ __('Orders: :orders · Returns: :returns', ['orders' => $customer->orders_count, 'returns' => $customer->returned_count]) }}</span>
-                            <a href="{{ route('customers.edit', $customer) }}" class="btn-tertiary">{{ __('Edit') }}</a>
+                            <div class="flex items-center gap-3">
+                                <a href="{{ route('customers.show', $customer) }}" class="btn-tertiary">{{ __('View') }}</a>
+                                <a href="{{ route('customers.edit', $customer) }}" class="btn-tertiary">{{ __('Edit') }}</a>
+                            </div>
                         </div>
                     </div>
                 @endforeach
